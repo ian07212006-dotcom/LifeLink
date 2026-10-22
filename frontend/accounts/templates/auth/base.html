@@ -1,0 +1,22 @@
+{% load static %}
+{# Hindi pa updated donor and requestor fields req. '' placeholder palang password exposure #}
+{# temporary validation layout, planning to improvise latur #}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}LifeLink{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'accounts/style.css' %}">
+</head>
+<body>
+    <div class="page">
+        <header class="navbar">
+            <h1>LifeLink</h1>
+            <a href="{% url 'login' %}">Login</a>
+        </header>
+    </div>
+
+    {% block card %}{% endblock %}
+</body>
+</html>
