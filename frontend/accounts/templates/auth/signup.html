@@ -1,0 +1,96 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Sign Up | LifeLink{% endblock %}
+
+{% block card %}
+
+
+<section class="card signup">
+    <div class="title">
+        <a class="back" href="{% url 'login' %}" aria-label="Back to login">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M20 12H4M10 6l-6 6 6 6"/>
+            </svg>
+        </a>
+        <h2>Create your account</h2>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+<div class="role">
+    Registering as: <span class="new">new</span>
+    <div class="choices">
+        <label>
+            <input type="radio" name="role" value="donor" checked>
+            <span>Donor</span>
+        </label>
+        <label>
+            <input type="radio" name="role" value="requestor">
+            <span>Requestor</span>
+        </label>
+    </div>
+</div>
+       <div class="row">
+    <label>First Name:
+        <input class="box" type="text" name="first_name" maxlength="50" pattern="[A-Za-zÑñ .'\-]+" title="Letters only" autocomplete="given-name" required>
+    </label>
+    <label>Surname:
+        <input class="box" type="text" name="surname" maxlength="50" pattern="[A-Za-zÑñ .'\-]+" title="Letters only" autocomplete="family-name" required>
+    </label>
+</div>
+
+<div class="row">
+    <label>Middle Initial:
+        <input class="box" type="text" name="middle_initial" maxlength="1" pattern="[A-Za-z]" title="One letter">
+    </label>
+
+     
+  <label>Birthdate:
+      <input class="box" type="date" name="birthdate" min="1900-01-01" max="2026-10-22" autocomplete="bday" required>
+</label>
+</div>
+
+<label>Sex:
+    <select class="box" name="sex" required>
+        <option>Male</option>
+        <option>Female</option>
+    </select>
+</label>
+
+<label>Barangay Area:
+    <input class="box" type="text" name="barangay" maxlength="60" required>
+</label>
+
+<div class="row">
+    <label>Phone Number:
+        <input class="box" type="tel" name="phone" maxlength="11" inputmode="numeric" required>
+    </label>
+    <label>Blood Type:
+        <select class="box" name="blood_type" required>
+            <option>A+</option>
+            <option>A-</option>
+            <option>B+</option>
+            <option>B-</option>
+            <option>AB+</option>
+            <option>AB-</option>
+            <option>O+</option>
+            <option>O-</option>
+        </select>
+    </label>
+</div>
+
+<label>Email:
+    <input class="box" type="email" name="email" maxlength="100" autocomplete="email" required>
+</label>
+
+<button type="submit">Create Account</button>
+
+<label class="check">
+    <input type="checkbox" name="terms" required> I agree to the <a href="#">Terms and Conditions.</a>
+</label>
+<label class="check">
+    <input type="checkbox" name="privacy" required> I agree to the <a href="#">Privacy Policy.</a>
+</label>
+    </form>
+</section>
+{% endblock %}
