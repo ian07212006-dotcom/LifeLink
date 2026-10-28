@@ -2,6 +2,7 @@ windows terminal/ vs terminal
 -since hindi pa need backend, need pala gumawa ng manage pieee
 
 -sa terminal (test run)
+
 mkdir C:\lifelink-sample     
 cd C:\lifelink-sample
 
