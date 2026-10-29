@@ -4,12 +4,14 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <!-- Document metadata, page title, and shared account-page stylesheet. -->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}LifeLink{% endblock %}</title>
     <link rel="stylesheet" href="{% static 'accounts/style.css' %}">
 </head>
 <body>
+    <!-- Shared top navigation for login, signup, and password pages. -->
     <div class="page">
         <header class="navbar">
             <h1>LifeLink</h1>
@@ -17,6 +19,10 @@
         </header>
     </div>
 
+    <!-- Each account page inserts its own card content in this block. -->
     {% block card %}{% endblock %}
+
+    <!-- Page-specific JavaScript is loaded here after the page markup. -->
+    {% block scripts %}{% endblock %}
 </body>
 </html>

@@ -53,6 +53,7 @@ def register(request):
     full_name = payload.get('full_name', '')
     email = payload.get('email', '')
     phone_number = payload.get('phone_number', '')
+    barangay = payload.get('barangay', '')
     password = payload.get('password', '')
     role = payload.get('role', '')
     errors = {}
@@ -61,6 +62,7 @@ def register(request):
         'full_name': full_name,
         'email': email,
         'phone_number': phone_number,
+        'barangay': barangay,
         'password': password,
         'role': role,
     }.items():
@@ -73,6 +75,7 @@ def register(request):
     full_name = full_name.strip()
     email = email.strip().lower()
     phone_number = phone_number.strip()
+    barangay = barangay.strip()
     role = role.strip().lower()
 
     if len(full_name) > 150:
@@ -81,6 +84,8 @@ def register(request):
         errors['email'] = ['Must be 150 characters or fewer.']
     if len(phone_number) > 30:
         errors['phone_number'] = ['Must be 30 characters or fewer.']
+    if len(barangay) > 100:
+        errors['barangay'] = ['Must be 100 characters or fewer.']
     if role not in AccountProfile.Role.values:
         errors['role'] = ['Choose either "requester" or "donor".']
 
@@ -105,7 +110,6 @@ def register(request):
         }
     elif role == AccountProfile.Role.DONOR:
         blood_type_id = payload.get('blood_type_id')
-        barangay_id = payload.get('barangay_id')
         availability = payload.get('availability_status', DonorProfile.Availability.AVAILABLE)
         raw_last_donation = payload.get('last_donation_date', '')
         last_donation_date = None
@@ -116,12 +120,6 @@ def register(request):
         except (TypeError, ValueError, BloodType.DoesNotExist):
             errors['blood_type_id'] = ['Choose a blood type from GET /api/lookups/.']
             blood_type = None
-        try:
-            barangay_id = int(barangay_id)
-            barangay = Barangay.objects.get(pk=barangay_id)
-        except (TypeError, ValueError, Barangay.DoesNotExist):
-            errors['barangay_id'] = ['Choose a barangay from GET /api/lookups/.']
-            barangay = None
 
         if not isinstance(availability, str) or availability not in DonorProfile.Availability.values:
             errors['availability_status'] = ['Choose either "available" or "unavailable".']
@@ -134,7 +132,6 @@ def register(request):
 
         donor_profile_data = {
             'blood_type': blood_type,
-            'barangay': barangay,
             'availability_status': availability,
             'last_donation_date': last_donation_date,
         }
@@ -166,6 +163,7 @@ def register(request):
                 user=user,
                 full_name=full_name,
                 phone_number=phone_number,
+                barangay=barangay,
                 role=role,
             )
             if requester_profile_data is not None:
@@ -195,6 +193,7 @@ def register(request):
         'full_name': profile.full_name,
         'email': user.email,
         'phone_number': profile.phone_number,
+        'barangay': profile.barangay,
         'role': profile.role,
         'account_status': profile.account_status,
         'created_at': timezone.localtime(profile.created_at).isoformat(),
@@ -209,7 +208,6 @@ def register(request):
         donor = user.donor_profile
         response_user['donor_profile'] = {
             'blood_type': donor.blood_type.code,
-            'barangay': {'id': donor.barangay_id, 'name': donor.barangay.name, 'city': donor.barangay.city},
             'availability_status': donor.availability_status,
             'eligibility_status': donor.eligibility_status,
             'last_donation_date': donor.last_donation_date.isoformat() if donor.last_donation_date else None,

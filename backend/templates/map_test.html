@@ -40,10 +40,12 @@
 </head>
 <body>
   <main>
+    <!-- Demo introduction and ZIP codes supported by this standalone map test. -->
     <h1>LifeLink hospital finder</h1>
     <p>Enter the patient's ZIP code to identify the area, then select the hospital where they are being treated. Donors are matched around that hospital.</p>
     <p class="muted">Demo lookup: Quezon City ZIP codes 1109, 1121, and 1126. Hospital coordinates and distances are approximate. Requests are not saved yet.</p>
 
+    <!-- Demo blood-request form: role, blood type, urgency, location, and details. -->
     <section class="card">
       <h2>Blood request</h2>
       <form method="post">
@@ -93,6 +95,7 @@
         {% if zip_error %}<p class="error">{{ zip_error }}</p>{% endif %}
         {% if request_error %}<p class="error">{{ request_error }}</p>{% endif %}
 
+        <!-- Candidate hospitals are rendered as radio choices after ZIP lookup. -->
         {% if hospital_suggestions %}
           <fieldset class="suggestions">
             <legend>Select the hospital where the patient is being treated</legend>
@@ -109,6 +112,7 @@
           <button type="submit" name="action" value="submit_request">Select hospital and submit request</button>
         {% endif %}
 
+        <!-- Demo donor matches and confirmation controls appear after submission. -->
         {% if request_submitted %}
           <p class="success">Demo request prepared for {{ selected_hospital.name }}. It is not saved to a database yet.</p>
           <h3>Eligible donors nearest this hospital</h3>
@@ -135,6 +139,7 @@
       </form>
     </section>
 
+    <!-- Leaflet map for the selected hospital and eligible sample donor pins. -->
     <section class="card">
       <h2>Selected hospital on the map</h2>
       <div id="map" aria-label="Map with the selected hospital pinned"></div>
@@ -146,6 +151,7 @@
     integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   {{ selected_hospital_json|json_script:"hospital-data" }}
   {{ donor_matches_json|json_script:"donor-data" }}
+  <!-- Initializes demo map layers and keeps map markers linked to donor checkboxes. -->
   <script>
     const hospital = JSON.parse(document.getElementById('hospital-data').textContent);
     const donors = JSON.parse(document.getElementById('donor-data').textContent);

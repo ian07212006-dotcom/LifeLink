@@ -1,11 +1,13 @@
 {% extends 'accounts/base.html' %}
+{% load static %}
 
 {% block title %}Sign Up | LifeLink{% endblock %}
 
 {% block card %}
 
-
+<!-- Signup card: role choice and the profile fields submitted for registration. -->
 <section class="card signup">
+    <!-- Back link returns to login; heading identifies the current step. -->
     <div class="title">
         <a class="back" href="{% url 'login' %}" aria-label="Back to login">
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -15,8 +17,10 @@
         <h2>Create your account</h2>
     </div>
 
-    <form method="post">
+    <!-- signup.js loads lookup data and validates before opening password setup. -->
+    <form id="signup-form" method="post">
         {% csrf_token %}
+<!-- Selects which profile-specific fields and role are submitted. -->
 <div class="role">
     Registering as: <span class="new">new</span>
     <div class="choices">
@@ -25,11 +29,12 @@
             <span>Donor</span>
         </label>
         <label>
-            <input type="radio" name="role" value="requestor">
+            <input type="radio" name="role" value="requester">
             <span>Requestor</span>
         </label>
     </div>
 </div>
+<!-- Personal name fields. -->
        <div class="row">
     <label>First Name:
         <input class="box" type="text" name="first_name" maxlength="50" pattern="[A-Za-zÑñ .'\-]+" title="Letters only" autocomplete="given-name" required>
@@ -39,17 +44,19 @@
     </label>
 </div>
 
+<!-- Middle initial and birthdate profile fields. -->
 <div class="row">
     <label>Middle Initial:
         <input class="box" type="text" name="middle_initial" maxlength="1" pattern="[A-Za-z]" title="One letter">
     </label>
 
-     
+
   <label>Birthdate:
       <input class="box" type="date" name="birthdate" min="1900-01-01" max="2026-10-22" autocomplete="bday" required>
 </label>
 </div>
 
+<!-- Basic demographic and location information. -->
 <label>Sex:
     <select class="box" name="sex" required>
         <option>Male</option>
@@ -58,33 +65,33 @@
 </label>
 
 <label>Barangay Area:
-    <input class="box" type="text" name="barangay" maxlength="60" required>
+    <input class="box" type="text" name="barangay" id="id_barangay" maxlength="60" autocomplete="off" required>
 </label>
 
+<!-- Contact number and donor blood type; JavaScript hides blood type for requesters. -->
 <div class="row">
     <label>Phone Number:
         <input class="box" type="tel" name="phone" maxlength="11" inputmode="numeric" required>
     </label>
-    <label>Blood Type:
-        <select class="box" name="blood_type" required>
-            <option>A+</option>
-            <option>A-</option>
-            <option>B+</option>
-            <option>B-</option>
-            <option>AB+</option>
-            <option>AB-</option>
-            <option>O+</option>
-            <option>O-</option>
+    <label id="blood-type-field">Blood Type:
+        <select class="box" name="blood_type" id="id_blood_type" required>
+            <option value="">Select blood type</option>
         </select>
     </label>
 </div>
 
+<!-- Email field used as the account login identifier. -->
 <label>Email:
     <input class="box" type="email" name="email" maxlength="100" autocomplete="email" required>
 </label>
 
+<!-- signup.js displays lookup or validation errors here. -->
+<p class="error" id="form-error" role="alert" hidden></p>
+
+<!-- Advances to password setup after signup fields pass validation. -->
 <button type="submit">Create Account</button>
 
+<!-- Consent checkboxes required before account creation. -->
 <label class="check">
     <input type="checkbox" name="terms" required> I agree to the <a href="#">Terms and Conditions.</a>
 </label>
@@ -93,4 +100,9 @@
 </label>
     </form>
 </section>
+{% endblock %}
+
+{% block scripts %}
+<!-- Loads blood-type/barangay lookups and signup form behavior. -->
+<script src="{% static 'accounts/signup.js' %}"></script>
 {% endblock %}

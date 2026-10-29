@@ -1,0 +1,169 @@
+{% extends 'dashboards/base.html' %}
+{% load static %}
+
+{% block title %}Donor | LifeLink{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+{% endblock %}
+
+{% block content %}
+<!-- Donor dashboard layout: donor profile, history list, and request actions. -->
+<div class="rq-page">
+    <!-- Donor profile summary and history navigation. -->
+    <aside class="rq-sidebar">
+        <section class="rq-card">
+            <img class="rq-photo" src="{% static 'dashboards/img/emorcoss.png' %}" alt="Profile photo">
+            
+            <div class="rq-profile-item">
+                <p class="rq-role">Role</p>
+                <span class="rq-pill">{{ profile.role }}</span>
+            </div>
+
+            <div class="rq-profile-item">
+                <p class="rq-role">Last Donation</p>
+                <span class="rq-pill">{{ profile.last_donation|default:"None yet" }}</span>
+            </div>
+
+            <div class="rq-profile-item">
+                <p class="rq-role">Blood Type</p>
+                <span class="rq-pill">{{ profile.blood_type|default:"—" }}</span>
+            </div>
+        </section>
+
+        <a class="rq-side-btn is-active"
+           href="{% url 'donor_dashboard' %}">History of Records</a>
+    </aside>
+
+    <!-- Each request row is populated by the donor() view. -->
+    <main class="rq-main">
+        <h2 class="rq-greeting">Good Morning, <span>{{ profile.name }}!</span></h2>
+        <p class="rq-sub">What are you up to today?</p>
+
+        <div class="rq-panel">
+            <h3>History of Records</h3>
+
+            {% if not requests %}
+            <div class="rq-empty">
+                <p class="rq-empty-title">No records yet.</p>
+                <p class="rq-empty-sub">Requests sent to you by requesters will appear here.</p>
+            </div>
+            {% endif %}
+
+            {% for r in requests %}
+            <!-- Request row and corresponding details/reschedule modal. -->
+            <div class="rq-row">
+                <img class="rq-row-avatar" src="{% static 'dashboards/img/emorcoss.png' %}" alt="{{ r.name }}">
+                <div class="rq-row-info">
+                    <strong>{{ r.name }}</strong>
+                    <small>{{ r.hospital }} &middot; {{ r.time }}</small>
+                </div>
+                <span class="rq-row-state is-{{ r.status_slug }}">{{ r.status }}</span>
+                <button type="button" class="rq-row-btn"
+                        onclick="document.getElementById('modal-{{ r.id }}').showModal()">See Details &rarr;</button>
+                {% include 'dashboards/modal.html' %}
+            </div>
+            {% endfor %}
+        </div>
+    </main>
+</div>
+
+<!-- Shared confirmation dialog used before submitting accept/decline actions. -->
+<dialog class="rqm-modal rqm-modal-narrow" id="confirm-action-modal">
+    <div class="rqm-inner">
+        <h2 class="rqm-title" id="confirm-action-title">Confirm Action</h2>
+        <p class="rqm-sub" id="confirm-action-message"></p>
+        <div class="rqm-footer">
+            <button type="button" class="rqm-btn rqm-btn-back" id="confirm-action-cancel">Cancel</button>
+            <button type="button" class="rqm-btn" id="confirm-action-ok">Confirm</button>
+        </div>
+    </div>
+</dialog>
+
+<!-- Intercepts accept/decline buttons and submits only after confirmation. -->
+<script>
+(function () {
+    'use strict';
+
+    var confirmModal = document.getElementById('confirm-action-modal');
+    if (!confirmModal) { return; }
+
+    var titleNode = document.getElementById('confirm-action-title');
+    var messageNode = document.getElementById('confirm-action-message');
+    var okBtn = document.getElementById('confirm-action-ok');
+    var cancelBtn = document.getElementById('confirm-action-cancel');
+
+    var copy = {
+        accept: {
+            title: 'Accept Offer',
+            danger: false,
+            message: "Are you sure you'd like to accept the offer?"
+        },
+        decline: {
+            title: 'Decline Offer',
+            danger: true,
+            message: "Are you sure you'd like to decline the offer?"
+        }
+    };
+
+    var pendingForm = null;
+    var pendingAction = null;
+
+    document.addEventListener('click', function (event) {
+        var button = event.target.closest('button[name="action"]');
+        if (!button) { return; }
+        var action = button.value;
+        if (action !== 'accept' && action !== 'decline') { return; }
+        if (!button.form) { return; }
+
+        event.preventDefault();
+
+        pendingForm = button.form;
+        pendingAction = action;
+
+        titleNode.textContent = copy[action].title;
+        messageNode.textContent = copy[action].message;
+        okBtn.className = 'rqm-btn' + (copy[action].danger ? ' rqm-btn-danger' : '');
+        okBtn.disabled = false;
+
+        confirmModal.showModal();
+    });
+
+    cancelBtn.addEventListener('click', function () {
+        confirmModal.close();
+    });
+
+    okBtn.addEventListener('click', function () {
+        if (!pendingForm || !pendingAction) {
+            confirmModal.close();
+            return;
+        }
+        okBtn.disabled = true;
+        okBtn.textContent = 'Processing\u2026';
+        var form = pendingForm;
+        var action = pendingAction;
+        pendingForm = null;
+        pendingAction = null;
+
+        var hidden = document.createElement('input');
+        hidden.type = 'hidden';
+        hidden.name = 'action';
+        hidden.value = action;
+        form.appendChild(hidden);
+        form.submit();
+    });
+
+    confirmModal.addEventListener('close', function () {
+        pendingForm = null;
+        pendingAction = null;
+    });
+})();
+</script>
+
+<!-- Leaflet powers the hospital map shown in each request details dialog. -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="{% static 'dashboards/hospital-map.js' %}?v=3.9"></script>
+<script src="{% static 'dashboards/detail-modal-map.js' %}?v=3.9"></script>
+{% endblock %}

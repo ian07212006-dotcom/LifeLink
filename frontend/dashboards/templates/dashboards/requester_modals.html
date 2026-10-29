@@ -1,0 +1,687 @@
+{% load static %}
+<!-- Donor-search dialog: the form layout and .rqm-* styling are in dashboard CSS. -->
+<dialog class="rqm-modal rqm-modal-search" id="search-donor-modal">
+    <button type="button" class="rqm-close" onclick="this.closest('dialog').close()" aria-label="Close">X</button>
+    <div class="rqm-inner">
+        <div class="rqm-title-area">
+            <h2 class="rqm-title">Search for Donor</h2>
+            <p class="rqm-sub">(Fill up the qualifications below)</p>
+        </div>
+
+        <form id="search-donor-form">
+            {% csrf_token %}
+            <!-- Search criteria; JavaScript reads these input IDs to create request data. -->
+            <div class="rqm-form-grid">
+                <!-- Left column: hospital/location, map preview, and requester note. -->
+                <div class="rqm-col">
+                    <div class="rqm-field">
+                        <label class="rqm-label" for="search-hospital">Hospital Name:</label>
+                        <select id="search-hospital" name="hospital" class="rqm-input" required>
+                            <option value="">Select Hospital</option>
+                            <option value="Quezon City General Hospital">Quezon City General Hospital</option>
+                            <option value="Novaliches District Hospital">Novaliches District Hospital</option>
+                            <option value="Rosario Maclang Bautista General Hospital">Rosario Maclang Bautista General Hospital</option>
+                            <option value="Quirino Memorial Medical Center">Quirino Memorial Medical Center</option>
+                            <option value="East Avenue Medical Center">East Avenue Medical Center</option>
+                            <option value="National Kidney and Transplant Institute">National Kidney and Transplant Institute</option>
+                            <option value="Philippine Heart Center">Philippine Heart Center</option>
+                            <option value="Lung Center of the Philippines">Lung Center of the Philippines</option>
+                            <option value="Philippine Children&rsquo;s Medical Center">Philippine Children&rsquo;s Medical Center</option>
+                            <option value="Veterans Memorial Medical Center">Veterans Memorial Medical Center</option>
+                        </select>
+                    </div>
+
+                    <div class="rqm-field">
+                        <label class="rqm-label" for="search-zip">ZIP Code:</label>
+                        <input type="text" id="search-zip" name="zip_code" class="rqm-input" placeholder="e.g. 1109" inputmode="numeric" pattern="[0-9]{4}" title="Enter a 4-digit ZIP code" required>
+                    </div>
+
+                    <!-- This map frame is initialized by hospital-map.js. -->
+                    <div class="rqm-map-frame" id="search-map-frame">
+                        <div class="rqm-map-canvas"></div>
+                        <p class="rqm-map-empty">Select a hospital to see its location.</p>
+                    </div>
+
+                    <div class="rqm-field">
+                        <label class="rqm-label" for="search-notes">Additional Notes:</label>
+                        <textarea id="search-notes" name="note" class="rqm-input rqm-textarea" rows="3" placeholder="Add any extra information or instructions for the donor (optional)."></textarea>
+                    </div>
+                </div>
+
+                <!-- Right column: patient/request details, schedule, and contact channels. -->
+                <div class="rqm-col">
+                    <!-- Selected relationship reveals the optional custom relationship field. -->
+                    <div class="rqm-field">
+                        <label class="rqm-label" for="id_relationship">Relationship to the patient:</label>
+                        <select name="relationship" id="id_relationship" class="rqm-input" required>
+                            <option value="">Select Relationship</option>
+                            <option value="Patient">Patient</option>
+                            <option value="Parent">Parent</option>
+                            <option value="Spouse">Spouse</option>
+                            <option value="Child">Child</option>
+                            <option value="Sibling">Sibling</option>
+                            <option value="Relative">Relative</option>
+                            <option value="Friend">Friend</option>
+                            <option value="Other">Other</option>
+                        </select>
+                        <div id="other-relationship-group" hidden>
+                            <input type="text" name="other_relationship" id="other-relationship" class="rqm-input" placeholder="Specify relationship">
+                        </div>
+                    </div>
+
+                    <!-- Blood type used to match compatible donors. -->
+                    <div class="rqm-field">
+                        <label class="rqm-label" for="search-blood-type">Blood Type:</label>
+                        <select name="blood_type" id="search-blood-type" class="rqm-input" required>
+                            <option value="">Select Blood Type</option>
+                            <option value="A+">A+</option>
+                            <option value="A-">A-</option>
+                            <option value="B+">B+</option>
+                            <option value="B-">B-</option>
+                            <option value="AB+">AB+</option>
+                            <option value="AB-">AB-</option>
+                            <option value="O+">O+</option>
+                            <option value="O-">O-</option>
+                        </select>
+                    </div>
+
+                    <!-- Whether the request is urgent. -->
+                    <div class="rqm-field">
+                        <label class="rqm-label" for="search-status">Donation Status:</label>
+                        <select name="status" id="search-status" class="rqm-input" required>
+                            <option value="Not Urgent">Not Urgent</option>
+                            <option value="Urgent">Urgent</option>
+                        </select>
+                    </div>
+
+                    <!-- Requested donation schedule and response deadline. -->
+                    <div class="rqm-field-row">
+                        <div class="rqm-field">
+                            <label class="rqm-label" for="search-donation-time">Time &amp; Date:</label>
+                            <input type="datetime-local" id="search-donation-time" name="donation_time" class="rqm-input" required>
+                        </div>
+                        <div class="rqm-field">
+                            <label class="rqm-label" for="search-deadline">Deadline:</label>
+                            <input type="date" id="search-deadline" name="deadline" class="rqm-input" required>
+                        </div>
+                    </div>
+
+                    <!-- Number of compatible donors the requester needs. -->
+                    <div class="rqm-field">
+                        <label class="rqm-label" for="search-num-donors">Number of Donors:</label>
+                        <input type="number" id="search-num-donors" name="num_donors" class="rqm-input" min="1" max="20" value="1" required>
+                    </div>
+
+                    <!-- Contact methods are collected as a list; JS can add more rows. -->
+                    <div class="rqm-field">
+                        <span class="rqm-label">Communication Channels:</span>
+                        <div class="rqm-channels-list" id="comm-channels-container">
+                            <div class="rqm-chcomm">
+                                <span class="rqm-icon">
+                                    <svg viewBox="0 0 24 24"><path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1V12h3l-.5 3H13v6.8c4.56-.93 8-4.96 8-9.8z"/></svg>
+                                </span>
+                                <input type="text" name="comm_channel[]" placeholder="Facebook Account" required>
+                            </div>
+                            <div class="rqm-chcomm">
+                                <span class="rqm-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                                </span>
+                                <input type="text" name="comm_channel[]" placeholder="Phone Number" required>
+                            </div>
+                            <button type="button" class="rqm-chcomm rqm-chcomm-add" id="add-comm-channel">
+                                <span>Add More?</span><span>+</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Validation errors from requester_modals.js appear here. -->
+            <p class="rqm-form-error" id="search-error" role="alert" hidden></p>
+
+            <!-- Validates the search form and advances to the request summary. -->
+            <div class="rqm-footer">
+                <button type="submit" class="rqm-btn">Done</button>
+            </div>
+        </form>
+    </div>
+</dialog>
+
+<!-- Review dialog: requester_modals.js fills each summary value before donor search. -->
+<dialog class="rqm-modal rqm-modal-summary" id="search-summary-modal">
+    <button type="button" class="rqm-close" onclick="this.closest('dialog').close()" aria-label="Close">X</button>
+    <div class="rqm-inner">
+        <h2 class="rqm-title">Check the information below</h2>
+
+        <!-- Summary status and request data shown before selecting donors. -->
+        <div class="rqm-status-row">
+            <span class="rqm-label">STATUS:</span>
+            <div class="rqm-box rqm-status-box">
+                <span class="rqm-value is-red is-bold" id="summary-status"></span>
+            </div>
+        </div>
+
+        <!-- Request details and map preview are arranged in this summary section. -->
+        <div class="rqm-map-section">
+            <div class="rqm-summary-info">
+                <div class="rqm-form-grid">
+                    <div class="rqm-field">
+                        <span class="rqm-label">Hospital:</span>
+                        <div class="rqm-box"><span class="rqm-value" id="summary-hospital"></span></div>
+                    </div>
+                    <div class="rqm-field">
+                        <span class="rqm-label">Address:</span>
+                        <div class="rqm-box"><span class="rqm-value" id="summary-address"></span></div>
+                    </div>
+                    <div class="rqm-field">
+                        <span class="rqm-label">Relationship:</span>
+                        <div class="rqm-box"><span class="rqm-value" id="summary-relationship"></span></div>
+                    </div>
+                    <div class="rqm-field">
+                        <span class="rqm-label">Type Needed:</span>
+                        <div class="rqm-box"><span class="rqm-value is-red is-bold" id="summary-blood-type"></span></div>
+                    </div>
+                </div>
+
+                <div class="rqm-field-row">
+                    <div class="rqm-field">
+                        <span class="rqm-label">Date and Time:</span>
+                        <div class="rqm-box rqm-box-center">
+                            <span class="rqm-value" id="summary-date"></span>
+                            <span class="rqm-value is-big" id="summary-time"></span>
+                        </div>
+                    </div>
+                    <div class="rqm-field">
+                        <span class="rqm-label">Expires in:</span>
+                        <div class="rqm-box rqm-box-center">
+                            <span class="rqm-value" id="summary-deadline-date"></span>
+                            <span class="rqm-value is-big" id="summary-deadline-time"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Map and optional requester note for the request being reviewed. -->
+            <div class="rqm-summary-side">
+                <div class="rqm-map-frame" id="summary-map-frame">
+                    <div class="rqm-map-canvas"></div>
+                    <p class="rqm-map-empty">Select a hospital to see its location.</p>
+                </div>
+                
+                <div class="rqm-field rqm-summary-notes">
+                    <span class="rqm-label">Additional Notes:</span>
+                    <div class="rqm-box rqm-note-box"><span class="rqm-value rqm-note-text" id="summary-note"></span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Review step validation feedback. -->
+        <p class="rqm-form-error" id="summary-error" role="alert" hidden></p>
+
+        <!-- Contact channels and navigation to donor matching. -->
+        <div class="rqm-summary-bottom">
+            <div class="rqm-field rqm-summary-channels">
+                <span class="rqm-label">Communication Channels:</span>
+                <div class="rqm-channels-row">
+                    <div class="rqm-box rqm-channel">
+                        <span class="rqm-icon">
+                            <svg viewBox="0 0 24 24"><path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1V12h3l-.5 3H13v6.8c4.56-.93 8-4.96 8-9.8z"/></svg>
+                        </span>
+                        <span class="rqm-value is-blue" id="summary-channel-name"></span>
+                    </div>
+                    <div class="rqm-box rqm-channel">
+                        <span class="rqm-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                        </span>
+                        <span class="rqm-value" id="summary-channel-phone"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="rqm-footer">
+                <button type="button" class="rqm-btn rqm-btn-back" id="summary-back-btn">Go Back</button>
+                <button type="button" class="rqm-btn" id="summary-done-btn">Done</button>
+            </div>
+        </div>
+    </div>
+</dialog>
+
+<!-- Donor matching dialog: JavaScript renders the compatible donor cards here. -->
+<dialog class="rqm-modal rqm-modal-pick" id="pick-donors-modal">
+    <button type="button" class="rqm-close" onclick="this.closest('dialog').close()" aria-label="Close">X</button>
+    <div class="rqm-inner">
+        <div class="rqm-title-area">
+            <h2 class="rqm-title">Pick Donors:</h2>
+            <p class="rqm-sub" id="pick-donors-sub"></p>
+        </div>
+
+        <!-- Search/send errors and success messages are updated by JavaScript. -->
+        <p class="rqm-form-error" id="pick-error" role="alert" hidden></p>
+        <p class="rqm-form-success" id="pick-success" role="status" hidden></p>
+
+        <!-- Dynamic donor rows are rendered into this list container. -->
+        <div class="rqm-donor-list" id="donor-list-container">
+            <p class="rqm-list-status" id="donor-list-status">Open this step to search for donors.</p>
+        </div>
+    </div>
+</dialog>
+
+<!-- Handles search form behavior, map lookups, donor matching, and request sending. -->
+<script>
+(function () {
+    'use strict';
+
+    // Address labels supplement the hospital selector options in the search form.
+    var hospitalAddresses = {
+        'Quezon City General Hospital': 'Seminary Road, Barangay Bahay Toro, Project 8, Quezon City',
+        'Novaliches District Hospital': '683 Quirino Highway, Barangay San Bartolome, Novaliches, Quezon City',
+        'Rosario Maclang Bautista General Hospital': 'IBP Road, Batasan Hills, Quezon City',
+        'Quirino Memorial Medical Center': 'Project 4, Quezon City',
+        'East Avenue Medical Center': 'East Avenue, Diliman, Quezon City',
+        'National Kidney and Transplant Institute': 'East Avenue, Diliman, Quezon City',
+        'Philippine Heart Center': 'East Avenue, Diliman, Quezon City',
+        'Lung Center of the Philippines': 'Quezon Avenue, Barangay Central, Diliman, Quezon City',
+        'Philippine Children\u2019s Medical Center': 'Quezon Avenue, Quezon City',
+        'Veterans Memorial Medical Center': 'North Avenue, Diliman, Quezon City'
+    };
+
+    var searchModal = document.getElementById('search-donor-modal');
+    var summaryModal = document.getElementById('search-summary-modal');
+    var pickModal = document.getElementById('pick-donors-modal');
+    var searchForm = document.getElementById('search-donor-form');
+    if (!searchForm) { return; }
+
+    var relationshipSelect = document.getElementById('id_relationship');
+    var otherRelationshipGroup = document.getElementById('other-relationship-group');
+    var otherRelationshipInput = document.getElementById('other-relationship');
+    var addCommBtn = document.getElementById('add-comm-channel');
+    var commContainer = document.getElementById('comm-channels-container');
+    var donorListContainer = document.getElementById('donor-list-container');
+    var donorListStatus = document.getElementById('donor-list-status');
+    var searchError = document.getElementById('search-error');
+    var summaryError = document.getElementById('summary-error');
+    var pickError = document.getElementById('pick-error');
+    var pickSuccess = document.getElementById('pick-success');
+    var summaryDoneBtn = document.getElementById('summary-done-btn');
+    var summaryBackBtn = document.getElementById('summary-back-btn');
+
+    var currentRequestData = null;
+    var sentCount = 0;
+
+    // --- Hospital map -------------------------------------------------------
+    // The coordinates always come from the backend; when a hospital cannot be
+    // geocoded the map stays empty instead of showing a default location.
+    var hospitalMaps = { search: null, summary: null };
+    var hospitalLocation = null;
+    var pendingHospital = '';
+
+    function mapFor(key) {
+        if (!window.LifeLinkHospitalMap) { return null; }
+        if (!hospitalMaps[key]) {
+            hospitalMaps[key] = window.LifeLinkHospitalMap.create(
+                document.getElementById(key + '-map-frame')
+            );
+        }
+        return hospitalMaps[key];
+    }
+
+    function refreshMaps() {
+        ['search', 'summary'].forEach(function (key) {
+            var map = mapFor(key);
+            if (map) { map.setHospital(hospitalLocation); }
+        });
+    }
+
+    function setMapDonors(donors) {
+        ['search', 'summary'].forEach(function (key) {
+            var map = mapFor(key);
+            if (map) { map.setDonors(donors); }
+        });
+    }
+
+    function locateHospital(name) {
+        pendingHospital = name;
+        if (hospitalLocation && hospitalLocation.name === name) {
+            // Already resolved for this hospital, so nothing to look up again.
+            refreshMaps();
+            return;
+        }
+        // A different request is being prepared, so the donor pins that belonged
+        // to the previous one no longer apply.
+        setMapDonors([]);
+        if (!name) {
+            hospitalLocation = null;
+            refreshMaps();
+            return;
+        }
+        hospitalLocation = { name: name, pending: true };
+        refreshMaps();
+
+        fetch('/api/hospital-coordinates/?name=' + encodeURIComponent(name),
+            { headers: { Accept: 'application/json' } })
+            .then(function (response) {
+                return response.json().catch(function () { return {}; }).then(function (body) {
+                    return { ok: response.ok, body: body };
+                });
+            })
+            .then(function (result) {
+                if (pendingHospital !== name) { return; }
+                if (result.ok && typeof result.body.latitude === 'number' &&
+                    typeof result.body.longitude === 'number') {
+                    hospitalLocation = {
+                        name: name,
+                        latitude: result.body.latitude,
+                        longitude: result.body.longitude,
+                        address: hospitalAddresses[name] || ''
+                    };
+                } else {
+                    hospitalLocation = { name: name, latitude: null, longitude: null };
+                }
+                refreshMaps();
+            })
+            .catch(function () {
+                if (pendingHospital !== name) { return; }
+                hospitalLocation = { name: name, latitude: null, longitude: null };
+                refreshMaps();
+            });
+    }
+
+    function openModal(dialog) {
+        if (!dialog) { return; }
+        dialog.showModal();
+        // Dialogs have no size while hidden, so Leaflet is re-measured once the
+        // map is actually on screen.
+        refreshMaps();
+    }
+
+    function getCsrfToken() {
+        var field = searchForm.querySelector('[name=csrfmiddlewaretoken]');
+        if (field && field.value) { return field.value; }
+        var match = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/);
+        return match ? decodeURIComponent(match[1]) : '';
+    }
+
+    function showError(node, message) {
+        if (!node) { window.alert(message); return; }
+        node.textContent = message;
+        node.hidden = false;
+    }
+
+    function clearError(node) {
+        if (node) { node.hidden = true; node.textContent = ''; }
+    }
+
+    function formatDate(value) {
+        var options = { year: 'numeric', month: 'long', day: 'numeric' };
+        return value.toLocaleDateString(undefined, options);
+    }
+
+    function formatTime(value) {
+        return value.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+    }
+
+    relationshipSelect.addEventListener('change', function () {
+        var isOther = this.value === 'Other';
+        otherRelationshipGroup.hidden = !isOther;
+        otherRelationshipInput.required = isOther;
+    });
+
+    // Geocoding runs once per hospital selection, never per keystroke.
+    var hospitalSelect = document.getElementById('search-hospital');
+    if (hospitalSelect) {
+        hospitalSelect.addEventListener('change', function () {
+            locateHospital(this.value);
+        });
+    }
+
+    // The sidebar "Search Donors" button opens the modal, so the map is
+    // refreshed right after it becomes visible and gets a measurable size.
+    var searchTrigger = document.getElementById('search-donors-btn');
+    if (searchTrigger) {
+        searchTrigger.addEventListener('click', function () { refreshMaps(); });
+    }
+
+    addCommBtn.addEventListener('click', function () {
+        var wrapper = document.createElement('div');
+        wrapper.className = 'rqm-chcomm';
+        wrapper.innerHTML =
+            '<span class="rqm-icon">' +
+                '<svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>' +
+            '</span>' +
+            '<input type="text" name="comm_channel[]" placeholder="Extra Channel" required>';
+        commContainer.insertBefore(wrapper, addCommBtn);
+        wrapper.querySelector('input').focus();
+    });
+
+    // Reads the form IDs above and converts them to the create-request API shape.
+    function collectFormData() {
+        var formData = new FormData(searchForm);
+        var relationship = formData.get('relationship');
+        if (relationship === 'Other') {
+            relationship = (formData.get('other_relationship') || '').trim() || 'Other';
+        }
+        var zipCode = (formData.get('zip_code') || '').trim();
+        var hospital = formData.get('hospital');
+        var address = hospitalAddresses[hospital] || '';
+        if (zipCode) {
+            address += (address ? ', ' : '') + 'ZIP ' + zipCode;
+        }
+        return {
+            hospital_name: hospital,
+            hospital_address: address,
+            relationship: relationship,
+            blood_type: formData.get('blood_type'),
+            urgency: formData.get('status'),
+            donation_time: formData.get('donation_time'),
+            deadline: formData.get('deadline'),
+            num_donors_needed: parseInt(formData.get('num_donors'), 10) || 1,
+            // Optional: an empty note is sent as an empty string and the
+            // backend stores it without blocking the request.
+            note: (formData.get('note') || '').trim(),
+            communication_channels: formData.getAll('comm_channel[]').filter(function (value) {
+                return value.trim() !== '';
+            })
+        };
+    }
+
+    // Validates the search form and fills the matching IDs in the review dialog.
+    searchForm.addEventListener('submit', function (event) {
+        event.preventDefault();
+        clearError(searchError);
+
+        var data = collectFormData();
+        if (!data.donation_time || !data.deadline) {
+            showError(searchError, 'Please provide both the donation date/time and the deadline.');
+            return;
+        }
+        if (data.deadline < data.donation_time.slice(0, 10)) {
+            showError(searchError, 'The deadline cannot be earlier than the donation date.');
+            return;
+        }
+        if (!data.communication_channels.length) {
+            showError(searchError, 'Add at least one communication channel.');
+            return;
+        }
+
+        currentRequestData = data;
+        if (!hospitalLocation || hospitalLocation.name !== data.hospital_name) {
+            locateHospital(data.hospital_name);
+        }
+
+        document.getElementById('summary-status').textContent = (data.urgency || '').toUpperCase();
+        document.getElementById('summary-hospital').textContent = data.hospital_name;
+        document.getElementById('summary-address').textContent = data.hospital_address || 'Not provided';
+        document.getElementById('summary-relationship').textContent = data.relationship;
+        document.getElementById('summary-blood-type').textContent = data.blood_type;
+
+        var donationTime = new Date(data.donation_time);
+        document.getElementById('summary-date').textContent = formatDate(donationTime);
+        document.getElementById('summary-time').textContent = formatTime(donationTime);
+
+        var deadline = new Date(data.deadline + 'T23:59');
+        document.getElementById('summary-deadline-date').textContent = formatDate(deadline);
+        document.getElementById('summary-deadline-time').textContent = '11:59 PM';
+
+        document.getElementById('summary-channel-name').textContent = data.communication_channels[0] || '—';
+        document.getElementById('summary-channel-phone').textContent = data.communication_channels[1] || '—';
+
+        // Notes are optional, so an empty field is shown as a friendly
+        // placeholder instead of blocking the flow.
+        var summaryNote = document.getElementById('summary-note');
+        summaryNote.textContent = data.note || 'No additional notes provided.';
+        summaryNote.classList.toggle('rqm-muted', !data.note);
+
+        searchModal.close();
+        openModal(summaryModal);
+    });
+
+    summaryBackBtn.addEventListener('click', function () {
+        summaryModal.close();
+        openModal(searchModal);
+    });
+
+    // Builds the donor cards placed inside #donor-list-container.
+    function renderDonorList(donors) {
+        donorListContainer.innerHTML = '';
+        if (!donors.length) {
+            var empty = document.createElement('p');
+            empty.className = 'rqm-list-status';
+            empty.textContent = 'No compatible donors are available right now. Try again later or pick a different blood type.';
+            donorListContainer.appendChild(empty);
+            return;
+        }
+        donors.forEach(function (donor) {
+            var row = document.createElement('div');
+            row.className = 'rqm-donor-row';
+
+            var avatar = document.createElement('img');
+            avatar.className = 'rqm-donor-avatar';
+            avatar.src = donor.avatar;
+            avatar.alt = donor.name;
+
+            var info = document.createElement('div');
+            info.className = 'rqm-donor-info';
+            var name = document.createElement('span');
+            name.className = 'rqm-donor-name';
+            name.textContent = donor.name;
+            var meta = document.createElement('small');
+            meta.className = 'rqm-donor-meta';
+            meta.textContent = donor.blood_type + ' \u2022 ' + donor.barangay + ' \u2022 Last donation: ' + donor.last_donation;
+            info.appendChild(name);
+            info.appendChild(meta);
+
+            var button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'rqm-donor-btn';
+            button.textContent = 'Send Request';
+            button.addEventListener('click', function () {
+                sendRequest(button, donor);
+            });
+
+            row.appendChild(avatar);
+            row.appendChild(info);
+            row.appendChild(button);
+            donorListContainer.appendChild(row);
+        });
+    }
+
+    // Sends one selected donor request and updates that donor card's button/status.
+    function sendRequest(button, donor) {
+        if (button.disabled) { return; }
+        clearError(pickError);
+        pickSuccess.hidden = true;
+
+        button.disabled = true;
+        button.textContent = 'Sending\u2026';
+
+        fetch('/api/requests/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCsrfToken()
+            },
+            body: JSON.stringify(Object.assign({}, currentRequestData, { donor_ids: [donor.id] }))
+        })
+        .then(function (response) {
+            return response.json().catch(function () { return {}; }).then(function (body) {
+                return { ok: response.ok, status: response.status, body: body };
+            });
+        })
+        .then(function (result) {
+            if (result.ok) {
+                button.textContent = 'Request Sent';
+                button.classList.add('is-sent');
+                sentCount += 1;
+                pickSuccess.textContent = 'Request sent to ' + donor.name + '. The donor can now see it on their dashboard.';
+                pickSuccess.hidden = false;
+                return;
+            }
+            button.disabled = false;
+            button.textContent = 'Retry';
+            var message = result.body.error || 'Could not send the request.';
+            if (result.body.fields) {
+                message += ' (' + Object.keys(result.body.fields).join(', ') + ')';
+            }
+            showError(pickError, message);
+        })
+        .catch(function () {
+            button.disabled = false;
+            button.textContent = 'Retry';
+            showError(pickError, 'Could not reach the server. Check your connection and try again.');
+        });
+    }
+
+    // Fetches eligible matches and updates both donor cards and map pins.
+    function loadDonors() {
+        clearError(pickError);
+        pickSuccess.hidden = true;
+        donorListContainer.innerHTML = '<p class="rqm-list-status">Finding compatible donors\u2026</p>';
+
+        var url = '/api/match-donors/?blood_type=' + encodeURIComponent(currentRequestData.blood_type) +
+            '&hospital=' + encodeURIComponent(currentRequestData.hospital_name);
+
+        return fetch(url, { headers: { Accept: 'application/json' } })
+            .then(function (response) {
+                return response.json().catch(function () { return {}; }).then(function (body) {
+                    return { ok: response.ok, body: body };
+                });
+            })
+            .then(function (result) {
+                if (!result.ok) {
+                    donorListContainer.innerHTML = '';
+                    setMapDonors([]);
+                    showError(pickError, result.body.error || 'Could not load matching donors.');
+                    return;
+                }
+                renderDonorList(result.body.donors || []);
+                // Donor pins are drawn on the same map so the requester can see
+                // how far each match is from the hospital.
+                setMapDonors(result.body.donors || []);
+            })
+            .catch(function () {
+                donorListContainer.innerHTML = '';
+                showError(pickError, 'Could not reach the server while searching for donors.');
+            });
+    }
+
+    summaryDoneBtn.addEventListener('click', function () {
+        if (!currentRequestData) {
+            showError(summaryError, 'Please fill up the donor search form first.');
+            return;
+        }
+        clearError(summaryError);
+        document.getElementById('pick-donors-sub').textContent =
+            currentRequestData.blood_type + ' needed at ' + currentRequestData.hospital_name;
+        summaryModal.close();
+        pickModal.showModal();
+        loadDonors();
+    });
+
+    // Keep already-sent donors marked if the requester clicks Send again.
+    pickModal.addEventListener('close', function () {
+        if (sentCount > 0) {
+            window.location.reload();
+        }
+    });
+})();
+</script>
