@@ -1,0 +1,1484 @@
+/* UI styles for the shared dashboard base, role pages, request rows, and dialogs.
+   Markup is in frontend/dashboards/templates/dashboards/ and uses the .rq-* and
+   .rqm-* classes defined below. */
+/* ==========================================================================
+   LifeLink — Phase 2 dashboard + modal styles
+   Responsive design system: every size scales with the viewport so the UI
+   fits 1024x768 -> 1920x1080 without overflowing its containers.
+   ========================================================================== */
+
+:root {
+    /* Brand */
+    --pink: #d14d72;
+    --peach: #fdeed4;
+    --modal-pink: #ffd6d6;
+    --soft: #f3f3f3;
+    --shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    --btn-resched: #ffabab;
+    --btn-decline: #ff8e8e;
+    --btn-accept: #d14d72;
+
+    /* Figma palette */
+    --fig-pink: #d14d72;
+    --fig-peach: #ffe3e0;
+    --fig-card: #fcc8d1;
+    --fig-box: #f5f5f5;
+    --fig-map: #fdacac;
+    --fig-line: #727272;
+    --fig-sub: #535353;
+    --fig-muted: #8e8e93;
+    --fig-red: #ff383c;
+    --fig-green: #34c759;
+    --fig-blue: #2923d5;
+    --font-title: 'Kantumruy Pro', 'Kantumruy', Arial, sans-serif;
+    --font-body: 'Lohit Devanagari', 'Kantumruy Pro', Arial, sans-serif;
+    --fig-box-shadow: 0 4px 18.7px rgba(0, 0, 0, 0.25);
+    --fig-btn-shadow: 0 6px 5.7px rgba(0, 0, 0, 0.25);
+
+    /* Fluid type scale (min -> preferred -> max) */
+    --fs-4xl: clamp(24px, 2.2vw + 12px, 52px);
+    --fs-3xl: clamp(20px, 1.7vw + 11px, 40px);
+    --fs-2xl: clamp(16px, 1.1vw + 8px, 30px);
+    --fs-xl: clamp(14px, 0.7vw + 8px, 22px);
+    --fs-lg: clamp(12px, 0.5vw + 7px, 20px);
+    --fs-sm: clamp(11px, 0.3vw + 7px, 16px);
+    --ctl-h: clamp(40px, 2.6vw + 16px, 58px);
+}
+
+/* --------------------------------------------------------------------------
+   Reset / base
+   -------------------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: var(--font-body);
+    color: #1a1a1a;
+    background: url('img/QcBG.png') no-repeat bottom / 100% fixed;
+}
+
+img {
+    max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+    font-family: inherit;
+}
+
+/* --------------------------------------------------------------------------
+   Navigation bar + menu
+   -------------------------------------------------------------------------- */
+.navbar {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 12px;
+    height: clamp(62px, 8vh, 92px);
+    padding: 0 clamp(14px, 2vw, 32px);
+    background: #ffffff;
+    box-shadow: var(--shadow);
+}
+
+.navbar h1 {
+    justify-self: start;
+    margin: 0;
+    font-family: var(--font-title);
+    font-weight: 700;
+    font-size: clamp(20px, 1.6vw + 10px, 35px);
+    color: var(--fig-pink);
+}
+
+.logo {
+    justify-self: center;
+    height: clamp(50px, 7vh, 96px);
+    width: auto;
+}
+
+.menu-wrap {
+    position: relative;
+    justify-self: end;
+}
+
+.menu {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: clamp(44px, 3.6vw, 58px);
+    height: clamp(38px, 3.2vw, 54px);
+    padding: 0;
+    background: var(--fig-pink);
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.menu svg {
+    width: clamp(22px, 2vw, 34px);
+    fill: none;
+    stroke: #ffffff;
+    stroke-width: 3;
+    stroke-linecap: round;
+}
+
+.menu-panel {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 210px;
+    padding: 12px;
+    background: #ffffff;
+    border-radius: 14px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+}
+
+.menu-panel[hidden] {
+    display: none;
+}
+
+.menu-user {
+    display: flex;
+    flex-direction: column;
+    margin: 0 0 4px;
+    padding: 4px 8px 10px;
+    border-bottom: 1px solid #eeeeee;
+    font: 400 var(--fs-lg) / 1.3 var(--font-body);
+    color: var(--fig-sub);
+}
+
+.menu-user strong {
+    font-family: var(--font-title);
+    font-weight: 700;
+    font-size: var(--fs-xl);
+    color: #1a1a1a;
+}
+
+.menu-panel a,
+.menu-panel button {
+    display: block;
+    width: 100%;
+    padding: 10px 12px;
+    background: #fff5f7;
+    border: none;
+    border-radius: 10px;
+    color: var(--fig-pink);
+    font: 700 var(--fs-lg) / 1.2 var(--font-title);
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.menu-panel a:hover,
+.menu-panel button:hover {
+    background: #ffe3e8;
+}
+
+/* --------------------------------------------------------------------------
+   Flash messages
+   -------------------------------------------------------------------------- */
+.flash-stack {
+    position: fixed;
+    top: calc(clamp(62px, 8vh, 92px) + 12px);
+    right: clamp(12px, 2vw, 26px);
+    z-index: 90;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: min(360px, 88vw);
+}
+
+.flash {
+    margin: 0;
+    padding: 10px 16px;
+    background: #ffffff;
+    border-left: 4px solid var(--fig-pink);
+    border-radius: 12px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    font: 400 var(--fs-lg) / 1.35 var(--font-body);
+    color: #333333;
+}
+
+.flash-success {
+    border-left-color: var(--fig-green);
+}
+
+.flash-error {
+    border-left-color: var(--fig-red);
+}
+
+/* --------------------------------------------------------------------------
+   Page canvas
+   -------------------------------------------------------------------------- */
+.rq-page {
+    display: flex;
+    align-items: flex-start;
+    gap: clamp(16px, 2.4vw, 40px);
+    max-width: 1440px;
+    margin: clamp(16px, 2.4vw, 40px) auto;
+    padding: 0 clamp(14px, 2.4vw, 40px);
+}
+
+.rq-sidebar {
+    flex: 0 0 clamp(300px, 22vw, 371px);
+    display: flex;
+    flex-direction: column;
+    gap: clamp(12px, 1.4vw, 20px);
+}
+
+.rq-main {
+    flex: 1;
+    min-width: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Sidebar profile card
+   -------------------------------------------------------------------------- */
+.rq-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    padding: clamp(20px, 2.5vw, 40px) clamp(15px, 2vw, 25px);
+    background: var(--fig-peach);
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    border-radius: 20px;
+    box-shadow: var(--fig-box-shadow);
+    text-align: center;
+}
+
+.rq-photo {
+    width: clamp(96px, 13vw, 241px);
+    max-width: 100%;
+    aspect-ratio: 1;
+    margin-bottom: clamp(10px, 1.2vw, 20px);
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.rq-role {
+    margin: 0 0 8px;
+    width: 240px;
+    font: 700 var(--fs-xl) / 1.2 var(--font-title); /* Use title font and bold for labels too? */
+    color: var(--fig-sub);
+    text-align: center;
+}
+
+.rq-pill {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 240px;
+    min-height: 48px; /* Fixed height for consistency */
+    padding: 6px 16px;
+    background: var(--fig-pink);
+    border: 3px solid #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+    color: #ffffff;
+    font: 700 var(--fs-xl) / 1.2 var(--font-title);
+    text-align: center;
+    white-space: nowrap;
+}
+
+.rq-profile-item {
+    width: 100%;
+    margin-top: clamp(18px, 2vw, 34px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(8px, 0.8vw, 12px);
+    padding: 0; /* Reset padding to ensure perfect alignment */
+}
+
+/* Label and value box of every row share one single width, so the Role,
+   Last Donation and Blood Type boxes line up edge to edge. */
+.rq-profile-item .rq-role,
+.rq-profile-item .rq-pill {
+    width: min(240px, 100%);
+}
+
+.rq-profile-item .rq-role {
+    margin: 0; /* spacing is handled by the row gap */
+}
+
+/* Keep the photo-to-first-row gap as it was before the rows spread out. */
+.rq-profile-item:first-of-type {
+    margin-top: clamp(10px, 1.2vw, 20px);
+}
+
+.rq-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: 100%;
+    margin-top: clamp(10px, 1.2vw, 18px);
+}
+
+.rq-meta-label {
+    font: 400 var(--fs-sm) / 1.3 var(--font-body);
+    color: var(--fig-sub);
+    opacity: 0.75;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.rq-meta-value {
+    font: 700 var(--fs-lg) / 1.3 var(--font-title);
+    color: #1a1a1a;
+    overflow-wrap: anywhere;
+}
+
+/* Availability toggle removed */
+
+/* Side buttons */
+.rq-side-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: clamp(46px, 4.6vw, 75px);
+    padding: 10px 8px;
+    background: var(--fig-card);
+    border: 1px solid var(--fig-line);
+    border-radius: 15px;
+    box-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
+    color: #1a1a1a;
+    font: 400 var(--fs-2xl) / 1.2 var(--font-body);
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.rq-side-btn:hover {
+    transform: translateY(-2px);
+}
+
+.rq-side-btn.is-active {
+    background: var(--fig-pink);
+    border-color: var(--fig-pink);
+    color: #ffffff;
+}
+
+/* --------------------------------------------------------------------------
+   Main content
+   -------------------------------------------------------------------------- */
+.rq-greeting {
+    margin: 0 0 10px;
+    font: 700 var(--fs-4xl) / 1.15 var(--font-title);
+    color: #000000;
+    overflow-wrap: anywhere;
+}
+
+.rq-greeting span {
+    color: var(--fig-pink);
+}
+
+.rq-sub {
+    margin: 0 0 clamp(16px, 2vw, 30px);
+    font: 400 var(--fs-2xl) / 1.3 var(--font-body);
+    color: var(--fig-sub);
+}
+
+.rq-panel {
+    width: 100%;
+    min-height: clamp(260px, 42vh, 520px);
+    padding: clamp(14px, 2vw, 30px);
+    background: var(--fig-peach);
+    border: 1px solid var(--fig-line);
+    border-radius: 15px;
+    scroll-margin-top: clamp(80px, 10vh, 120px);
+}
+
+.rq-panel h3 {
+    margin: 0 0 clamp(14px, 2vw, 30px);
+    font: 400 var(--fs-2xl) / 1.2 var(--font-body);
+    color: var(--fig-sub);
+    text-align: center;
+}
+
+/* Empty state */
+.rq-empty {
+    max-width: 520px;
+    margin: clamp(10px, 2vw, 24px) auto;
+    padding: clamp(16px, 3vw, 36px) clamp(14px, 2vw, 28px);
+    background: rgba(255, 255, 255, 0.6);
+    border: 1px dashed var(--fig-line);
+    border-radius: 15px;
+    text-align: center;
+}
+
+.rq-empty-title {
+    margin: 0 0 6px;
+    font: 700 var(--fs-xl) / 1.3 var(--font-title);
+    color: #333333;
+}
+
+.rq-empty-sub {
+    margin: 0;
+    font: 400 var(--fs-lg) / 1.4 var(--font-body);
+    color: var(--fig-sub);
+}
+
+/* Request rows */
+.rq-row {
+    display: flex;
+    align-items: center;
+    gap: clamp(10px, 1.4vw, 20px);
+    padding: clamp(10px, 1.1vw, 15px) clamp(12px, 1.6vw, 25px);
+    background: #ffffff;
+    border: 1px solid var(--fig-line);
+    border-radius: 15px;
+}
+
+.rq-row + .rq-row {
+    margin-top: clamp(10px, 1vw, 15px);
+}
+
+.rq-row-avatar {
+    flex: 0 0 auto;
+    width: clamp(44px, 5.5vw, 87px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.rq-row-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.rq-row-info strong {
+    font: 400 var(--fs-2xl) / 1.2 var(--font-body);
+    color: var(--fig-sub);
+    overflow-wrap: anywhere;
+}
+
+.rq-row-info small {
+    font: 400 var(--fs-lg) / 1.3 var(--font-body);
+    color: var(--fig-muted);
+    overflow-wrap: anywhere;
+}
+
+.rq-row-state {
+    flex: 0 0 auto;
+    min-width: clamp(72px, 8vw, 140px);
+    font: 400 var(--fs-xl) / 1.2 var(--font-body);
+    color: var(--fig-red);
+    text-align: center;
+}
+
+.rq-row-state.is-pending { color: var(--fig-red); }
+.rq-row-state.is-accepted { color: var(--fig-green); }
+.rq-row-state.is-declined { color: #8e8e93; }
+.rq-row-state.is-completed { color: #2f9e44; }
+.rq-row-state.is-expired { color: var(--fig-muted); }
+
+.rq-row-btn {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: clamp(104px, 12vw, 196px);
+    height: clamp(34px, 3.2vw, 45px);
+    padding: 0 14px;
+    background: var(--fig-pink);
+    border: none;
+    border-radius: 50px;
+    box-shadow: var(--fig-btn-shadow);
+    color: #ffffff;
+    font: 700 var(--fs-lg) / 1 var(--font-title);
+    text-decoration: none;
+    cursor: pointer;
+}
+
+/* --------------------------------------------------------------------------
+   Modals — pink outer frame + light inner panel
+   -------------------------------------------------------------------------- */
+.rqm-modal {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: min(94vw, 1120px);
+    max-width: 94vw;
+    margin: 0;
+    padding: clamp(10px, 1.1vw, 18px);
+    background: var(--modal-pink);
+    border: 1px solid var(--fig-line);
+    border-radius: 40px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    overflow: visible;
+    color: var(--fig-sub);
+    font-family: var(--font-body);
+}
+
+.rqm-modal[open] {
+    display: block;
+}
+
+.rqm-modal::backdrop {
+    background: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(8px);
+}
+
+.rqm-modal-search { width: min(94vw, 1180px); }
+.rqm-modal-summary { width: min(94vw, 1100px); }
+.rqm-modal-detail { width: min(94vw, 1120px); }
+.rqm-modal-pick { width: min(94vw, 800px); }
+.rqm-modal-narrow { width: min(94vw, 620px); }
+
+.rqm-inner {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(8px, 1.2vw, 16px);
+    width: 100%;
+    max-height: 84vh;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding: clamp(12px, 1.6vw, 28px);
+    background: #ffffff;
+    border: 1px solid var(--fig-line);
+    border-radius: 30px;
+    box-shadow: var(--fig-box-shadow);
+}
+
+/* Modals with a close button get a pink header band above the white panel;
+   the X sits in that band, between the pink outer edge and the panel. */
+.rqm-modal-search,
+.rqm-modal-summary,
+.rqm-modal-pick,
+.rqm-modal-detail {
+    padding-top: calc(clamp(26px, 2.2vw, 34px) + 2 * clamp(6px, 0.6vw, 9px));
+}
+
+.rqm-close {
+    position: absolute;
+    top: clamp(6px, 0.6vw, 9px);
+    left: clamp(26px, 2.4vw, 38px);
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: clamp(32px, 2.6vw, 40px);
+    height: clamp(26px, 2.2vw, 34px);
+    padding: 0;
+    background: var(--fig-pink);
+    border: 2px solid #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    color: #ffffff;
+    font: 400 var(--fs-lg) / 1 var(--font-body);
+    cursor: pointer;
+}
+
+.rqm-close:hover {
+    filter: brightness(1.08);
+}
+
+.rqm-title-area {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: clamp(10px, 1.2vw, 20px);
+}
+
+.rqm-title {
+    margin: 0;
+    font: 400 var(--fs-3xl) / 1.2 var(--font-body);
+    color: #000000;
+}
+
+.rqm-sub {
+    margin: 0;
+    font: 400 var(--fs-lg) / 1.3 var(--font-body);
+    color: var(--fig-sub);
+}
+
+.rqm-status-pill {
+    padding: 4px 14px;
+    background: var(--fig-pink);
+    border-radius: 999px;
+    color: #ffffff;
+    font: 700 var(--fs-sm) / 1.5 var(--font-title);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.rqm-status-pill.is-pending { background: var(--fig-red); }
+.rqm-status-pill.is-accepted { background: var(--fig-green); }
+.rqm-status-pill.is-declined { background: #8e8e93; }
+.rqm-status-pill.is-completed { background: #2f9e44; }
+.rqm-status-pill.is-expired { background: #9e9e9e; }
+
+/* --- Fields / inputs --- */
+.rqm-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(14px, 1.6vw, 26px) clamp(18px, 3vw, 50px);
+}
+
+.rqm-field {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(6px, 0.7vw, 10px);
+    min-width: 0;
+}
+
+.rqm-field-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(12px, 1.2vw, 20px);
+}
+
+.rqm-col {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(12px, 1.2vw, 20px);
+    min-width: 0;
+}
+
+.rqm-label {
+    font: 400 var(--fs-xl) / 1.3 var(--font-body);
+    color: #000000;
+}
+
+.rqm-input {
+    width: 100%;
+    height: var(--ctl-h);
+    padding: 0 clamp(10px, 1.1vw, 18px);
+    background: var(--fig-box);
+    border: 1px solid var(--fig-line);
+    border-radius: 15px;
+    box-shadow: var(--fig-box-shadow);
+    color: var(--fig-sub);
+    font: 400 var(--fs-xl) / 1.3 var(--font-body);
+    outline: none;
+}
+
+.rqm-input:focus {
+    border-color: var(--fig-pink);
+}
+
+/* Multi-line counterpart of .rqm-input (e.g. the reschedule Note field). */
+.rqm-textarea {
+    height: auto;
+    min-height: clamp(74px, 10vh, 112px);
+    padding: clamp(9px, 0.9vw, 14px) clamp(10px, 1.1vw, 18px);
+    line-height: 1.4;
+    resize: vertical;
+}
+
+/* Vertical stack of form rows with even spacing between them. */
+.rqm-stack {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(14px, 1.6vw, 24px);
+}
+
+.rqm-box {
+    padding: clamp(8px, 0.9vw, 15px) clamp(10px, 1.2vw, 20px);
+    background: var(--fig-box);
+    border: 1px solid var(--fig-line);
+    border-radius: 15px;
+    box-shadow: var(--fig-box-shadow);
+}
+
+.rqm-value {
+    font: 400 var(--fs-xl) / 1.3 var(--font-body);
+    color: var(--fig-sub);
+    overflow-wrap: anywhere;
+}
+
+.rqm-value.is-blue { color: var(--fig-blue); }
+.rqm-value.is-red { color: #ff0000; }
+.rqm-value.is-bold { font-weight: 700; }
+.rqm-value.is-big {
+    font-size: var(--fs-2xl);
+    font-weight: 700;
+}
+
+.rqm-box-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 10px;
+    text-align: center;
+}
+
+.rqm-muted {
+    color: var(--fig-muted);
+    font-style: italic;
+}
+
+/* --- Map --- */
+.rqm-map-section {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(16px, 2.4vw, 40px);
+    align-items: start;
+}
+
+.rqm-map-frame {
+    position: relative;
+    height: clamp(210px, calc(24vh + 60px), 360px);
+    padding: clamp(8px, 1vw, 15px);
+    background: var(--fig-map);
+    border: 1px solid var(--fig-line);
+    border-radius: 15px;
+    box-shadow: var(--fig-box-shadow);
+}
+
+.rqm-map-canvas {
+    width: 100%;
+    height: 100%;
+    border-radius: 10px;
+    background: #dfe8f0;
+}
+
+.rqm-map-empty {
+    position: absolute;
+    inset: clamp(8px, 1vw, 15px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    padding: 0 clamp(10px, 1vw, 18px);
+    background: var(--fig-map);
+    border-radius: 10px;
+    color: var(--fig-muted);
+    font: 400 var(--fs-sm) / 1.4 var(--font-body);
+    text-align: center;
+}
+
+/* --- Communication channels --- */
+.rqm-channels-list {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(8px, 1vw, 16px);
+}
+
+.rqm-chcomm {
+    display: flex;
+    align-items: center;
+    gap: clamp(8px, 1vw, 15px);
+    width: 100%;
+    height: var(--ctl-h);
+    padding: 0 clamp(8px, 1vw, 15px);
+    background: var(--fig-box);
+    border: 1px solid var(--fig-line);
+    border-radius: 15px;
+    box-shadow: var(--fig-box-shadow);
+}
+
+.rqm-chcomm input {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    border: none;
+    outline: none;
+    font: 400 var(--fs-xl) / 1.3 var(--font-body);
+    color: var(--fig-sub);
+}
+
+.rqm-chcomm-add {
+    justify-content: space-between;
+    color: var(--fig-sub);
+    font: 400 var(--fs-xl) / 1.3 var(--font-body);
+    cursor: pointer;
+}
+
+.rqm-channels-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: clamp(10px, 1vw, 18px);
+}
+
+.rqm-channel {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    padding: clamp(8px, 0.8vw, 12px) clamp(10px, 1vw, 16px);
+    text-decoration: none;
+}
+
+/* --- Icons --- */
+.rqm-icon,
+.rqm-chcomm .rqm-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: clamp(28px, 2.6vw, 38px);
+    height: clamp(28px, 2.6vw, 38px);
+    background: var(--fig-pink);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.rqm-icon svg,
+.rqm-chcomm .rqm-icon svg {
+    display: block;
+    width: 60%;
+    height: 60%;
+    fill: #ffffff;
+}
+
+/* --- Footer / actions --- */
+.rqm-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: clamp(10px, 1vw, 20px);
+    margin-top: clamp(6px, 1vw, 20px);
+}
+
+.rqm-footer-sticky {
+    padding-top: clamp(10px, 1vw, 18px);
+    border-top: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.rqm-action-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: clamp(10px, 1vw, 20px);
+    margin: 0 0 0 auto;
+}
+
+.rqm-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: clamp(110px, 10vw, 170px);
+    padding: clamp(9px, 0.9vw, 15px) clamp(18px, 2.4vw, 45px);
+    background: var(--fig-pink);
+    border: none;
+    border-radius: 50px;
+    box-shadow: var(--fig-btn-shadow);
+    color: #ffffff;
+    font: 700 var(--fs-xl) / 1 var(--font-title);
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.rqm-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 15px rgba(0, 0, 0, 0.3);
+}
+
+.rqm-btn-back {
+    background: var(--fig-map);
+    border: 1px solid var(--fig-line);
+    color: #333333;
+}
+
+.rqm-btn-danger {
+    background: var(--btn-decline);
+}
+
+.rqm-inline-note {
+    margin: 0;
+    align-self: center;
+    font: 400 var(--fs-lg) / 1.3 var(--font-body);
+    color: var(--fig-muted);
+}
+
+/* --- Feedback messages --- */
+.rqm-form-error,
+.rqm-form-success,
+.rqm-list-status {
+    margin: 0;
+    padding: clamp(8px, 0.8vw, 12px) clamp(10px, 1.1vw, 16px);
+    border-radius: 12px;
+    font: 400 var(--fs-lg) / 1.35 var(--font-body);
+}
+
+.rqm-form-error {
+    background: #ffe1e1;
+    border: 1px solid #ffb3b3;
+    color: #b3261e;
+}
+
+.rqm-form-success {
+    background: #e2f7e5;
+    border: 1px solid #a5e0ad;
+    color: #1f7a34;
+}
+
+.rqm-list-status {
+    padding: clamp(10px, 2vw, 20px);
+    background: transparent;
+    color: var(--fig-muted);
+    text-align: center;
+}
+
+/* --------------------------------------------------------------------------
+   Summary modal
+   -------------------------------------------------------------------------- */
+.rqm-status-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: clamp(10px, 1.2vw, 18px);
+}
+
+.rqm-status-box {
+    flex: 0 0 auto;
+    width: fit-content;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(8px, 0.9vw, 12px) clamp(12px, 1.2vw, 18px);
+}
+
+.rqm-summary-info,
+.rqm-summary-side {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(10px, 1vw, 16px);
+    min-width: 0;
+}
+
+.rqm-summary-info .rqm-form-grid {
+    gap: clamp(10px, 1vw, 16px) clamp(14px, 1.6vw, 24px);
+}
+
+/* Compact summary so it fits 1366x768 / 1440x900 laptop screens without
+   scrolling: wider info column (fewer wrapped lines) and tighter boxes. */
+.rqm-modal-summary .rqm-inner {
+    gap: clamp(8px, 0.75vw, 12px);
+}
+
+.rqm-modal-summary .rqm-summary-info,
+.rqm-modal-summary .rqm-summary-side {
+    gap: clamp(8px, 0.7vw, 12px);
+}
+
+.rqm-modal-summary .rqm-summary-info .rqm-form-grid {
+    row-gap: clamp(8px, 0.7vw, 12px);
+}
+
+.rqm-modal-summary .rqm-map-section {
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    gap: clamp(14px, 1.8vw, 28px);
+}
+
+.rqm-modal-summary .rqm-field {
+    gap: 4px;
+}
+
+.rqm-modal-summary .rqm-box {
+    padding: clamp(5px, 0.5vw, 8px) clamp(10px, 1vw, 14px);
+}
+
+.rqm-modal-summary .rqm-status-box {
+    padding: clamp(4px, 0.4vw, 6px) clamp(10px, 1vw, 14px);
+}
+
+.rqm-modal-summary .rqm-box-center {
+    gap: 0;
+}
+
+.rqm-modal-summary .rqm-map-frame {
+    height: clamp(170px, 26vh, 300px);
+}
+
+.rqm-modal-summary .rqm-box .rqm-value {
+    line-height: 1.3;
+}
+
+.rqm-modal-summary .rqm-field-row .rqm-label {
+    text-align: center;
+}
+
+/* Communication Channels sits on the same row as Go Back / Done. */
+.rqm-summary-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: clamp(10px, 1vw, 20px);
+}
+
+.rqm-modal-summary .rqm-summary-notes .rqm-note-box {
+    height: clamp(56px, 7vh, 90px);
+    min-height: 0;
+    max-height: none;
+}
+
+.rqm-modal-summary .rqm-footer {
+    margin-top: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Pick donors modal
+   -------------------------------------------------------------------------- */
+.rqm-donor-list {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(12px, 1.2vw, 20px);
+}
+
+.rqm-donor-row {
+    display: flex;
+    align-items: center;
+    gap: clamp(12px, 1.6vw, 28px);
+    width: 100%;
+    padding: clamp(12px, 1.4vw, 22px) clamp(14px, 2vw, 36px);
+    background: #ffffff;
+    border: 1px solid var(--fig-line);
+    border-radius: 15px;
+}
+
+.rqm-donor-avatar {
+    flex: 0 0 auto;
+    width: clamp(52px, 6vw, 90px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.rqm-donor-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.rqm-donor-name {
+    font: 400 var(--fs-2xl) / 1.2 var(--font-body);
+    color: var(--fig-sub);
+    overflow-wrap: anywhere;
+}
+
+.rqm-donor-meta {
+    font: 400 var(--fs-lg) / 1.3 var(--font-body);
+    color: var(--fig-muted);
+}
+
+.rqm-donor-btn {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: clamp(128px, 16vw, 240px);
+    height: clamp(38px, 3.4vw, 53px);
+    padding: 0 14px;
+    background: var(--fig-pink);
+    border: none;
+    border-radius: 50px;
+    box-shadow: var(--fig-btn-shadow);
+    color: #ffffff;
+    font: 700 var(--fs-lg) / 1 var(--font-title);
+    cursor: pointer;
+}
+
+.rqm-donor-btn:disabled {
+    cursor: default;
+    opacity: 0.75;
+}
+
+.rqm-donor-btn.is-sent {
+    background: var(--fig-green);
+}
+
+/* --------------------------------------------------------------------------
+   Detail modal (Blood Request Details)
+   -------------------------------------------------------------------------- */
+.rqm-modal-detail .rqm-inner {
+    gap: clamp(8px, 1vw, 14px);
+    padding: clamp(12px, 1.4vw, 22px) clamp(14px, 1.8vw, 28px);
+}
+
+.rqm-modal-detail .rqm-label,
+.rqm-modal-detail .rqm-value {
+    font-size: clamp(13px, 0.6vw + 7.5px, 21px);
+}
+
+.rqm-modal-detail .rqm-value.is-big {
+    font-size: var(--fs-xl);
+}
+
+/* Leave room for the close button at the start of the first row. */
+.rqm-title-detail {
+    font: 700 clamp(20px, 1vw + 9px, 30px) / 1.2 var(--font-title);
+    color: var(--fig-red);
+    white-space: nowrap;
+}
+
+/* Field labels in the detail and summary modals are bold; values keep
+   their own weight. */
+.rqm-modal-detail .rqm-label,
+.rqm-modal-summary .rqm-label {
+    font-weight: 700;
+}
+
+.rqm-detail-layout {
+    display: grid;
+    grid-template-columns: clamp(170px, 22%, 230px) minmax(0, 1fr);
+    gap: clamp(12px, 1.4vw, 22px);
+    align-items: stretch;
+}
+
+.rqm-detail-side,
+.rqm-detail-main {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(8px, 1vw, 14px);
+    min-width: 0;
+}
+
+.rqm-detail-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: clamp(12px, 1.4vw, 22px);
+    align-items: stretch;
+}
+
+.rqm-detail-info-section {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(6px, 0.8vw, 10px);
+    min-width: 0;
+}
+
+.rqm-modal-detail .rqm-status-row {
+    gap: 6px;
+}
+
+.rqm-info-grid {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(6px, 0.8vw, 10px);
+}
+
+.rqm-info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+}
+
+.rqm-modal-detail .rqm-map-frame {
+    height: auto;
+    min-height: clamp(190px, 26vh, 240px);
+    padding: clamp(5px, 0.6vw, 8px);
+}
+
+.rqm-modal-detail .rqm-map-empty {
+    inset: clamp(5px, 0.6vw, 8px);
+}
+
+.rqm-detail-bottom-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(10px, 1vw, 16px);
+    align-items: start;
+}
+
+.rqm-modal-detail .rqm-box-center {
+    gap: 2px;
+    padding: clamp(6px, 0.7vw, 10px);
+}
+
+.rqm-profile-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: clamp(10px, 1vw, 14px);
+    text-align: center;
+}
+
+.rqm-avatar {
+    width: clamp(56px, 5.6vw, 84px);
+    aspect-ratio: 1;
+    border: 3px solid var(--fig-pink);
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.rqm-profile-name {
+    font: 700 var(--fs-lg) / 1.2 var(--font-title);
+    color: #000000;
+    overflow-wrap: anywhere;
+}
+
+.rqm-profile-sub {
+    font: 400 var(--fs-sm) / 1.3 var(--font-body);
+    color: var(--fig-muted);
+}
+
+/* Additional Notes: text starts at the upper-left and scrolls when long. */
+.rqm-note-box {
+    display: block;
+    min-height: clamp(70px, 9vh, 100px);
+    max-height: clamp(110px, 18vh, 170px);
+    padding: clamp(8px, 0.8vw, 12px) clamp(10px, 1vw, 14px);
+    overflow-y: auto;
+    color: var(--fig-sub);
+    font: 400 var(--fs-lg) / 1.45 var(--font-body);
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.rqm-note-box .rqm-value {
+    font-size: inherit;
+    line-height: inherit;
+}
+
+.rqm-note-text {
+    display: block;
+    white-space: pre-line;
+}
+
+.rqm-reschedule-item + .rqm-reschedule-item {
+    margin-top: 10px;
+}
+
+.rqm-reschedule-label {
+    display: block;
+    margin-bottom: 2px;
+    color: var(--fig-ink);
+    font-weight: 700;
+}
+
+.rqm-detail-notes {
+    flex: 1 1 auto;
+}
+
+.rqm-detail-notes .rqm-note-box {
+    flex: 1 1 auto;
+    max-height: clamp(130px, 24vh, 220px);
+}
+
+.rqm-summary-notes .rqm-note-box {
+    max-height: clamp(110px, 16vh, 160px);
+}
+
+.rqm-channels-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.rqm-channel-card {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding: clamp(5px, 0.5vw, 8px) clamp(8px, 0.8vw, 12px);
+    background: #ffffff;
+    border: 1px solid var(--fig-line);
+    border-radius: 12px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    text-decoration: none;
+    transition: transform 0.2s;
+}
+
+.rqm-channel-card .rqm-value {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow-wrap: normal;
+}
+
+.rqm-modal-detail .rqm-icon {
+    width: clamp(24px, 2vw, 30px);
+    height: clamp(24px, 2vw, 30px);
+}
+
+.rqm-channel-card:hover {
+    transform: translateY(-1px);
+}
+
+.rqm-status-note {
+    font: 400 var(--fs-lg) / 1.4 var(--font-body);
+    color: var(--fig-muted);
+    margin: 0;
+    flex: 1;
+}
+
+.rqm-btn-resched {
+    background: #fbc7d4;
+    color: #ffffff;
+    box-shadow: var(--fig-btn-shadow);
+}
+
+.rqm-btn-resched:hover {
+    background: #f9b0c3;
+}
+
+.rqm-modal-detail .rqm-footer {
+    margin-top: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Breakpoints
+   -------------------------------------------------------------------------- */
+
+/* Short viewports (1366x768 and 1440x900 laptops at 100% zoom leave roughly
+   620-790px of content height). The sidebar column is the tallest element, so
+   its padding, photo and row spacing are tightened here instead of letting the
+   card push the page past the fold. Font sizes are untouched. */
+@media (max-height: 860px) {
+    .rq-page {
+        margin: clamp(10px, 2.4vw, 22px) auto;
+    }
+
+    .rq-card {
+        padding: clamp(16px, 2.6vh, 26px) clamp(15px, 2vw, 25px);
+    }
+
+    .rq-photo {
+        width: min(clamp(84px, 12vw, 190px), 20vh);
+        margin-bottom: clamp(8px, 1.4vh, 14px);
+    }
+
+    .rq-profile-item {
+        margin-top: clamp(10px, 2vh, 18px);
+    }
+
+    .rq-profile-item:first-of-type {
+        margin-top: clamp(6px, 1.4vh, 14px);
+    }
+
+    .rq-sidebar {
+        gap: clamp(8px, 1.8vh, 16px);
+    }
+
+    .rq-side-btn {
+        min-height: clamp(46px, 6.4vh, 62px);
+    }
+
+    .rq-panel {
+        min-height: clamp(240px, 34vh, 420px);
+    }
+}
+
+@media (max-width: 1120px) {
+    .rq-page {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .rq-sidebar,
+    .rq-main {
+        width: 100%;
+    }
+
+    .rq-sidebar {
+        flex: 1 1 auto;
+    }
+
+    .rq-card {
+        max-width: 520px;
+        margin: 0 auto;
+    }
+
+    .rqm-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    /* The summary keeps its two panels (map + notes on the right), so its
+       field grid stays two columns while there is room. */
+    .rqm-summary-info .rqm-form-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 760px) {
+    .rqm-summary-info .rqm-form-grid,
+    .rqm-map-section,
+    .rqm-detail-layout,
+    .rqm-detail-header,
+    .rqm-detail-bottom-row {
+        grid-template-columns: 1fr;
+    }
+
+    .rqm-modal-detail .rqm-map-frame {
+        min-height: 200px;
+    }
+}
+
+@media (max-width: 860px) {
+
+    .rqm-detail-triple,
+    .rqm-field-row {
+        grid-template-columns: 1fr;
+    }
+
+    .rqm-inner {
+        padding: clamp(16px, 3vw, 26px);
+        max-height: 88vh;
+    }
+}
+
+@media (max-width: 640px) {
+    .rq-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .rq-row-state,
+    .rq-row-btn {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .rqm-donor-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .rqm-donor-btn {
+        width: 100%;
+    }
+
+    .rqm-modal,
+    .rqm-modal-search,
+    .rqm-modal-summary,
+    .rqm-modal-detail,
+    .rqm-modal-pick,
+    .rqm-modal-narrow {
+        width: 94vw;
+        max-width: 94vw;
+    }
+
+    .rqm-footer,
+    .rqm-action-form {
+        justify-content: stretch;
+    }
+
+    .rqm-btn {
+        flex: 1;
+        min-width: 0;
+    }
+}

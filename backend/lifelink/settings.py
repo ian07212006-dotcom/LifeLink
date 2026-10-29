@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
 import os
+import sys
 from pathlib import Path
 
 import dj_database_url
@@ -18,6 +19,13 @@ from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+# The account pages (views, urls, templates, static) live in ../frontend, which
+# is outside the backend package. Put the repository root on sys.path so
+# "frontend.accounts" can be imported without adding a package inside frontend/.
+REPO_ROOT = BASE_DIR.parent
+if str(REPO_ROOT) not in sys.path:
+    sys.path.append(str(REPO_ROOT))
 
 # Load local development settings from the ignored .env file.
 load_dotenv(BASE_DIR / '.env')
@@ -33,6 +41,10 @@ SECRET_KEY = 'django-insecure-%3u1m=dgc1$+!0b@m7wglos3_kyl1j$p(iyyrtq7*2&a!8dne8
 DEBUG = True
 
 ALLOWED_HOSTS = []
+
+# The account pages live at /login/ and are handled by frontend.accounts,
+# which is not an installed app, so @login_required needs the URL spelled out.
+LOGIN_URL = '/login/'
 
 
 # Application definition
@@ -62,7 +74,11 @@ ROOT_URLCONF = 'lifelink.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [BASE_DIR / 'templates'],
+        'DIRS': [
+            BASE_DIR / 'templates',
+            REPO_ROOT / 'frontend' / 'accounts' / 'templates',
+            REPO_ROOT / 'frontend' / 'dashboards' / 'templates',
+        ],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -135,6 +151,13 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = 'static/'
+
+# The account and dashboard stylesheets and images live in ../frontend/*/static,
+# so "accounts/style.css" resolves to ./static/accounts/style.css.
+STATICFILES_DIRS = [
+    REPO_ROOT / 'frontend' / 'accounts' / 'static',
+    REPO_ROOT / 'frontend' / 'dashboards' / 'static',
+]
 
 
 # Email

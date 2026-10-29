@@ -1,36 +1,61 @@
 {% extends 'accounts/base.html' %}
+{% load static %}
 
 {% block title %}Login | LifeLink{% endblock %}
 
 {% block card %}
+<!-- Login card: status messages, credentials form, and signup link. -->
 <section class="card login">
     <h2>LOGIN</h2>
 
+    {% if registered %}
+    <p class="success">Account created. You can log in now.</p>
+    {% endif %}
+
+    {% if error %}
+    <p class="error" role="alert">{{ error }}</p>
+    {% endif %}
+
+    <!-- Sends the entered credentials to the login view. -->
     <form method="post" novalidate>
         {% csrf_token %}
 
+        <!-- Username and password fields are styled by .box in accounts/style.css. -->
         <label>Username:
-            <input class="box" type="text" name="username" autocomplete="username" required>
+            <input class="box" type="text" name="username" value="{{ username }}" autocomplete="username" required>
         </label>
 
         <label>Password:
     <input class="box" type="password" name="password" autocomplete="current-password" required>
 </label>
 
+        <!-- Remember-session option and password visibility icon. -->
         <div class="options">
             <label class="check">
                 <input type="checkbox" name="remember"> Remember Me.
             </label>
 
             <svg class="eye" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
-                <line x1="1" y1="1" x2="23" y2="23"/>
+                <g class="eye-off">
+                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+                    <line x1="1" y1="1" x2="23" y2="23"/>
+                </g>
+                <g class="eye-on">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                </g>
             </svg>
         </div>
 
+        <!-- Submits the credentials form. -->
         <button type="submit">Log In</button>
     </form>
 
     <p>Don't have an account? <a href="{% url 'signup' %}">Register</a></p>
 </section>
+{% endblock %}
+
+{% block scripts %}
+<!-- Connects the eye icon to the password input visibility behavior. -->
+<script src="{% static 'accounts/password-toggle.js' %}"></script>
 {% endblock %}

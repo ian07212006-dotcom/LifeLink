@@ -1,4 +1,6 @@
 
+/* Styles the shared account shell plus login, signup, and password card elements.
+   Class names correspond to the markup in frontend/accounts/templates/accounts/. */
 
 body {
     margin: 0;
@@ -39,7 +41,7 @@ body {
 }
 
 .card {
-    width: 360px;
+    width: min(360px, 92vw);
     height: 500px;
     box-sizing: border-box;
     margin: 90px auto auto;
@@ -327,6 +329,24 @@ h2 {
     stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
+    /* The eye is a control now, so it is clickable and keyboard reachable. */
+    cursor: pointer;
+}
+
+.eye:focus-visible {
+    outline: 2px solid #333333;
+    outline-offset: 3px;
+    border-radius: 4px;
+}
+
+/* Crossed eye = password hidden, plain eye = password visible. */
+.eye .eye-on,
+.eye.is-visible .eye-off {
+    display: none;
+}
+
+.eye.is-visible .eye-on {
+    display: inline;
 }
 
 .password button {
@@ -343,5 +363,65 @@ h2 {
     to {
         opacity: 1;
         transform: translateX(0);
+    }
+}
+
+.error {
+    margin: 8px 0 0;
+    font-size: 13px;
+    color: #b03a52;
+}
+
+.login .success {
+    margin: 0 0 12px 8px;
+    font-size: 14px;
+    color: #2e7d32;
+}
+
+/* --------------------------------------------------------------------------
+   Responsive layout
+   -------------------------------------------------------------------------- */
+
+/* Short viewports: a laptop at 100% browser zoom only has ~620-790px of
+   content height, and the fixed 90px top margin plus the 600px signup card
+   used to run past the fold. The vertical rhythm is relaxed here so the card
+   fits naturally. Font sizes, colours and the card design are unchanged. */
+@media (max-height: 860px) {
+    .card {
+        margin-top: clamp(16px, 4vh, 46px);
+        margin-bottom: clamp(12px, 3vh, 32px);
+        padding: 20px;
+    }
+
+    .login {
+        padding: 26px 18px 20px;
+    }
+
+    .login h2 {
+        margin-bottom: 24px;
+    }
+
+    .login p {
+        margin-top: clamp(24px, 6vh, 48px);
+    }
+
+    .card button {
+        margin-bottom: clamp(20px, 4vh, 34px);
+    }
+
+    .signup {
+        min-height: min(600px, 78vh);
+    }
+}
+
+/* Narrow phones: paired fields stack instead of being squeezed. */
+@media (max-width: 420px) {
+    .row {
+        flex-direction: column;
+        gap: 0;
+    }
+
+    .choices {
+        flex-wrap: wrap;
     }
 }

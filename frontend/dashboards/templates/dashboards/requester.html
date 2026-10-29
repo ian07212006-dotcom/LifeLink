@@ -1,0 +1,77 @@
+{% extends 'dashboards/base.html' %}
+{% load static %}
+
+{% block title %}Requester | LifeLink{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+{% endblock %}
+
+{% block content %}
+<!-- Requester dashboard layout: profile/navigation sidebar and request status area. -->
+<div class="rq-page">
+    <!-- Requester identity and shortcuts for status and donor search. -->
+    <aside class="rq-sidebar">
+        <section class="rq-card">
+            <img class="rq-photo" src="{% static 'dashboards/img/emorcoss.png' %}" alt="Profile photo">
+            <p class="rq-role">Role</p>
+            <span class="rq-pill">{{ profile.role }}</span>
+
+            {% if profile.barangay %}
+            <div class="rq-meta">
+                <span class="rq-meta-label">Barangay</span>
+                <span class="rq-meta-value">{{ profile.barangay }}</span>
+            </div>
+            {% endif %}
+        </section>
+
+        <a class="rq-side-btn" href="#status-dashboard">Request Status</a>
+        <button type="button" class="rq-side-btn" id="search-donors-btn"
+                onclick="document.getElementById('search-donor-modal').showModal();">Search Donors</button>
+    </aside>
+
+    <!-- Main requester content, including the live list of sent requests. -->
+    <main class="rq-main">
+        <h2 class="rq-greeting">Good Morning, <span>{{ profile.name }}!</span></h2>
+        <p class="rq-sub">What are you up to today?</p>
+
+        <!-- Status panel renders one request row and details modal per request. -->
+        <div class="rq-panel" id="status-dashboard">
+            <h3>Status Dashboard</h3>
+
+            {% if not statuses %}
+            <div class="rq-empty">
+                <p class="rq-empty-title">No donation requests yet.</p>
+                <p class="rq-empty-sub">Use “Search Donors” to find compatible donors near your hospital.</p>
+            </div>
+            {% endif %}
+
+            {% for r in statuses %}
+            <!-- Request row values come from the requester() view context. -->
+            <div class="rq-row">
+                <img class="rq-row-avatar" src="{% static 'dashboards/img/emorcoss.png' %}" alt="{{ r.name }}">
+                <div class="rq-row-info">
+                    <strong>{{ r.name }}</strong>
+                    <small>{{ r.time }}</small>
+                </div>
+                <span class="rq-row-state is-{{ r.status_slug }}">{{ r.status }}</span>
+                <button type="button" class="rq-row-btn"
+                        onclick="document.getElementById('modal-{{ r.id }}').showModal()">See Details &rarr;</button>
+                {% include 'dashboards/modal.html' %}
+            </div>
+            {% endfor %}
+        </div>
+    </main>
+</div>
+
+{% include 'dashboards/requester_modals.html' %}
+{% endblock %}
+
+{% block scripts %}
+<!-- Leaflet and dashboard scripts power hospital maps in the details/search modals. -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="{% static 'dashboards/hospital-map.js' %}?v=3.9"></script>
+<script src="{% static 'dashboards/detail-modal-map.js' %}?v=3.9"></script>
+{% endblock %}

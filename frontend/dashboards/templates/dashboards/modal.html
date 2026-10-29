@@ -1,0 +1,208 @@
+{% load static %}
+<!-- Shared details dialog included beside each requester/donor history row. -->
+<dialog class="rqm-modal rqm-modal-detail" id="modal-{{ r.id }}">
+    <button type="button" class="rqm-close" onclick="this.closest('dialog').close()" aria-label="Close">X</button>
+    <div class="rqm-inner">
+        <h2 class="rqm-title rqm-title-detail">Blood Request Details</h2>
+
+        <div class="rqm-detail-layout">
+            <!-- Left column: requester identity and notes/reschedule proposal. -->
+            <div class="rqm-detail-side">
+                <div class="rqm-box rqm-profile-box">
+                    <img class="rqm-avatar" src="{% static 'dashboards/img/emorcoss.png' %}" alt="{{ r.name }}">
+                    <strong class="rqm-profile-name">{{ r.name }}</strong>
+                    <span class="rqm-profile-sub">{{ r.relationship }}</span>
+                </div>
+
+                <div class="rqm-field rqm-detail-notes">
+                    <span class="rqm-label">{% if profile.role == 'Requester' %}Notes:{% else %}Additional Notes:{% endif %}</span>
+                    <div class="rqm-box rqm-note-box">
+                        {% if profile.role == 'Requester' and r.reschedule_date %}
+                        <div class="rqm-reschedule-item">
+                            <strong class="rqm-reschedule-label">Rescheduled Date &amp; Time</strong>
+                            <span class="rqm-note-text">{{ r.reschedule_date }} at {{ r.reschedule_time }}</span>
+                        </div>
+                        <div class="rqm-reschedule-item">
+                            <strong class="rqm-reschedule-label">Reschedule Reason</strong>
+                            <span class="rqm-note-text">{{ r.reschedule_reason }}</span>
+                        </div>
+                        {% if r.reschedule_note %}
+                        <div class="rqm-reschedule-item">
+                            <strong class="rqm-reschedule-label">Additional Note</strong>
+                            <span class="rqm-note-text">{{ r.reschedule_note }}</span>
+                        </div>
+                        {% endif %}
+                        {% elif r.note %}
+                        <span class="rqm-note-text">{{ r.note }}</span>
+                        {% else %}
+                        <span class="rqm-muted">No additional notes provided.</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right column: request status, hospital map, schedule, and channels. -->
+            <div class="rqm-detail-main">
+                <div class="rqm-detail-header">
+                    <div class="rqm-detail-info-section">
+                        <!-- Status is urgency for donors and request state for requesters. -->
+                        <div class="rqm-status-row">
+                            <span class="rqm-label">STATUS:</span>
+                            {% if profile.role == 'Donor' %}
+                            <span class="rqm-value is-red is-bold">{{ r.urgency|upper }}</span>
+                            {% else %}
+                            <span class="rqm-value is-red is-bold">{{ r.status|upper }}</span>
+                            {% endif %}
+                        </div>
+
+                        <!-- Core request fields displayed beside the hospital map. -->
+                        <div class="rqm-info-grid">
+                            <div class="rqm-info-item">
+                                <span class="rqm-label">Hospital Name:</span>
+                                <span class="rqm-value">{{ r.hospital }}</span>
+                            </div>
+                            <div class="rqm-info-item">
+                                <span class="rqm-label">Address:</span>
+                                <span class="rqm-value">{{ r.address|default:"Not provided" }}</span>
+                            </div>
+                            <div class="rqm-info-item">
+                                <span class="rqm-label">Type Needed:</span>
+                                <span class="rqm-value is-red is-bold">{{ r.blood_type }}</span>
+                            </div>
+                            <div class="rqm-info-item">
+                                <span class="rqm-label">Relationship:</span>
+                                <span class="rqm-value">{{ r.relationship }}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Map coordinates/address are read by detail-modal-map.js. -->
+                    <div class="rqm-map-frame detail-map"
+                         data-lat="{{ r.hospital_latitude|default_if_none:''|stringformat:'s' }}"
+                         data-lng="{{ r.hospital_longitude|default_if_none:''|stringformat:'s' }}"
+                         data-name="{{ r.hospital }}"
+                         data-address="{{ r.address }}">
+                        <div class="rqm-map-canvas"></div>
+                        <p class="rqm-map-empty">Loading map&hellip;</p>
+                    </div>
+                </div>
+
+                <!-- Confirmed donation time, deadline, and contact channels. -->
+                <div class="rqm-detail-bottom-row">
+                    <div class="rqm-field">
+                        <span class="rqm-label">Date &amp; Time of Donation:</span>
+                        <div class="rqm-box rqm-box-center">
+                            <span class="rqm-value">{{ r.date }}</span>
+                            <span class="rqm-value is-big">{{ r.at }}</span>
+                        </div>
+                    </div>
+                    <div class="rqm-field">
+                        <span class="rqm-label">Expires In:</span>
+                        <div class="rqm-box rqm-box-center">
+                            <span class="rqm-value">{{ r.expires_date }}</span>
+                            <span class="rqm-value is-big">{{ r.expires_at }}</span>
+                        </div>
+                    </div>
+                    <div class="rqm-field">
+                        <span class="rqm-label">Communication Channels:</span>
+                        <div class="rqm-channels-stack">
+                            {% if r.facebook and r.facebook != '#' %}
+                            <a href="{{ r.facebook }}" target="_blank" rel="noopener" class="rqm-box rqm-channel-card" title="{{ r.facebook }}">
+                                <span class="rqm-icon">
+                                    <svg viewBox="0 0 24 24"><path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1V12h3l-.5 3H13v6.8c4.56-.93 8-4.96 8-9.8z"/></svg>
+                                </span>
+                                <span class="rqm-value is-blue">{{ r.facebook }}</span>
+                            </a>
+                            {% endif %}
+                            {% if r.phone and r.phone != 'N/A' %}
+                            <div class="rqm-box rqm-channel-card">
+                                <span class="rqm-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                                </span>
+                                <span class="rqm-value">{{ r.phone }}</span>
+                            </div>
+                            {% endif %}
+                            {% if r.facebook == '#' and r.phone == 'N/A' %}
+                            <span class="rqm-muted">No communication channels provided.</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Role/status-aware action buttons for request management. -->
+                <div class="rqm-footer">
+                    {% if profile.role == 'Donor' %}
+                        {% if r.status_slug == 'pending' %}
+                            <button type="button" class="rqm-btn rqm-btn-resched"
+                                    onclick="document.getElementById('modal-{{ r.id }}').close(); document.getElementById('resched-form-{{ r.id }}').showModal();">Resched</button>
+                            <form method="post" class="rqm-action-form">
+                                {% csrf_token %}
+                                <input type="hidden" name="request_id" value="{{ r.id }}">
+                                <button type="submit" name="action" value="decline" class="rqm-btn rqm-btn-danger">Decline</button>
+                                <button type="submit" name="action" value="accept" class="rqm-btn">Accept</button>
+                            </form>
+                        {% elif r.status_slug == 'accepted' %}
+                            <p class="rqm-status-note">This request is accepted and can no longer be answered.</p>
+                            <button type="button" class="rqm-btn rqm-btn-back" onclick="this.closest('dialog').close()">Close</button>
+                        {% elif r.status_slug == 'declined' %}
+                            <p class="rqm-status-note">This request was declined.</p>
+                            <button type="button" class="rqm-btn rqm-btn-back" onclick="this.closest('dialog').close()">Close</button>
+                        {% else %}
+                            <p class="rqm-status-note">This request is {{ r.status|lower }}.</p>
+                            <button type="button" class="rqm-btn rqm-btn-back" onclick="this.closest('dialog').close()">Close</button>
+                        {% endif %}
+                    {% else %}
+                        <button type="button" class="rqm-btn rqm-btn-back" onclick="this.closest('dialog').close()">Close</button>
+                        {% if r.can_cancel %}
+                        <form method="post" class="rqm-action-form">
+                            {% csrf_token %}
+                            <input type="hidden" name="request_id" value="{{ r.id }}">
+                            <button type="submit" name="action" value="cancel" class="rqm-btn rqm-btn-danger">Cancel Request</button>
+                        </form>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</dialog>
+
+{% if profile.role == 'Donor' and r.can_respond %}
+<!-- Donor reschedule form; fields are saved as the proposal for this request. -->
+<dialog class="rqm-modal rqm-modal-narrow" id="resched-form-{{ r.id }}">
+    <div class="rqm-inner">
+        <h2 class="rqm-title">Enter New Schedule</h2>
+        <p class="rqm-sub">The new schedule is shared with the requester as a proposal.</p>
+
+        <form method="post" class="rqm-stack">
+            {% csrf_token %}
+            <input type="hidden" name="request_id" value="{{ r.id }}">
+            <!-- Proposed date and time; these do not replace the confirmed schedule. -->
+            <div class="rqm-form-grid">
+                <!-- Required reason and optional note displayed to the requester. -->
+                <div class="rqm-field">
+                    <label class="rqm-label" for="resched-date-{{ r.id }}">Date:</label>
+                    <input type="date" id="resched-date-{{ r.id }}" name="resched_date" class="rqm-input" required>
+                </div>
+                <div class="rqm-field">
+                    <label class="rqm-label" for="resched-time-{{ r.id }}">Time:</label>
+                    <input type="time" id="resched-time-{{ r.id }}" name="resched_time" class="rqm-input" required>
+                </div>
+            </div>
+            <div class="rqm-field">
+                <label class="rqm-label" for="resched-reason-{{ r.id }}">Reason:</label>
+                <input type="text" id="resched-reason-{{ r.id }}" name="resched_reason" class="rqm-input" placeholder="Why reschedule?" required>
+            </div>
+            <div class="rqm-field">
+                <label class="rqm-label" for="resched-note-{{ r.id }}">Note:</label>
+                <textarea id="resched-note-{{ r.id }}" name="resched_note" class="rqm-input rqm-textarea"
+                          placeholder="Anything else the requester should know."></textarea>
+            </div>
+            <div class="rqm-footer">
+                <button type="button" class="rqm-btn rqm-btn-back" onclick="this.closest('dialog').close()">Cancel</button>
+                <button type="submit" name="action" value="reschedule" class="rqm-btn">Submit</button>
+            </div>
+        </form>
+    </div>
+</dialog>
+{% endif %}

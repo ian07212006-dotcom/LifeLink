@@ -179,7 +179,12 @@ def map_test(request):
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    # Registration API: /api/lookups/ and /api/register/ (see REGISTRATION_API.md).
     path('api/', include('accounts.urls')),
+    # Account pages: /login/, /signup/, /password/ from the frontend app.
+    path('', include('frontend.accounts.urls')),
+    # Post-login pages: /donor/ and /requester/.
+    path('', include('frontend.dashboards.urls')),
     path('', map_test, name='home'),
     path('map-test/', map_test, name='map_test'),
 ]
