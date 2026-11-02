@@ -187,4 +187,6 @@ urlpatterns = [
     path('', include('frontend.dashboards.urls')),
     path('', map_test, name='home'),
     path('map-test/', map_test, name='map_test'),
+    # Public front page: /landing/ (preview route, "/" still serves the map demo).
+    path('', include('frontend.landing.urls')),
 ]

@@ -1,0 +1,106 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LifeLink</title>
+  <link rel="stylesheet" href="{% static 'landing/style.css' %}">
+</head>
+<body>
+
+  <header class="nav">
+    <a class="nav-brand" href="{% url 'landing' %}">LifeLink</a>
+    <a class="nav-login" href="{% url 'login' %}">Login</a>
+  </header>
+
+  <main>
+    <section class="hero">
+      <img class="hero-logo" src="{% static 'landing/img/LifeLink-Logo.png' %}" alt="LifeLink logo">
+      <h1>Click, Donate, Save <span>LIVES.</span></h1>
+      <p>Connecting blood donors within Quezon City for people in need. Because every second and every drop matters.</p>
+      <img class="hero-skyline" src="{% static 'landing/img/QcBG.png' %}" alt="">
+    </section>
+
+    <section class="about">
+      <p class="about-eyebrow">What is LifeLink?</p>
+      <h2>LifeLink brings <span>requestors</span>, <span>donors</span>, <span>and hospitals</span> together, matching donors by eligibility and verifying each donation.</h2>
+      <p class="about-text">LifeLink is a free, non-profit platform that links Quezon City donors with patients in urgent need, and every donation is confirmed by a hospital.</p>
+
+      <ol class="steps">
+        <li class="step">
+          <span class="step-num">1</span>
+          <img src="{% static 'landing/img/icon-communicate.jpg' %}" alt="">
+          <span class="step-label">Communicate</span>
+        </li>
+        <li class="step">
+          <span class="step-num">2</span>
+          <img src="{% static 'landing/img/icon-donate.png' %}" alt="">
+          <span class="step-label">Donate</span>
+        </li>
+        <li class="step">
+          <span class="step-num">3</span>
+          <img src="{% static 'landing/img/icon-validation.png' %}" alt="">
+          <span class="step-label">Validation</span>
+        </li>
+      </ol>
+    </section>
+
+    <section class="how">
+      <p class="about-eyebrow">How it works</p>
+
+      <div class="how-grid">
+        <img class="how-map" src="{% static 'landing/img/map.png' %}" alt="Map showing a patient with donors nearby">
+
+        <div class="how-cards">
+          <article class="how-card">
+            <img src="{% static 'landing/img/icon-request.png' %}" alt="">
+            <h3>Post a request and get matched</h3>
+            <p>Choose the blood type, pick a hospital by ZIP code, and review a shortlist of up to 3 donors.</p>
+          </article>
+
+          <article class="how-card">
+            <img src="{% static 'landing/img/icon-response.png' %}" alt="">
+            <h3>Choose a donor and get a response</h3>
+            <p>The chosen donor is notified by SMS, reviews the patient information, then accepts or declines.</p>
+          </article>
+
+          <article class="how-card">
+            <img src="{% static 'landing/img/icon-verify.png' %}" alt="">
+            <h3>The hospital verifies the donation</h3>
+            <p>The hospital confirms the donation took place, then it is recorded in the donor's history.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="find">
+      <div class="find-text">
+        <h2>LifeLink</h2>
+        <p class="find-tagline">Find a <span>Blood donor</span>, or become one</p>
+        <p>LifeLink helps requestors find donors who are available, eligible, and a match for the blood type needed.</p>
+        <p>Hospitals stay involved. A donation is recorded only after the hospital confirms it, so records reflect donations that actually took place.</p>
+      </div>
+
+      <img class="find-art" src="{% static 'landing/img/mascot.png' %}" alt="LifeLink blood drop mascot with Matched, Accepted and Donated labels">
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div>
+      <h3>LifeLink</h3>
+      <p>&copy; All Rights Reserved | 2026</p>
+      <p>Click to know more <a href="#">About Us</a></p>
+    </div>
+    <div>
+      <h3>Mission</h3>
+      <p>To provide an accessible, reliable, and efficient web-application platform that connects individuals in need of blood with potential blood donors through organized matching, timely notifications, and community collaboration.</p>
+    </div>
+    <div>
+      <h3>Vision</h3>
+      <p>To build a compassionate community where technology brings blood donors and people in need closer together, helping save lives one connection at a time.</p>
+    </div>
+  </footer>
+
+</body>
+</html>

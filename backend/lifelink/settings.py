@@ -78,6 +78,7 @@ TEMPLATES = [
             BASE_DIR / 'templates',
             REPO_ROOT / 'frontend' / 'accounts' / 'templates',
             REPO_ROOT / 'frontend' / 'dashboards' / 'templates',
+            REPO_ROOT / 'frontend' / 'landing' / 'templates',
         ],
         'APP_DIRS': True,
         'OPTIONS': {
@@ -157,6 +158,7 @@ STATIC_URL = 'static/'
 STATICFILES_DIRS = [
     REPO_ROOT / 'frontend' / 'accounts' / 'static',
     REPO_ROOT / 'frontend' / 'dashboards' / 'static',
+    REPO_ROOT / 'frontend' / 'landing' / 'static',
 ]
 
 
