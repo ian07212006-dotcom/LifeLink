@@ -1,0 +1,35 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home | LifeLink</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'home/style.css' %}">
+</head>
+<body>
+    <header class="home-nav">
+        <h1 class="home-brand">LifeLink</h1>
+        <button type="button" class="home-burger" aria-label="Open menu">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        </button>
+    </header>
+
+    <main class="home-main">
+        <img class="home-logo" src="{% static 'home/img/LifeLink-Logo.png' %}" alt="LifeLink logo">
+
+        <div class="home-actions">
+            <a class="home-btn home-btn-request" href="{% url 'requester_dashboard' %}">Request Blood</a>
+            <a class="home-btn home-btn-donate" href="{% url 'donor_dashboard' %}">Donate Blood</a>
+        </div>
+
+        <section class="home-note">
+            <h2>Note:</h2>
+            <p>Please complete your profile information in the account settings.</p>
+        </section>
+    </main>
+</body>
+</html>
