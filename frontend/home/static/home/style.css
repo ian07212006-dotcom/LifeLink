@@ -136,3 +136,188 @@ body {
         grid-template-columns: 1fr;
     }
 }
+
+/* Settings drawer: slides in from the right over a dimmed page. */
+.home-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: rgba(0, 0, 0, 0.4);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.25s, visibility 0.25s;
+}
+
+.home-scrim.is-open {
+    opacity: 1;
+    visibility: visible;
+}
+
+.home-drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    width: min(100%, clamp(280px, 30vw, 420px));
+    background: #f5f5f5;
+    box-shadow: -4px 0 18px rgba(0, 0, 0, 0.25);
+    transform: translateX(100%);
+    visibility: hidden;
+    transition: transform 0.25s ease, visibility 0.25s;
+}
+
+.home-drawer.is-open {
+    transform: translateX(0);
+    visibility: visible;
+}
+
+/* White top strip with the close burger, same height as the navbar. */
+.home-drawer-bar {
+    display: flex;
+    align-items: center;
+    height: clamp(62px, 8vh, 92px);
+    padding: 0 clamp(14px, 2vw, 32px);
+    background: #ffffff;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+.home-drawer-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: clamp(20px, 4vh, 36px) clamp(16px, 2vw, 32px);
+}
+
+.home-drawer-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: clamp(44px, 6vh, 56px);
+    background: var(--home-pink);
+    border: none;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.25);
+    color: #ffffff;
+    font: 700 clamp(16px, 0.6vw + 10px, 22px) / 1 var(--home-font);
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.home-drawer-label {
+    margin: 8px 0 0;
+    font-size: clamp(16px, 0.6vw + 10px, 22px);
+}
+
+/* Faded watermark logo under the buttons. */
+.home-drawer-logo {
+    width: 70%;
+    height: auto;
+    margin-top: clamp(12px, 3vh, 28px);
+    opacity: 0.25;
+}
+
+.home-logout {
+    align-self: center;
+    margin-bottom: clamp(20px, 5vh, 40px);
+    padding: 12px 36px;
+    background: var(--home-peach);
+    border: 1px solid rgba(0, 0, 0, 0.2);
+    border-radius: 12px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.25);
+    color: var(--home-pink);
+    font: 700 clamp(14px, 0.5vw + 9px, 18px) / 1 var(--home-font);
+    text-decoration: none;
+}
+/* Entrance animation: the logo, buttons, and note rise in one after another. */
+@keyframes home-rise {
+    from {
+        opacity: 0;
+        transform: translateY(16px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.home-logo {
+    animation: home-rise 0.5s ease backwards;
+}
+
+.home-btn-request {
+    animation: home-rise 0.5s ease 0.1s backwards;
+}
+
+.home-btn-donate {
+    animation: home-rise 0.5s ease 0.2s backwards;
+}
+
+.home-note {
+    animation: home-rise 0.5s ease 0.3s backwards;
+}
+
+/* Smooth color and size changes when an option is pointed at. */
+.home-btn {
+    transition: transform 0.25s ease, box-shadow 0.25s ease, opacity 0.25s ease,
+                background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+/* Both buttons get a border so they keep the same size when colors swap. */
+.home-btn-request {
+    border: 1px solid var(--home-pink);
+}
+
+/* Keyboard users get a clear outline as well as the hover effect. */
+.home-btn:focus-visible {
+    outline: 3px solid var(--home-text);
+    outline-offset: 4px;
+}
+
+.home-btn:active {
+    transform: scale(0.98);
+}
+
+/* Hover effects only on devices that can hover, so touch screens do not get
+   stuck in the highlighted state after a tap. */
+@media (hover: hover) {
+    /* The option being pointed at takes the pink look and lifts. */
+    .home-btn:is(:hover, :focus-visible) {
+        background: var(--home-pink);
+        border-color: var(--home-pink);
+        color: #ffffff;
+        transform: translateY(-4px) scale(1.03);
+        box-shadow: 0 12px 18px rgba(0, 0, 0, 0.3);
+    }
+
+    /* The other option swaps to peach and fades back. */
+    .home-actions:has(.home-btn:is(:hover, :focus-visible)) .home-btn:not(:is(:hover, :focus-visible)) {
+        background: var(--home-peach);
+        border-color: var(--home-text);
+        color: var(--home-text);
+        opacity: 0.6;
+        transform: scale(0.96);
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+}
+
+/* Respect users who ask their system to reduce motion. */
+@media (prefers-reduced-motion: reduce) {
+    .home-logo,
+    .home-btn-request,
+    .home-btn-donate,
+    .home-note {
+        animation: none;
+    }
+
+    .home-btn,
+    .home-drawer,
+    .home-scrim {
+        transition: none;
+    }
+}
