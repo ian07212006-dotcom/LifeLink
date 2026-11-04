@@ -69,7 +69,8 @@ def login_page(request):
         if not request.POST.get('remember'):
             # Without "Remember Me" the session ends when the browser closes.
             request.session.set_expiry(0)
-        return redirect(_dashboard_for(user))
+            # Everyone lands on the home page and chooses Request or Donate there.
+        return redirect('home_page')
 
     return render(request, 'accounts/login.html', context)
 

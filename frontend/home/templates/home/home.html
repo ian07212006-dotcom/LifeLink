@@ -1,0 +1,65 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home | LifeLink</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'home/style.css' %}?v=1">
+</head>
+<body>
+    <header class="home-nav">
+        <h1 class="home-brand">LifeLink</h1>
+                <!-- Opens the settings drawer (script at the bottom of the page). -->
+        <button type="button" class="home-burger" id="drawer-open" aria-label="Open menu" aria-controls="home-drawer" aria-expanded="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        </button>
+    </header>
+
+    <main class="home-main">
+        <img class="home-logo" src="{% static 'home/img/LifeLink-Logo.png' %}" alt="LifeLink logo">
+
+        <div class="home-actions">
+            <a class="home-btn home-btn-request" href="{% url 'requester_dashboard' %}">Request Blood</a>
+            <a class="home-btn home-btn-donate" href="{% url 'donor_dashboard' %}">Donate Blood</a>
+        </div>
+
+        <section class="home-note">
+            <h2>Note:</h2>
+            <p>Please complete your profile information in the account settings.</p>
+        </section>
+    </main>
+        <!-- Dim layer behind the drawer; clicking it closes the drawer. -->
+    <div class="home-scrim" id="drawer-scrim"></div>
+
+    <!-- Settings drawer: account shortcut, notification status, and logout. -->
+    <aside class="home-drawer" id="home-drawer" aria-label="Settings">
+        <div class="home-drawer-bar">
+            <!-- Same burger icon as the navbar; closes the drawer. -->
+            <button type="button" class="home-burger" id="drawer-close" aria-label="Close menu">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+            </button>
+        </div>
+
+        <div class="home-drawer-body">
+            <!-- The Account Details page is not built yet, so this link is a placeholder. -->
+            <a class="home-drawer-btn" href="#">Account Details</a>
+
+            <!-- Display only until push notifications are connected. -->
+            <p class="home-drawer-label">Push Notification:</p>
+            <button type="button" class="home-drawer-btn">Enabled</button>
+
+            <img class="home-drawer-logo" src="{% static 'home/img/LifeLink-Logo.png' %}" alt="">
+        </div>
+
+        <!-- Ends the session and returns to the login page. -->
+        <a class="home-logout" href="{% url 'logout' %}">Logout</a>
+    </aside>
+
+        <!-- Opens and closes the settings drawer. -->
+    <script src="{% static 'home/drawer.js' %}?v=1"></script>
+</body>
+</html>
