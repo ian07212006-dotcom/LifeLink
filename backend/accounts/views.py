@@ -50,12 +50,24 @@ def register(request):
             status=400,
         )
 
+    # Security check: Ensure email verification was completed prior to registration
+    if not request.session.get('signup_verified'):
+        return JsonResponse(
+            {'error': {'code': 'unverified_email', 'message': 'Please verify your email address before creating an account.'}},
+            status=403,
+        )
+
     full_name = payload.get('full_name', '')
+    first_name = payload.get('first_name', '')
+    surname = payload.get('surname', '')
+    middle_initial = payload.get('middle_initial', '')
+    birthdate_str = payload.get('birthdate', '')
+    sex = payload.get('sex', '')
     email = payload.get('email', '')
     phone_number = payload.get('phone_number', '')
     barangay = payload.get('barangay', '')
     password = payload.get('password', '')
-    role = payload.get('role', '')
+    role = payload.get('role', '').strip().lower() or 'donor'
     errors = {}
 
     for field, value in {
@@ -64,7 +76,6 @@ def register(request):
         'phone_number': phone_number,
         'barangay': barangay,
         'password': password,
-        'role': role,
     }.items():
         if not isinstance(value, str) or not value.strip():
             errors[field] = ['This field is required.']
@@ -86,8 +97,8 @@ def register(request):
         errors['phone_number'] = ['Must be 30 characters or fewer.']
     if len(barangay) > 100:
         errors['barangay'] = ['Must be 100 characters or fewer.']
-    if role not in AccountProfile.Role.values:
-        errors['role'] = ['Choose either "requester" or "donor".']
+    if not role or role not in AccountProfile.Role.values:
+        role = 'donor'
 
     requester_profile_data = None
     donor_profile_data = None
@@ -115,11 +126,12 @@ def register(request):
         last_donation_date = None
 
         try:
-            blood_type_id = int(blood_type_id)
-            blood_type = BloodType.objects.get(pk=blood_type_id)
-        except (TypeError, ValueError, BloodType.DoesNotExist):
-            errors['blood_type_id'] = ['Choose a blood type from GET /api/lookups/.']
+            blood_type_id = int(blood_type_id) if blood_type_id else None
+            blood_type = BloodType.objects.filter(pk=blood_type_id).first() if blood_type_id else None
+        except (TypeError, ValueError):
             blood_type = None
+        if not blood_type:
+            blood_type = BloodType.objects.filter(code='O+').first() or BloodType.objects.first()
 
         if not isinstance(availability, str) or availability not in DonorProfile.Availability.values:
             errors['availability_status'] = ['Choose either "available" or "unavailable".']
@@ -159,29 +171,61 @@ def register(request):
                 email=email,
                 password=password,
             )
+            # Parse birthdate if provided
+            parsed_bday = parse_date(birthdate_str.strip()) if isinstance(birthdate_str, str) and birthdate_str.strip() else None
+
+            # Split full_name if first_name / surname not explicitly sent
+            fname = first_name.strip() if isinstance(first_name, str) else ''
+            sname = surname.strip() if isinstance(surname, str) else ''
+            mi = middle_initial.strip() if isinstance(middle_initial, str) else ''
+            if not fname or not sname:
+                parts = full_name.split()
+                if len(parts) == 1:
+                    fname = parts[0]
+                elif len(parts) == 2:
+                    fname = parts[0]
+                    sname = parts[1]
+                elif len(parts) >= 3:
+                    fname = parts[0]
+                    mi = parts[1]
+                    sname = ' '.join(parts[2:])
+
             profile = AccountProfile.objects.create(
                 user=user,
                 full_name=full_name,
+                first_name=fname,
+                surname=sname,
+                middle_initial=mi,
+                sex=sex.strip() if isinstance(sex, str) and sex.strip() else 'Male',
+                birthdate=parsed_bday,
                 phone_number=phone_number,
                 barangay=barangay,
                 role=role,
             )
-            if requester_profile_data is not None:
-                RequesterProfile.objects.create(user=user, **requester_profile_data)
+            # Create RequesterProfile
+            req_data = requester_profile_data or {'requester_type': RequesterProfile.RequesterType.PATIENT, 'relationship_to_patient': ''}
+            RequesterProfile.objects.create(user=user, **req_data)
+
+            # Create DonorProfile
+            resolved_blood_type = None
+            if donor_profile_data and donor_profile_data.get('blood_type'):
+                resolved_blood_type = donor_profile_data['blood_type']
             else:
-                last_donation_date = donor_profile_data['last_donation_date']
-                in_cooldown = (
-                    last_donation_date is not None
-                    and add_months(last_donation_date, 3) > date.today()
-                )
-                DonorProfile.objects.create(
-                    user=user,
-                    eligibility_status=(
-                        DonorProfile.Eligibility.COOLDOWN
-                        if in_cooldown else DonorProfile.Eligibility.ELIGIBLE
-                    ),
-                    **donor_profile_data,
-                )
+                raw_bt_id = payload.get('blood_type_id')
+                if raw_bt_id:
+                    try:
+                        resolved_blood_type = BloodType.objects.filter(pk=int(raw_bt_id)).first()
+                    except (TypeError, ValueError):
+                        pass
+                if not resolved_blood_type:
+                    resolved_blood_type = BloodType.objects.filter(code='O+').first() or BloodType.objects.first()
+
+            DonorProfile.objects.create(
+                user=user,
+                blood_type=resolved_blood_type,
+                availability_status=DonorProfile.Availability.AVAILABLE,
+                eligibility_status=DonorProfile.Eligibility.ELIGIBLE,
+            )
     except IntegrityError:
         return JsonResponse(
             {'error': {'code': 'email_exists', 'message': 'An account with this email already exists.'}},

@@ -14,7 +14,11 @@
     <!-- Requester identity and shortcuts for status and donor search. -->
     <aside class="rq-sidebar">
         <section class="rq-card">
-            <img class="rq-photo" src="{% static 'dashboards/img/emorcoss.png' %}" alt="Profile photo">
+            {% if profile.avatar_url %}
+            <img class="rq-photo" src="{{ profile.avatar_url }}" alt="Profile photo">
+            {% else %}
+            <div class="rq-photo rq-photo-placeholder" aria-hidden="true"></div>
+            {% endif %}
             <p class="rq-role">Role</p>
             <span class="rq-pill">{{ profile.role }}</span>
 
@@ -50,7 +54,11 @@
             {% for r in statuses %}
             <!-- Request row values come from the requester() view context. -->
             <div class="rq-row">
-                <img class="rq-row-avatar" src="{% static 'dashboards/img/emorcoss.png' %}" alt="{{ r.name }}">
+                {% if r.avatar_url %}
+                <img class="rq-row-avatar" src="{{ r.avatar_url }}" alt="{{ r.name }}">
+                {% else %}
+                <div class="rq-row-avatar rq-avatar-placeholder" aria-hidden="true"></div>
+                {% endif %}
                 <div class="rq-row-info">
                     <strong>{{ r.name }}</strong>
                     <small>{{ r.time }}</small>

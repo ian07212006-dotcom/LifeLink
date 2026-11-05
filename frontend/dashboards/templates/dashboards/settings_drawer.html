@@ -1,0 +1,48 @@
+{% load static %}
+<!-- Translucent gray overlay covering dashboard/page -->
+<div class="settings-scrim" id="settings-scrim"></div>
+
+<!-- Settings Sidebar Drawer sliding from the right -->
+<aside class="settings-drawer" id="settings-drawer" aria-label="Settings">
+    <div class="settings-drawer-bar">
+        <!-- Close hamburger button -->
+        <button type="button" class="settings-burger" id="settings-close" aria-label="Close menu">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        </button>
+    </div>
+
+    <div class="settings-drawer-body">
+        <!-- Dynamic Navigation Button: "Account Details" on Dashboard, "Dashboard" on Account Details Page -->
+        {% if is_profile_page %}
+            {% if current_dashboard == 'donor' %}
+            <a class="settings-drawer-btn" id="drawer-nav-btn" href="{% url 'donor_dashboard' %}">Dashboard</a>
+            {% elif current_dashboard == 'requester' %}
+            <a class="settings-drawer-btn" id="drawer-nav-btn" href="{% url 'requester_dashboard' %}">Dashboard</a>
+            {% elif is_donor or profile.role == 'Donor' %}
+            <a class="settings-drawer-btn" id="drawer-nav-btn" href="{% url 'donor_dashboard' %}">Dashboard</a>
+            {% else %}
+            <a class="settings-drawer-btn" id="drawer-nav-btn" href="{% url 'requester_dashboard' %}">Dashboard</a>
+            {% endif %}
+        {% else %}
+            {% if current_dashboard == 'donor' %}
+            <a class="settings-drawer-btn" id="drawer-nav-btn" href="{% url 'donor_profile' %}">Account Details</a>
+            {% elif current_dashboard == 'requester' %}
+            <a class="settings-drawer-btn" id="drawer-nav-btn" href="{% url 'requester_profile' %}">Account Details</a>
+            {% else %}
+            <a class="settings-drawer-btn" id="drawer-nav-btn" href="{% url 'profile_redirect' %}">Account Details</a>
+            {% endif %}
+        {% endif %}
+
+        <!-- Push Notification Toggle -->
+        <p class="settings-drawer-label">Push Notification:</p>
+        <button type="button" class="settings-drawer-btn settings-notif-btn {% if profile.push_notification_enabled|default_if_none:True %}is-enabled{% else %}is-disabled{% endif %}" id="push-notif-toggle" data-enabled="{{ profile.push_notification_enabled|default_if_none:True|yesno:'true,false' }}">
+            {% if profile.push_notification_enabled|default_if_none:True %}Enabled{% else %}Disabled{% endif %}
+        </button>
+
+        <!-- Watermark LifeLink Emblem Logo -->
+        <img class="settings-drawer-logo" src="{% static 'dashboards/img/LifeLink-Logo.png' %}" alt="LifeLink Emblem">
+    </div>
+
+    <!-- Rounded Logout Button near bottom -->
+    <a class="settings-logout" href="{% url 'logout' %}">Logout</a>
+</aside>

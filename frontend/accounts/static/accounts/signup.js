@@ -41,30 +41,13 @@
         });
     }
 
-    // Step 1: pick the fields shown for the chosen role and load the lookup lists.
+    // Step 1: load the lookup lists (blood types).
     var signupForm = document.getElementById('signup-form');
     if (signupForm) {
-        var bloodTypeField = document.getElementById('blood-type-field');
         var bloodTypeSelect = document.getElementById('id_blood_type');
         var lookupsReady = false;
 
-        function isRequester() {
-            return currentValue(signupForm, 'role') === 'requester';
-        }
-
-        function syncRoleFields() {
-            var requester = isRequester();
-            bloodTypeField.hidden = requester;
-            // Hidden fields must not stay required, or the browser blocks submit.
-            bloodTypeSelect.required = !requester;
-        }
-
-        signupForm.querySelectorAll('input[name="role"]').forEach(function (radio) {
-            radio.addEventListener('change', syncRoleFields);
-        });
-        syncRoleFields();
-
-        // Step 1: load the lookup lists.
+        // Fetch blood type lookup list.
         fetch('/api/lookups/', { headers: { Accept: 'application/json' } })
             .then(function (response) { return response.json(); })
             .then(function (data) {

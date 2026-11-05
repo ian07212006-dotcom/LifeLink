@@ -269,6 +269,18 @@ textarea {
     border-radius: 50%;
     object-fit: cover;
 }
+.rq-photo-placeholder {
+    width: clamp(96px, 13vw, 241px);
+    max-width: 100%;
+    aspect-ratio: 1;
+    margin-bottom: clamp(10px, 1.2vw, 20px);
+    border-radius: 50%;
+    background: #e8e8e8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
 
 .rq-role {
     margin: 0 0 8px;
@@ -574,7 +586,7 @@ textarea {
 .rqm-close {
     position: absolute;
     top: clamp(6px, 0.6vw, 9px);
-    left: clamp(26px, 2.4vw, 38px);
+    right: clamp(26px, 2.4vw, 38px);
     z-index: 20;
     display: flex;
     align-items: center;
@@ -1481,4 +1493,69 @@ textarea {
         flex: 1;
         min-width: 0;
     }
+}
+
+/* ==========================================================================
+   Urgency Status & History Status Badges (Blood Requests & History of Records)
+   ========================================================================== */
+.rq-badge-status {
+    flex: 0 0 auto;
+    min-width: clamp(72px, 8vw, 130px);
+    font-family: var(--font-title);
+    font-size: clamp(14px, 1.1vw, 18px);
+    font-weight: 700;
+    text-align: center;
+    letter-spacing: 0.02em;
+}
+
+.rq-badge-status.is-urgent {
+    color: #ff383c;
+}
+
+.rq-badge-status.is-not-urgent {
+    color: #8e8e93;
+}
+
+.rq-badge-status.is-complete {
+    color: #34c759;
+}
+
+.rq-badge-status.is-incomplete {
+    color: #ff383c;
+}
+
+/* Ensure side button styling is consistent with Figma reference */
+.rq-side-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: clamp(46px, 4.6vw, 65px);
+    padding: 10px 8px;
+    background: var(--fig-card);
+    border: 1px solid var(--fig-line);
+    border-radius: 15px;
+    box-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
+    color: #1a1a1a;
+    font: 600 var(--fs-xl) / 1.2 var(--font-title);
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 0.2s, background-color 0.2s;
+}
+
+.rq-side-btn:hover {
+    transform: translateY(-2px);
+    background: #fbb0be;
+}
+
+/* Circular placeholder for user avatars when no photo is uploaded */
+.rq-avatar-placeholder,
+div.rq-row-avatar,
+div.rqm-donor-avatar,
+div.rqm-avatar {
+    background: #d8d8d8;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
 }

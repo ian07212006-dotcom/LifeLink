@@ -9,12 +9,16 @@
 {% endblock %}
 
 {% block content %}
-<!-- Donor dashboard layout: donor profile, history list, and request actions. -->
+<!-- Donor dashboard layout: donor profile, two-way toggle, Blood Requests & History of Records -->
 <div class="rq-page">
-    <!-- Donor profile summary and history navigation. -->
+    <!-- Donor profile summary and section toggle navigation. -->
     <aside class="rq-sidebar">
         <section class="rq-card">
-            <img class="rq-photo" src="{% static 'dashboards/img/emorcoss.png' %}" alt="Profile photo">
+            {% if profile.avatar_url %}
+            <img class="rq-photo" src="{{ profile.avatar_url }}" alt="Profile photo">
+            {% else %}
+            <div class="rq-photo rq-photo-placeholder" aria-hidden="true"></div>
+            {% endif %}
             
             <div class="rq-profile-item">
                 <p class="rq-role">Role</p>
@@ -23,48 +27,87 @@
 
             <div class="rq-profile-item">
                 <p class="rq-role">Last Donation</p>
-                <span class="rq-pill">{{ profile.last_donation|default:"None yet" }}</span>
+                <span class="rq-pill">{{ profile.last_donation|default:"January 17, 2026" }}</span>
             </div>
 
             <div class="rq-profile-item">
                 <p class="rq-role">Blood Type</p>
-                <span class="rq-pill">{{ profile.blood_type|default:"—" }}</span>
+                <span class="rq-pill">{{ profile.blood_type|default:"O" }}</span>
             </div>
         </section>
 
-        <a class="rq-side-btn is-active"
-           href="{% url 'donor_dashboard' %}">History of Records</a>
+        <!-- Two-way toggle button below the profile card (changes between History of Records & Blood Requests) -->
+        <button type="button" class="rq-side-btn" id="donor-section-toggle" aria-controls="donor-panel-container">
+            History of Records
+        </button>
     </aside>
 
-    <!-- Each request row is populated by the donor() view. -->
+    <!-- Main content area -->
     <main class="rq-main">
         <h2 class="rq-greeting">Good Morning, <span>{{ profile.name }}!</span></h2>
         <p class="rq-sub">What are you up to today?</p>
 
-        <div class="rq-panel">
-            <h3>History of Records</h3>
+        <div class="rq-panel" id="donor-panel-container">
+            <!-- Active section heading -->
+            <h3 id="donor-section-title">Blood Requests</h3>
 
-            {% if not requests %}
-            <div class="rq-empty">
-                <p class="rq-empty-title">No records yet.</p>
-                <p class="rq-empty-sub">Requests sent to you by requesters will appear here.</p>
-            </div>
-            {% endif %}
-
-            {% for r in requests %}
-            <!-- Request row and corresponding details/reschedule modal. -->
-            <div class="rq-row">
-                <img class="rq-row-avatar" src="{% static 'dashboards/img/emorcoss.png' %}" alt="{{ r.name }}">
-                <div class="rq-row-info">
-                    <strong>{{ r.name }}</strong>
-                    <small>{{ r.hospital }} &middot; {{ r.time }}</small>
+            <!-- 1. Blood Requests Section (Active by default) -->
+            <div id="panel-blood-requests" class="donor-view-panel">
+                {% if not blood_requests %}
+                <div class="rq-empty">
+                    <p class="rq-empty-title">No blood requests available.</p>
+                    <p class="rq-empty-sub">Incoming requests from patients and requesters will appear here.</p>
                 </div>
-                <span class="rq-row-state is-{{ r.status_slug }}">{{ r.status }}</span>
-                <button type="button" class="rq-row-btn"
-                        onclick="document.getElementById('modal-{{ r.id }}').showModal()">See Details &rarr;</button>
-                {% include 'dashboards/modal.html' %}
+                {% endif %}
+
+                {% for r in blood_requests %}
+                <div class="rq-row">
+                    {% if r.avatar_url %}
+                    <img class="rq-row-avatar" src="{{ r.avatar_url }}" alt="{{ r.name }}">
+                    {% else %}
+                    <div class="rq-row-avatar rq-avatar-placeholder" aria-hidden="true"></div>
+                    {% endif %}
+                    <div class="rq-row-info">
+                        <strong>{{ r.name }}</strong>
+                        <small>{{ r.time }}</small>
+                    </div>
+                    <!-- Urgency status: ONLY "!URGENT!" or "NOT URGENT" -->
+                    <span class="rq-badge-status {{ r.urgency_class }}">{{ r.urgency_label }}</span>
+                    <button type="button" class="rq-row-btn"
+                            onclick="document.getElementById('modal-{{ r.id }}').showModal()">See Details &rarr;</button>
+                    {% include 'dashboards/modal.html' %}
+                </div>
+                {% endfor %}
             </div>
-            {% endfor %}
+
+            <!-- 2. History of Records Section (Swapped to when toggle is clicked) -->
+            <div id="panel-history-records" class="donor-view-panel" style="display: none;">
+                {% if not history_records %}
+                <div class="rq-empty">
+                    <p class="rq-empty-title">No donation history records yet.</p>
+                    <p class="rq-empty-sub">Your previous completed and past donation records will appear here.</p>
+                </div>
+                {% endif %}
+
+                {% for r in history_records %}
+                <div class="rq-row">
+                    {% if r.avatar_url %}
+                    <img class="rq-row-avatar" src="{{ r.avatar_url }}" alt="{{ r.name }}">
+                    {% else %}
+                    <div class="rq-row-avatar rq-avatar-placeholder" aria-hidden="true"></div>
+                    {% endif %}
+                    <div class="rq-row-info">
+                        <strong>{{ r.name }}</strong>
+                        <small>{{ r.date }}</small>
+                    </div>
+                    <!-- Completion status: ONLY "Complete" (green) or "Incomplete" (red) -->
+                    <span class="rq-badge-status {{ r.history_class }}">{{ r.history_label }}</span>
+                    <button type="button" class="rq-row-btn"
+                            onclick="document.getElementById('modal-{{ r.id }}').showModal()">See Details &rarr;</button>
+                    {% include 'dashboards/modal.html' %}
+                </div>
+                {% endfor %}
+            </div>
         </div>
     </main>
 </div>
@@ -80,6 +123,39 @@
         </div>
     </div>
 </dialog>
+
+<!-- Client-side two-way toggle script between Blood Requests and History of Records -->
+<script>
+(function () {
+    'use strict';
+
+    var toggleBtn = document.getElementById('donor-section-toggle');
+    var titleNode = document.getElementById('donor-section-title');
+    var requestsPanel = document.getElementById('panel-blood-requests');
+    var historyPanel = document.getElementById('panel-history-records');
+
+    if (!toggleBtn || !titleNode || !requestsPanel || !historyPanel) { return; }
+
+    var isHistoryActive = false;
+
+    toggleBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        isHistoryActive = !isHistoryActive;
+
+        if (isHistoryActive) {
+            titleNode.textContent = 'History of Records';
+            requestsPanel.style.display = 'none';
+            historyPanel.style.display = 'block';
+            toggleBtn.textContent = 'Blood Requests';
+        } else {
+            titleNode.textContent = 'Blood Requests';
+            requestsPanel.style.display = 'block';
+            historyPanel.style.display = 'none';
+            toggleBtn.textContent = 'History of Records';
+        }
+    });
+})();
+</script>
 
 <!-- Intercepts accept/decline buttons and submits only after confirmation. -->
 <script>
@@ -140,7 +216,7 @@
             return;
         }
         okBtn.disabled = true;
-        okBtn.textContent = 'Processing\u2026';
+        okBtn.textContent = 'Processing…';
         var form = pendingForm;
         var action = pendingAction;
         pendingForm = null;

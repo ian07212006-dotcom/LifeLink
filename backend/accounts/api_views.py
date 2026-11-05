@@ -8,7 +8,7 @@ from django.utils.dateparse import parse_date, parse_datetime
 from django.views.decorators.http import require_http_methods
 
 from .geocoding import geocode_hospital
-from .models import AccountProfile, BloodRequest, BloodType, DonorProfile
+from .models import AccountProfile, BloodRequest, BloodType, DonorProfile, RequesterProfile
 
 # Red-cell compatibility mapping: which donor types can give to a needed type.
 COMPATIBLE_DONOR_TYPES = {
@@ -53,7 +53,10 @@ def match_donors(request):
     """
     _expire_stale_requests()
 
-    blood_type_code = (request.GET.get('blood_type') or '').strip()
+    raw_code = request.GET.get('blood_type') or ''
+    if raw_code.endswith(' '):
+        raw_code = raw_code.rstrip() + '+'
+    blood_type_code = raw_code.strip()
     if not blood_type_code:
         return JsonResponse({'error': 'blood_type is required.'}, status=400)
     if blood_type_code not in COMPATIBLE_DONOR_TYPES:
@@ -80,7 +83,7 @@ def match_donors(request):
     matches = []
     for donor in donors:
         account = getattr(donor.user, 'account_profile', None)
-        if account is None or account.role != AccountProfile.Role.DONOR:
+        if account is None or account.account_status == AccountProfile.Status.INACTIVE:
             continue
         matches.append({
             'id': donor.user_id,
@@ -94,7 +97,7 @@ def match_donors(request):
             ),
             'latitude': donor.latitude,
             'longitude': donor.longitude,
-            'avatar': '/static/dashboards/img/emorcoss.png',
+            'avatar': account.profile_picture_data if (account and account.profile_picture_data) else '',
         })
 
     # Donors near the hospital's barangay are listed first.
@@ -168,8 +171,8 @@ def create_request(request):
     _expire_stale_requests()
 
     account = getattr(request.user, 'account_profile', None)
-    if account is None or account.role != AccountProfile.Role.REQUESTER:
-        return JsonResponse({'error': 'Only requester accounts can send donation requests.'}, status=403)
+    if account is None or account.role not in (AccountProfile.Role.REQUESTER, AccountProfile.Role.DONOR):
+        return JsonResponse({'error': 'Only requester and donor accounts can send donation requests.'}, status=403)
 
     try:
         data = json.loads(request.body)
@@ -256,6 +259,15 @@ def create_request(request):
     )
     if not valid_donor_ids:
         return JsonResponse({'error': 'None of the selected accounts are available donors.'}, status=400)
+
+    # Ensure RequesterProfile exists for the sending user if they don't have one
+    RequesterProfile.objects.get_or_create(
+        user=request.user,
+        defaults={
+            'requester_type': RequesterProfile.RequesterType.PATIENT,
+            'relationship_to_patient': relationship,
+        }
+    )
 
     created_ids = []
     skipped = []

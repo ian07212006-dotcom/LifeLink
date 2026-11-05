@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Home | LifeLink</title>
-        <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'home/style.css' %}?v=1">
@@ -13,7 +13,7 @@
 <body>
     <header class="home-nav">
         <h1 class="home-brand">LifeLink</h1>
-                <!-- Opens the settings drawer (script at the bottom of the page). -->
+        <!-- Opens the settings drawer (script at the bottom of the page). -->
         <button type="button" class="home-burger" id="drawer-open" aria-label="Open menu" aria-controls="home-drawer" aria-expanded="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
         </button>
@@ -32,7 +32,8 @@
             <p>Please complete your profile information in the account settings.</p>
         </section>
     </main>
-        <!-- Dim layer behind the drawer; clicking it closes the drawer. -->
+
+    <!-- Dim layer behind the drawer; clicking it closes the drawer. -->
     <div class="home-scrim" id="drawer-scrim"></div>
 
     <!-- Settings drawer: account shortcut, notification status, and logout. -->
@@ -45,12 +46,11 @@
         </div>
 
         <div class="home-drawer-body">
-            <!-- The Account Details page is not built yet, so this link is a placeholder. -->
-            <a class="home-drawer-btn" href="#">Account Details</a>
+            <!-- Connects directly to the user's role profile page -->
+            <a class="home-drawer-btn" href="{% url 'profile_redirect' %}">Account Details</a>
 
-            <!-- Display only until push notifications are connected. -->
             <p class="home-drawer-label">Push Notification:</p>
-            <button type="button" class="home-drawer-btn">Enabled</button>
+            <button type="button" class="home-drawer-btn" id="home-notif-btn">Enabled</button>
 
             <img class="home-drawer-logo" src="{% static 'home/img/LifeLink-Logo.png' %}" alt="">
         </div>
@@ -59,7 +59,46 @@
         <a class="home-logout" href="{% url 'logout' %}">Logout</a>
     </aside>
 
-        <!-- Opens and closes the settings drawer. -->
+    <!-- Opens and closes the settings drawer. -->
     <script src="{% static 'home/drawer.js' %}?v=1"></script>
+    <script>
+    (function() {
+        var notifBtn = document.getElementById('home-notif-btn');
+        if (!notifBtn) return;
+        function getCookie(name) {
+            var v = null;
+            if (document.cookie) {
+                var cs = document.cookie.split(';');
+                for (var i = 0; i < cs.length; i++) {
+                    var c = cs[i].trim();
+                    if (c.indexOf(name + '=') === 0) return decodeURIComponent(c.substring(name.length + 1));
+                }
+            }
+            return v;
+        }
+        notifBtn.addEventListener('click', function() {
+            var csrfToken = getCookie('csrftoken');
+            notifBtn.disabled = true;
+            fetch('/profile/toggle-notification/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken,
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify({})
+            })
+            .then(function(r) { return r.json(); })
+            .then(function(data) {
+                notifBtn.disabled = false;
+                var enabled = Boolean(data.enabled);
+                notifBtn.textContent = enabled ? 'Enabled' : 'Disabled';
+            })
+            .catch(function(err) {
+                notifBtn.disabled = false;
+            });
+        });
+    })();
+    </script>
 </body>
 </html>

@@ -554,10 +554,17 @@
             var row = document.createElement('div');
             row.className = 'rqm-donor-row';
 
-            var avatar = document.createElement('img');
-            avatar.className = 'rqm-donor-avatar';
-            avatar.src = donor.avatar;
-            avatar.alt = donor.name;
+            var avatar;
+            if (donor.avatar) {
+                avatar = document.createElement('img');
+                avatar.className = 'rqm-donor-avatar';
+                avatar.src = donor.avatar;
+                avatar.alt = donor.name;
+            } else {
+                avatar = document.createElement('div');
+                avatar.className = 'rqm-donor-avatar rq-avatar-placeholder';
+                avatar.setAttribute('aria-hidden', 'true');
+            }
 
             var info = document.createElement('div');
             info.className = 'rqm-donor-info';

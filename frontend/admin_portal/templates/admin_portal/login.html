@@ -1,0 +1,56 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Portal Login | LifeLink</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'admin_portal/style.css' %}?v=1">
+</head>
+<body class="adm-login-page">
+
+    <div class="adm-login-card">
+        <img class="adm-login-logo" src="{% static 'admin_portal/img/LifeLink-Logo.png' %}" alt="LifeLink Logo">
+        <h1 class="adm-login-title">LifeLink</h1>
+        <p class="adm-login-subtitle">Administrator Portal</p>
+
+        {% if error %}
+            <div class="adm-alert adm-alert-error" role="alert" style="width: 100%;">
+                {{ error }}
+            </div>
+        {% endif %}
+
+        {% if messages %}
+            {% for msg in messages %}
+                <div class="adm-alert adm-alert-{{ msg.tags }}" role="alert" style="width: 100%;">
+                    {{ msg }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <form class="adm-login-form" method="POST" action="{% url 'admin_login' %}">
+            {% csrf_token %}
+            <div class="adm-form-group">
+                <label class="adm-form-label" for="username">Admin Username</label>
+                <input class="adm-form-input" type="text" id="username" name="username" value="{{ username }}" required autofocus autocomplete="username" placeholder="Enter administrator username">
+            </div>
+
+            <div class="adm-form-group">
+                <label class="adm-form-label" for="password">Password</label>
+                <input class="adm-form-input" type="password" id="password" name="password" required autocomplete="current-password" placeholder="Enter administrator password">
+            </div>
+
+            <button type="submit" class="adm-login-btn">Log In to Admin Portal</button>
+        </form>
+
+        <p class="adm-login-hint">
+            Authorized administrator access only.<br>Default credentials: <strong>admin</strong> / <strong>admin123</strong>
+        </p>
+    </div>
+
+</body>
+</html>
+

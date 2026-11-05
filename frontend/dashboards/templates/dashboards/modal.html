@@ -9,7 +9,11 @@
             <!-- Left column: requester identity and notes/reschedule proposal. -->
             <div class="rqm-detail-side">
                 <div class="rqm-box rqm-profile-box">
-                    <img class="rqm-avatar" src="{% static 'dashboards/img/emorcoss.png' %}" alt="{{ r.name }}">
+                    {% if r.avatar_url %}
+                    <img class="rqm-avatar" src="{{ r.avatar_url }}" alt="{{ r.name }}">
+                    {% else %}
+                    <div class="rqm-avatar rq-avatar-placeholder" aria-hidden="true"></div>
+                    {% endif %}
                     <strong class="rqm-profile-name">{{ r.name }}</strong>
                     <span class="rqm-profile-sub">{{ r.relationship }}</span>
                 </div>

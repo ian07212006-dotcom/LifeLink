@@ -1,0 +1,207 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ profile.role }} Profile | LifeLink</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;600;700&family=Lohit+Devanagari&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'dashboards/style.css' %}?v=4.0">
+    <link rel="stylesheet" href="{% static 'dashboards/profile.css' %}?v=1.2">
+</head>
+<body class="{% if is_donor %}is-donor{% else %}is-requester{% endif %}">
+    <!-- Top Navigation Bar matching dashboard -->
+    <header class="navbar">
+        <a href="{% if is_donor %}{% url 'donor_dashboard' %}{% else %}{% url 'requester_dashboard' %}{% endif %}" style="text-decoration:none;">
+            <h1>LifeLink</h1>
+        </a>
+        <img class="logo" src="{% static 'dashboards/img/LifeLink-Logo.png' %}" alt="LifeLink logo">
+        <div class="menu-wrap">
+            <button type="button" class="menu" id="drawer-open" aria-label="Open menu" aria-controls="settings-drawer" aria-expanded="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Flash message alerts -->
+    {% if messages %}
+    <div class="flash-stack" role="status" aria-live="polite">
+        {% for message in messages %}
+        <p class="flash flash-{{ message.tags|default:'info' }}">{{ message }}</p>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Main Profile Content Canvas -->
+    <main class="pf-page">
+        <div class="pf-container">
+            <!-- Left Side: Profile Identity Card (clean layout without duplicate buttons below) -->
+            <aside class="pf-card">
+                <!-- Pink arched top with circular avatar and edit button -->
+                <div class="pf-arch">
+                    <div class="pf-avatar-circle">
+                        {% if profile.avatar_url %}
+                        <img id="pf-avatar-img" src="{{ profile.avatar_url }}" alt="{{ profile.name }}">
+                        {% else %}
+                        <div id="pf-avatar-img" class="pf-avatar-blank" aria-label="No profile picture"></div>
+                        {% endif %}
+                    </div>
+                    <label for="pf-photo-input" class="pf-avatar-edit-icon" title="Change photo" aria-label="Change photo">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                        </svg>
+                    </label>
+                    <input type="file" id="pf-photo-input" accept="image/*" style="display:none;">
+                </div>
+
+                <!-- Profile Metadata Pills -->
+                <div class="pf-meta-group">
+                    <p class="pf-label">Role</p>
+                    <div class="pf-pill">{{ profile.role }}</div>
+
+                    <p class="pf-label">Last Donation:</p>
+                    <div class="pf-pill">{{ profile.last_donation|default:"None yet" }}</div>
+
+                    <p class="pf-label">Blood Type:</p>
+                    <div class="pf-pill">{{ profile.blood_type|default:"Not set" }}</div>
+
+                    <p class="pf-label">Verified ID:</p>
+                    <div class="pf-pill pf-pill-verified">
+                        Not verified. verify <a href="javascript:void(0)" class="pf-link" onclick="alert('ID verification feature will be available in the upcoming release.');">here</a>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Right Side: Large Peach Information Panel -->
+            <section class="pf-panel">
+                <div class="pf-header">
+                    <h2 class="pf-title">INFORMATION</h2>
+                    <button type="button" class="pf-edit-btn" id="pf-toggle-edit">Edit</button>
+                </div>
+
+                <form id="pf-form" method="post" action="{% url 'profile_edit' %}">
+                    {% csrf_token %}
+                    <!-- Holds base64 encoded photo data when a new avatar is selected -->
+                    <input type="hidden" name="profile_picture_data" id="pf-picture-data" value="{{ profile.profile_picture_data|default:'' }}">
+
+                    <div class="pf-form-grid">
+                        <!-- Row 1: First Name, Surname, M.I. -->
+                        <div class="pf-field pf-col-fname">
+                            <label class="pf-field-label" for="id_first_name">First Name:</label>
+                            <input type="text" id="id_first_name" name="first_name" class="pf-input" value="{{ profile.first_name }}" disabled required>
+                        </div>
+                        <div class="pf-field pf-col-sname">
+                            <label class="pf-field-label" for="id_surname">Surname:</label>
+                            <input type="text" id="id_surname" name="surname" class="pf-input" value="{{ profile.surname }}" disabled required>
+                        </div>
+                        <div class="pf-field pf-col-mi">
+                            <label class="pf-field-label" for="id_middle_initial">M.I.</label>
+                            <input type="text" id="id_middle_initial" name="middle_initial" class="pf-input" value="{{ profile.middle_initial }}" maxlength="10" disabled>
+                        </div>
+
+                        <!-- Row 2: Blood Type & Sex (Available for both Donor and Requester) -->
+                        <div class="pf-field pf-col-half">
+                            <label class="pf-field-label" for="id_blood_type">Blood Type:</label>
+                            <input type="text" id="id_blood_type" name="blood_type" class="pf-input" value="{{ profile.blood_type }}" placeholder="e.g. O+, A+, B+, AB-" disabled>
+                        </div>
+                        <div class="pf-field pf-col-half">
+                            <label class="pf-field-label" for="id_sex">Sex:</label>
+                            <input type="text" id="id_sex" name="sex" class="pf-input" value="{{ profile.sex }}" placeholder="Male / Female" disabled>
+                        </div>
+
+                        <!-- Row 3: Barangay Area -->
+                        <div class="pf-field pf-col-full">
+                            <label class="pf-field-label" for="id_barangay">Barangay Area:</label>
+                            <input type="text" id="id_barangay" name="barangay" class="pf-input" value="{{ profile.barangay }}" disabled required>
+                        </div>
+
+                        <!-- Row 4: Phone Number & Birthdate -->
+                        <div class="pf-field pf-col-half">
+                            <label class="pf-field-label" for="id_phone_number">Phone Number:</label>
+                            <input type="text" id="id_phone_number" name="phone_number" class="pf-input" value="{{ profile.phone_number }}" disabled required>
+                        </div>
+                        <div class="pf-field pf-col-half">
+                            <label class="pf-field-label" for="id_birthdate">Birthdate:</label>
+                            <input type="date" id="id_birthdate" name="birthdate" class="pf-input" value="{{ profile.birthdate }}" disabled>
+                        </div>
+
+                        <!-- Row 5: Email -->
+                        <div class="pf-field pf-col-full">
+                            <label class="pf-field-label" for="id_email">Email:</label>
+                            <input type="email" id="id_email" name="email" class="pf-input" value="{{ profile.email }}" disabled required>
+                        </div>
+                    </div>
+
+                    <!-- Editing Action Bar (Appears when editing) -->
+                    <div class="pf-edit-actions" id="pf-edit-actions" style="display:none;">
+                        <button type="button" class="pf-btn pf-btn-cancel" id="pf-cancel-btn">Cancel</button>
+                        <button type="submit" class="pf-btn pf-btn-save">Save Changes</button>
+                    </div>
+
+                    <!-- Default Bottom Action Buttons -->
+                    <div class="pf-footer" id="pf-static-actions">
+                        <button type="button" class="pf-btn" id="open-pwd-modal">Change Password</button>
+                        <button type="button" class="pf-btn" id="open-deactivate-modal">Deactivate</button>
+                    </div>
+                </form>
+            </section>
+        </div>
+    </main>
+
+    <!-- Change Password Modal -->
+    <dialog class="rqm-modal rqm-modal-narrow" id="change-password-modal">
+        <div class="rqm-inner">
+            <h2 class="rqm-title">Change Password</h2>
+            <form id="change-pwd-form" method="post" action="{% url 'change_password' %}">
+                {% csrf_token %}
+                <div class="rqm-stack" style="margin-top:14px;">
+                    <div class="rqm-field">
+                        <label class="rqm-label">Current Password</label>
+                        <input type="password" name="current_password" required class="rqm-input" placeholder="Enter current password">
+                    </div>
+                    <div class="rqm-field">
+                        <label class="rqm-label">New Password</label>
+                        <input type="password" name="new_password" required class="rqm-input" minlength="8" placeholder="Enter new password (at least 8 chars)">
+                    </div>
+                    <div class="rqm-field">
+                        <label class="rqm-label">Confirm New Password</label>
+                        <input type="password" name="confirm_password" required class="rqm-input" minlength="8" placeholder="Re-enter new password">
+                    </div>
+                    <div id="pwd-error-msg" class="rqm-form-error" style="display:none;"></div>
+                </div>
+                <div class="rqm-footer">
+                    <button type="button" class="rqm-btn rqm-btn-back" id="pwd-cancel-btn">Cancel</button>
+                    <button type="submit" class="rqm-btn" id="pwd-submit-btn">Save Password</button>
+                </div>
+            </form>
+        </div>
+    </dialog>
+
+    <!-- Deactivate Account Confirmation Modal -->
+    <dialog class="rqm-modal rqm-modal-narrow" id="deactivate-modal">
+        <div class="rqm-inner">
+            <h2 class="rqm-title" style="color: #ff383c;">Deactivate Account</h2>
+            <p class="rqm-sub" style="margin-top:8px; line-height:1.5;">
+                Are you sure you want to deactivate your account? This will end your session and restrict further access to the portal. Your historical blood donation records and database entries will remain securely preserved.
+            </p>
+            <form method="post" action="{% url 'deactivate_account' %}">
+                {% csrf_token %}
+                <div class="rqm-footer" style="margin-top:20px;">
+                    <button type="button" class="rqm-btn rqm-btn-back" id="deactivate-cancel-btn">Cancel</button>
+                    <button type="submit" class="rqm-btn" id="deactivate-submit-btn">Yes, Deactivate</button>
+                </div>
+            </form>
+        </div>
+    </dialog>
+
+    <!-- Settings Sidebar Drawer & Overlay -->
+    {% include 'dashboards/settings_drawer.html' %}
+
+    <!-- Scripts for settings drawer and profile interaction -->
+    <script src="{% static 'dashboards/settings-drawer.js' %}?v=1.1"></script>
+    <script src="{% static 'dashboards/profile.js' %}?v=1.0"></script>
+</body>
+</html>

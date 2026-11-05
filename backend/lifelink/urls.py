@@ -72,6 +72,18 @@ def distance_km(point_a, point_b):
 
 
 def map_test(request):
+    if request.user.is_authenticated:
+        is_admin = bool(
+            request.user.is_staff
+            or request.user.is_superuser
+            or (
+                hasattr(request.user, 'account_profile')
+                and request.user.account_profile.role == 'admin'
+            )
+        )
+        if is_admin:
+            from django.shortcuts import redirect
+            return redirect('admin_dashboard')
     # Read the ignored local .env file so the CARTO key remains out of source.
     env_path = Path(__file__).resolve().parent.parent / '.env'
     file_key = ''
@@ -191,4 +203,13 @@ urlpatterns = [
     path('', include('frontend.landing.urls')),
      # Post-login home page: /home/ (preview route until login redirects here).
     path('', include('frontend.home.urls')),
+    # Dedicated Admin Portal: /admin-portal/login/ and /admin-portal/dashboard/
+    path('admin-portal/', include('frontend.admin_portal.urls')),
 ]
+
+
+from django.conf import settings
+from django.conf.urls.static import static
+
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

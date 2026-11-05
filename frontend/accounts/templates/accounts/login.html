@@ -12,6 +12,10 @@
     <p class="success">Account created. You can log in now.</p>
     {% endif %}
 
+    {% if reset_success %}
+    <p class="success">Password successfully reset. You can now log in with your new password.</p>
+    {% endif %}
+
     {% if error %}
     <p class="error" role="alert">{{ error }}</p>
     {% endif %}
@@ -26,14 +30,16 @@
         </label>
 
         <label>Password:
-    <input class="box" type="password" name="password" autocomplete="current-password" required>
-</label>
+            <input class="box" type="password" name="password" autocomplete="current-password" required>
+        </label>
 
-        <!-- Remember-session option and password visibility icon. -->
+        <!-- Remember-session option, forgot password link, and password visibility icon. -->
         <div class="options">
             <label class="check">
                 <input type="checkbox" name="remember"> Remember Me.
             </label>
+
+            <a href="{% url 'change_password_page' %}" class="forgot-link">Forgot Password?</a>
 
             <svg class="eye" viewBox="0 0 24 24" aria-hidden="true">
                 <g class="eye-off">

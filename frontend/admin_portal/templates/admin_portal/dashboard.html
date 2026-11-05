@@ -1,0 +1,588 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | LifeLink</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'admin_portal/style.css' %}?v=20261106_2">
+</head>
+
+<body>
+
+    <!-- 1. Header (Navbar) -->
+    <header class="adm-nav">
+        <a class="adm-brand" href="{% url 'admin_dashboard' %}">LifeLink</a>
+
+        <div class="adm-nav-center">
+            <img class="adm-nav-logo" src="{% static 'admin_portal/img/LifeLink-Logo.png' %}" alt="LifeLink emblem">
+        </div>
+
+        <button type="button" class="adm-burger-btn" id="drawer-open" aria-label="Open menu"
+            aria-controls="admin-drawer">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 6h18M3 12h18M3 18h18" />
+            </svg>
+        </button>
+    </header>
+
+    <!-- 2. Main Content Area -->
+    <main class="adm-main">
+
+        <!-- Greeting -->
+        <h1 class="adm-greeting">
+            Good Morning, <span class="adm-highlight">Admin!</span>
+        </h1>
+
+        <!-- Messages / Alerts -->
+        {% if messages %}
+        <div class="adm-alerts">
+            {% for msg in messages %}
+            <div class="adm-alert adm-alert-{{ msg.tags }}" role="alert">
+                <span>{{ msg }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Navigation Tabs (Below Greeting) -->
+        <nav class="adm-tabs" aria-label="Admin Sections">
+            <a href="?tab=applications" class="adm-tab-link {% if active_tab == 'applications' %}is-active{% endif %}">
+                Donor Applications
+                {% if pending_applications.count > 0 %}
+                <span class="adm-badge">{{ pending_applications.count }}</span>
+                {% endif %}
+            </a>
+            <a href="?tab=personnel" class="adm-tab-link {% if active_tab == 'personnel' %}is-active{% endif %}">
+                Register Personnel
+            </a>
+            <a href="?tab=inactive" class="adm-tab-link {% if active_tab == 'inactive' %}is-active{% endif %}">
+                Inactive Accounts
+                {% if inactive_accounts.count > 0 %}
+                <span class="adm-badge">{{ inactive_accounts.count }}</span>
+                {% endif %}
+            </a>
+            <a href="?tab=records" class="adm-tab-link {% if active_tab == 'records' %}is-active{% endif %}">
+                Admin Record
+            </a>
+        </nav>
+
+        <!-- Large Light Peach Content Box -->
+        <section class="adm-content-box">
+
+            <!-- TAB 1: DONOR APPLICATIONS (Screenshot Frame 1) -->
+            {% if active_tab == 'applications' %}
+            <div class="adm-section-header">
+                <h2 class="adm-section-title">Donor Applications</h2>
+            </div>
+
+            <div class="adm-card-list">
+                {% for app in pending_applications %}
+                <article class="adm-record-card">
+                    <div class="adm-card-left">
+                        <div class="adm-avatar" style="overflow: hidden; padding: 0;">
+                            <img src="{% static 'admin_portal/img/donor-avatar.svg' %}" alt="Avatar"
+                                style="width: 100%; height: 100%; object-fit: cover;">
+                        </div>
+                        <div class="adm-card-info">
+                            <span class="adm-record-name">{{ app.full_name }}</span>
+                            <span class="adm-record-meta">Blood Type: {{ app.blood_type.code|default:"O"|slice:":1"
+                                }}</span>
+                        </div>
+                    </div>
+                    <button type="button" class="adm-btn-pill js-app-details" data-app-id="{{ app.id }}">
+                        See Details &rarr;
+                    </button>
+                </article>
+                {% empty %}
+                <div class="adm-empty-state">
+                    <p>No pending donor applications at this time.</p>
+                </div>
+                {% endfor %}
+
+                <!-- Display Approved / History sub-list if present -->
+                {% if approved_applications %}
+                <div style="margin-top: 24px; padding-top: 16px; border-top: 1px dashed rgba(209, 77, 114, 0.3);">
+                    <h3 style="font-size: 15px; color: #666; margin: 0 0 12px;">Recently Approved Applications:</h3>
+                    {% for app in approved_applications %}
+                    <article class="adm-record-card" style="opacity: 0.9; margin-bottom: 8px;">
+                        <div class="adm-card-left">
+                            <div class="adm-avatar adm-avatar-blue">
+                                <svg viewBox="0 0 24 24">
+                                    <path
+                                        d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
+                                </svg>
+                            </div>
+                            <div class="adm-card-info">
+                                <span class="adm-record-name">{{ app.full_name }}</span>
+                                <span class="adm-record-meta">Blood Type: {{ app.blood_type.code|default:"N/A" }}</span>
+                                <span class="adm-record-tag adm-tag-approved">APPROVED</span>
+                            </div>
+                        </div>
+                        <button type="button" class="adm-btn-pill js-app-details" data-app-id="{{ app.id }}"
+                            style="background: #28a745;">
+                            View
+                        </button>
+                    </article>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- TAB 2: REGISTER PERSONNEL (Screenshot Frame 2) -->
+            {% elif active_tab == 'personnel' %}
+            <style>
+                .adm-personnel-split {
+                    display: grid !important;
+                    grid-template-columns: 1fr 1fr !important;
+                    gap: 36px !important;
+                    align-items: start !important;
+                    width: 100% !important;
+                    max-width: 1100px !important;
+                    margin: 0 auto !important;
+                }
+
+                .adm-personnel-left {
+                    display: flex !important;
+                    flex-direction: column !important;
+                    gap: 14px !important;
+                    min-width: 0 !important;
+                }
+
+                .adm-personnel-heading {
+                    font-size: 22px !important;
+                    font-weight: 700 !important;
+                    color: #2b2b2b !important;
+                    margin: 0 0 4px 0 !important;
+                }
+
+                .adm-personnel-items {
+                    display: flex !important;
+                    flex-direction: column !important;
+                    gap: 0 !important;
+                    max-height: 480px !important;
+                    overflow-y: auto !important;
+                    padding: 8px 14px !important;
+                    background: #ffffff !important;
+                    border: 1px solid #eadfe1 !important;
+                    border-radius: 12px !important;
+                    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06) !important;
+                    box-sizing: border-box !important;
+                }
+
+                .adm-personnel-item {
+                    display: flex !important;
+                    align-items: center !important;
+                    justify-content: space-between !important;
+                    gap: 12px !important;
+                    background: transparent !important;
+                    border: 0 !important;
+                    border-bottom: 1px solid #eee6e8 !important;
+                    border-radius: 0 !important;
+                    padding: 14px 4px !important;
+                    cursor: pointer !important;
+                    box-shadow: none !important;
+                    transition: background-color 0.2s ease !important;
+                    user-select: none !important;
+                }
+
+                .adm-personnel-item:hover {
+                    background: #fff8f9 !important;
+                }
+
+                .adm-personnel-item.is-selected {
+                    background: #fff5f7 !important;
+                    border-left: 3px solid #d14d72 !important;
+                }
+
+                .adm-personnel-item-main {
+                    display: flex !important;
+                    flex-direction: column !important;
+                    gap: 3px !important;
+                    min-width: 0 !important;
+                }
+
+                .adm-personnel-item-name {
+                    font-size: 15px !important;
+                    font-weight: 700 !important;
+                    color: #2b2b2b !important;
+                    white-space: nowrap !important;
+                    overflow: hidden !important;
+                    text-overflow: ellipsis !important;
+                }
+
+                .adm-personnel-item-sub {
+                    font-size: 12.5px !important;
+                    color: #777777 !important;
+                    white-space: nowrap !important;
+                    overflow: hidden !important;
+                    text-overflow: ellipsis !important;
+                }
+
+                .adm-personnel-item-role {
+                    font-size: 12px !important;
+                    font-weight: 600 !important;
+                    color: #d14d72 !important;
+                    background: #fdebee !important;
+                    padding: 4px 12px !important;
+                    border-radius: 12px !important;
+                    white-space: nowrap !important;
+                    margin-left: 10px !important;
+                }
+
+                .adm-personnel-item:last-child {
+                    border-bottom: 0 !important;
+                }
+
+                .adm-personnel-empty {
+                    background: transparent !important;
+                    border: 0 !important;
+                    padding: 32px 16px !important;
+                    text-align: center !important;
+                    color: #777777 !important;
+                }
+
+                .adm-personnel-empty p {
+                    font-size: 15px !important;
+                    font-weight: 700 !important;
+                    color: #2b2b2b !important;
+                    margin: 0 0 6px 0 !important;
+                }
+
+                .adm-personnel-right {
+                    display: flex !important;
+                    flex-direction: column !important;
+                    min-width: 0 !important;
+                }
+
+                .adm-personnel-form {
+                    display: flex !important;
+                    flex-direction: column !important;
+                    gap: 16px !important;
+                }
+
+                .adm-field-group {
+                    display: flex !important;
+                    flex-direction: column !important;
+                    gap: 6px !important;
+                }
+
+                .adm-field-label {
+                    font-size: 15px !important;
+                    font-weight: 700 !important;
+                    color: #2b2b2b !important;
+                }
+
+                .adm-field-input {
+                    width: 100% !important;
+                    height: 44px !important;
+                    background: #ffffff !important;
+                    border: 1px solid #d4c4b5 !important;
+                    border-radius: 8px !important;
+                    padding: 0 16px !important;
+                    font-family: inherit !important;
+                    font-size: 15px !important;
+                    color: #2b2b2b !important;
+                    outline: none !important;
+                    box-sizing: border-box !important;
+                    transition: border-color 0.2s, box-shadow 0.2s !important;
+                }
+
+                .adm-field-input:focus {
+                    border-color: #d14d72 !important;
+                    box-shadow: 0 0 0 3px rgba(209, 77, 114, 0.15) !important;
+                }
+
+                .adm-field-hint {
+                    font-size: 12px !important;
+                    color: #777777 !important;
+                    font-style: italic !important;
+                    margin-top: 2px !important;
+                }
+
+                .adm-personnel-actions {
+                    display: flex !important;
+                    align-items: center !important;
+                    justify-content: flex-end !important;
+                    gap: 12px !important;
+                    margin-top: 8px !important;
+                }
+
+                .adm-btn-add {
+                    display: inline-flex !important;
+                    align-items: center !important;
+                    justify-content: center !important;
+                    padding: 10px 42px !important;
+                    background: #d14d72 !important;
+                    border: none !important;
+                    border-radius: 22px !important;
+                    font-family: inherit !important;
+                    font-size: 15px !important;
+                    font-weight: 700 !important;
+                    color: #ffffff !important;
+                    cursor: pointer !important;
+                    box-shadow: 0 2px 8px rgba(209, 77, 114, 0.3) !important;
+                    transition: all 0.2s ease !important;
+                }
+
+                .adm-btn-add:hover {
+                    background: #b5385c !important;
+                    transform: translateY(-1px) !important;
+                    box-shadow: 0 4px 12px rgba(209, 77, 114, 0.4) !important;
+                }
+
+                .adm-btn-cancel-edit {
+                    display: inline-flex !important;
+                    align-items: center !important;
+                    justify-content: center !important;
+                    padding: 9px 24px !important;
+                    background: #ffffff !important;
+                    border: 1px solid #d4c4b5 !important;
+                    border-radius: 22px !important;
+                    font-family: inherit !important;
+                    font-size: 14px !important;
+                    font-weight: 600 !important;
+                    color: #2b2b2b !important;
+                    cursor: pointer !important;
+                    transition: all 0.2s ease !important;
+                }
+
+                .adm-btn-cancel-edit[hidden] {
+                    display: none !important;
+                }
+
+                .adm-btn-cancel-edit:hover {
+                    background: #f7f3ed !important;
+                    border-color: #baa898 !important;
+                }
+
+                @media (max-width: 860px) {
+                    .adm-personnel-split {
+                        grid-template-columns: 1fr !important;
+                    }
+                }
+            </style>
+
+            <div class="adm-personnel-split">
+                <!-- LEFT COLUMN: Personnel List -->
+                <div class="adm-personnel-left">
+                    <h2 class="adm-personnel-heading">Personnel List</h2>
+                    <div class="adm-personnel-items" id="personnel-items-container">
+                        {% for p in personnel_records %}
+                        <div class="adm-personnel-item js-personnel-item" data-id="{{ p.id }}"
+                            data-hospital="{{ p.hospital_name }}" data-name="{{ p.personnel_name }}"
+                            data-role="{{ p.staff_role }}"
+                            data-username="{% if p.user %}{{ p.user.username }}{% endif %}" tabindex="0" role="button"
+                            aria-label="Select {{ p.personnel_name }}">
+                            <div class="adm-personnel-item-main">
+                                <span class="adm-personnel-item-name">{{ p.personnel_name }}</span>
+                                <span class="adm-personnel-item-sub">{{ p.hospital_name }}</span>
+                            </div>
+                            <span class="adm-personnel-item-role">{{ p.staff_role }}</span>
+                        </div>
+                        {% empty %}
+                        <div class="adm-personnel-empty">
+                            <p>No registered personnel yet.</p>
+                            <span class="adm-personnel-empty-hint">Use the form on the right to register hospital
+                                personnel.</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- RIGHT COLUMN: Registration / Edit Form -->
+                <div class="adm-personnel-right">
+                    <form id="personnel-form" method="POST" action="{% url 'admin_dashboard' %}?tab=personnel"
+                        class="adm-personnel-form">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" id="personnel-form-action" value="register_personnel">
+                        <input type="hidden" name="personnel_id" id="personnel-id" value="">
+
+                        <!-- 1. Hospital -->
+                        <div class="adm-field-group">
+                            <label class="adm-field-label" for="hospital_name">Hospital</label>
+                            <input class="adm-field-input" type="text" id="hospital_name" name="hospital_name"
+                                list="hospital_list" required placeholder="Select or type hospital name">
+                            <datalist id="hospital_list">
+                                <option value="Quezon City General Hospital">
+                                <option value="Novaliches District Hospital">
+                                <option value="Rosario Maclang Bautista General Hospital">
+                                <option value="Philippine Heart Center">
+                                <option value="East Avenue Medical Center">
+                                <option value="National Kidney and Transplant Institute">
+                                <option value="Philippine Children’s Medical Center">
+                                <option value="Lung Center of the Philippines">
+                            </datalist>
+                        </div>
+
+                        <!-- 2. Personnel Name -->
+                        <div class="adm-field-group">
+                            <label class="adm-field-label" for="personnel_name">Personnel Name</label>
+                            <input class="adm-field-input" type="text" id="personnel_name" name="personnel_name"
+                                required placeholder="Enter full name">
+                        </div>
+
+                        <!-- 3. Staff Role -->
+                        <div class="adm-field-group">
+                            <label class="adm-field-label" for="staff_role">Staff Role</label>
+                            <input class="adm-field-input" type="text" id="staff_role" name="staff_role" required
+                                placeholder="e.g. Chief Blood Bank Officer / Nurse">
+                        </div>
+
+                        <!-- 4. Set Password -->
+                        <div class="adm-field-group">
+                            <label class="adm-field-label" for="password" id="password-label">Set Password</label>
+                            <input class="adm-field-input" type="password" id="password" name="password" required
+                                placeholder="Enter password (min 6 characters)">
+                            <span class="adm-field-hint" id="password-hint" style="display: none;">Leave blank to keep
+                                existing password</span>
+                        </div>
+
+                        <!-- Form Actions -->
+                        <div class="adm-personnel-actions">
+                            <button type="submit" class="adm-btn-add" id="btn-submit-personnel">
+                                Add
+                            </button>
+                            <button type="button" class="adm-btn-cancel-edit" id="btn-cancel-edit" hidden>
+                                Cancel
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            {% elif active_tab == 'inactive' %}
+            <div class="adm-section-header">
+                <h2 class="adm-section-title">Inactive Accounts</h2>
+            </div>
+
+            <div class="adm-card-list">
+                {% for acc in inactive_accounts %}
+                <article class="adm-record-card">
+                    <div class="adm-card-left">
+                        <div class="adm-avatar adm-avatar-blue" aria-hidden="true">
+                            <svg viewBox="0 0 24 24">
+                                <path
+                                    d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
+                            </svg>
+                        </div>
+                        <div class="adm-card-info">
+                            <span class="adm-record-name">{{ acc.full_name }}</span>
+                            <span class="adm-record-meta">City Coord: {{ acc.barangay|default:"Libis" }} Q.C.</span>
+                            <span class="adm-record-tag adm-tag-inactive">INACTIVE</span>
+                        </div>
+                    </div>
+                    <form method="POST" action="{% url 'admin_dashboard' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="reactivate_account">
+                        <input type="hidden" name="profile_id" value="{{ acc.id }}">
+                        <button type="submit" class="adm-btn-pill">
+                            Reactivate
+                        </button>
+                    </form>
+                </article>
+                {% empty %}
+                <div class="adm-empty-state">
+                    <p>No inactive donor accounts currently flagged.</p>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- TAB 4: ADMIN RECORD (Screenshot Frame 4) -->
+            {% elif active_tab == 'records' %}
+            <div class="adm-section-header">
+                <h2 class="adm-section-title">ADMIN RECORD</h2>
+            </div>
+
+            <div class="adm-card-list">
+                {% for rec in admin_records %}
+                <article class="adm-record-card">
+                    <div class="adm-card-left">
+                        <!-- Two avatars side-by-side as in Figma Frame 4 -->
+                        <div class="adm-avatar-pair">
+                            <div class="adm-avatar adm-avatar-blue" title="Donor">
+                                <svg viewBox="0 0 24 24">
+                                    <path
+                                        d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
+                                </svg>
+                            </div>
+                            <div class="adm-avatar adm-avatar-pink" title="Requester">
+                                <svg viewBox="0 0 24 24">
+                                    <path
+                                        d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="adm-card-info">
+                            <span class="adm-record-name">
+                                {{ rec.donor.account_profile.full_name|default:rec.donor.username }}
+                            </span>
+                            <span class="adm-record-name" style="color: var(--adm-pink);">
+                                &bull; {{ rec.requester.account_profile.full_name|default:rec.requester.username }}
+                            </span>
+                            <span class="adm-record-meta">{{ rec.hospital_name }}</span>
+                            <span class="adm-record-tag adm-tag-approved">{{ rec.status|upper }}</span>
+                        </div>
+                    </div>
+                    <button type="button" class="adm-btn-pill js-record-details" data-record-id="{{ rec.id }}">
+                        See Details...
+                    </button>
+                </article>
+                {% empty %}
+                <div class="adm-empty-state">
+                    <p>No admin donation records available.</p>
+                </div>
+                {% endfor %}
+            </div>
+
+            {% endif %}
+
+        </section>
+
+    </main>
+
+    <!-- 3. Screen 5: Right-Side Menu Panel (Drawer) & Scrim Overlay -->
+    <div class="adm-scrim" id="admin-scrim"></div>
+
+    <aside class="adm-drawer" id="admin-drawer" aria-label="Administrator Menu">
+        <div class="adm-drawer-bar">
+            <button type="button" class="adm-burger-btn" id="drawer-close" aria-label="Close menu">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M3 6h18M3 12h18M3 18h18" />
+                </svg>
+            </button>
+        </div>
+
+        <div class="adm-drawer-body">
+            <!-- Account Details pink button near the top -->
+            <button type="button" class="adm-drawer-btn" id="drawer-account-details">
+                Account Details
+            </button>
+
+            <!-- Large LifeLink logo/emblem in the center -->
+            <img class="adm-drawer-logo" src="{% static 'admin_portal/img/LifeLink-Logo.png' %}"
+                alt="LifeLink emblem watermark">
+
+            <!-- Logout button near the bottom -->
+            <a class="adm-drawer-logout" href="{% url 'logout' %}">
+                Logout
+            </a>
+        </div>
+    </aside>
+
+    <!-- 4. Universal Modal Dialog Backdrop -->
+    <div class="adm-modal-backdrop" id="admin-modal-backdrop" role="dialog" aria-modal="true">
+        <div id="admin-modal-container">
+            <!-- Dynamic modal content injected via JavaScript -->
+        </div>
+    </div>
+
+    <!-- 5. Scripts -->
+    <script src="{% static 'admin_portal/admin.js' %}?v=20261106_2"></script>
+</body>
+
+</html>

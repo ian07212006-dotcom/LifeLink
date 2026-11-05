@@ -44,7 +44,7 @@ body {
     width: min(360px, 92vw);
     height: 500px;
     box-sizing: border-box;
-    margin: 90px auto auto;
+    margin: max(24px, calc(50vh - 220px)) auto auto;
     padding: 25px;
     background: #fdeed4;
     border-radius: 30px;
@@ -201,6 +201,7 @@ h2 {
 .signup {
     height: auto;
     min-height: 600px;
+    margin: max(24px, calc(50vh - 220px)) auto 40px;
 }
 
 .title {
@@ -236,6 +237,7 @@ h2 {
 }
 
 .login {
+    margin: max(24px, calc(50vh - 220px)) auto auto;
     padding: 34px 18px 25px;
     font-family: Arial, sans-serif;
 }
@@ -388,13 +390,25 @@ h2 {
    fits naturally. Font sizes, colours and the card design are unchanged. */
 @media (max-height: 860px) {
     .card {
-        margin-top: clamp(16px, 4vh, 46px);
+        margin-top: max(20px, calc(50vh - 220px));
         margin-bottom: clamp(12px, 3vh, 32px);
         padding: 20px;
     }
 
-    .login {
+    .card.login {
+        margin-top: max(20px, calc(50vh - 220px));
+        margin-bottom: auto;
         padding: 26px 18px 20px;
+    }
+
+    .card.signup {
+        margin-top: max(20px, calc(50vh - 220px));
+        margin-bottom: 30px;
+    }
+
+    .card.password {
+        margin-top: max(20px, calc(50vh - 220px));
+        margin-bottom: auto;
     }
 
     .login h2 {
@@ -424,4 +438,312 @@ h2 {
     .choices {
         flex-wrap: wrap;
     }
+}
+
+
+/* --------------------------------------------------------------------------
+   Forgot Password link on Login Page
+   -------------------------------------------------------------------------- */
+.options .forgot-link {
+    font-size: 13px;
+    color: #5b5bd6;
+    text-decoration: none;
+    margin: 0 8px;
+    white-space: nowrap;
+}
+
+.options .forgot-link:hover {
+    text-decoration: underline;
+}
+
+/* --------------------------------------------------------------------------
+   Change Password Page (Exact Figma Replication)
+   -------------------------------------------------------------------------- */
+.card.change-pwd {
+    height: auto;
+    min-height: 520px;
+    width: min(380px, 92vw);
+    padding: 28px 22px 26px;
+    margin: max(24px, calc(50vh - 220px)) auto 30px;
+}
+
+.card.change-pwd h2 {
+    margin: 0 0 16px;
+    font-size: 24px;
+    text-align: center;
+    color: #d14d72;
+    letter-spacing: 0.5px;
+}
+
+.card.change-pwd label {
+    margin-top: 8px;
+    font-size: 14px;
+    color: #444444;
+}
+
+.card.change-pwd .box {
+    display: block;
+    width: 100%;
+    height: 36px;
+    margin-top: 3px;
+    padding: 0 12px;
+    background: #ffffff;
+    border: 1px solid #727272;
+    border-radius: 8px;
+    box-sizing: border-box;
+    font-size: 14px;
+}
+
+.card.change-pwd .see {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+    font-size: 12px;
+    color: #666666;
+}
+
+.card.change-pwd .code-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-top: 3px;
+}
+
+.card.change-pwd .code-row .code-input {
+    flex: 1;
+    margin-top: 0;
+    height: 36px;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    text-align: center;
+}
+
+.card.change-pwd .btn-get-code {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 36px;
+    margin: 0;
+    padding: 0 16px;
+    background: #d14d72;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: bold;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+    transition: background 0.2s, transform 0.2s;
+}
+
+.card.change-pwd .btn-get-code:hover:not(:disabled) {
+    background: #b03a52;
+    transform: translateY(-1px);
+}
+
+.card.change-pwd .btn-get-code:disabled,
+.card.change-pwd .btn-get-code.is-disabled {
+    background: #e092a6;
+    cursor: not-allowed;
+    opacity: 0.85;
+}
+
+.card.change-pwd .instruction-text {
+    margin: 12px 0 0;
+    font-size: 12px;
+    color: #666666;
+    font-style: italic;
+    text-align: center;
+}
+
+.card.change-pwd .instruction-text.highlight {
+    color: #2e7d32;
+    font-weight: 600;
+}
+
+.card.change-pwd .btn-save {
+    display: block;
+    width: 65%;
+    margin: 22px auto 6px;
+    padding: 10px 0;
+    background: #d14d72;
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: bold;
+    text-align: center;
+    border: none;
+    border-radius: 20px;
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.2);
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.card.change-pwd .btn-save:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 10px rgba(0, 0, 0, 0.25);
+}
+
+.card.change-pwd .success {
+    margin: 6px 0;
+    font-size: 13px;
+    color: #2e7d32;
+    text-align: center;
+}
+
+.card.change-pwd .error {
+    margin: 6px 0;
+    font-size: 13px;
+    color: #b03a52;
+    text-align: center;
+}
+
+@media (max-height: 860px) {
+    .card.change-pwd {
+        margin-top: max(20px, calc(50vh - 220px));
+        margin-bottom: clamp(16px, 2vh, 28px);
+        padding: 22px 20px 20px;
+    }
+}
+
+
+/* ==========================================================================
+   Email Verification Card Styles (Matches exact Figma reference screenshot)
+   ========================================================================== */
+
+.card.verify-card {
+    width: min(390px, 92vw);
+    height: auto;
+    min-height: 480px;
+    margin: max(20px, calc(50vh - 240px)) auto 40px;
+    padding: 38px 30px 36px;
+    background: #fdeed4;
+    border-radius: 36px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.16);
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+}
+
+.verify-title {
+    margin: 0 0 14px;
+    font-size: 24px;
+    font-weight: 700;
+    color: #d14d72;
+    line-height: 1.24;
+    letter-spacing: 0.5px;
+    text-align: center;
+}
+
+.verify-subtitle {
+    margin: 0 0 24px;
+    font-size: 13.5px;
+    color: #444444;
+    line-height: 1.45;
+    text-align: center;
+}
+
+.verify-code-inputs {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    margin: 0 auto 8px;
+    width: 100%;
+}
+
+.verify-digit {
+    width: 54px;
+    height: 56px;
+    padding: 0;
+    font-size: 26px;
+    font-weight: bold;
+    text-align: center;
+    background: #ffffff;
+    border: 1px solid #444444;
+    border-radius: 8px;
+    box-sizing: border-box;
+    color: #333333;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.verify-digit:focus {
+    outline: none;
+    border-color: #d14d72;
+    box-shadow: 0 0 0 2px rgba(209, 77, 114, 0.28);
+}
+
+.verify-resend-row {
+    display: flex;
+    justify-content: flex-end;
+    width: 258px;
+    margin: 0 auto 28px;
+    padding-right: 2px;
+}
+
+.verify-resend-btn {
+    background: none !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: auto !important;
+    box-shadow: none !important;
+    font-size: 13px !important;
+    font-weight: 400 !important;
+    color: #444444 !important;
+    cursor: default !important;
+}
+
+.verify-resend-btn.is-active {
+    color: #d14d72 !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+    text-decoration: underline !important;
+}
+
+.verify-submit-btn {
+    display: block;
+    width: 62% !important;
+    margin: 0 auto !important;
+    padding: 11px 0 !important;
+    background: #d14d72 !important;
+    color: white !important;
+    font-size: 16px !important;
+    font-weight: bold !important;
+    border: none !important;
+    border-radius: 22px !important;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2) !important;
+    cursor: pointer !important;
+    transition: background 0.2s, transform 0.1s;
+}
+
+.verify-submit-btn:hover {
+    background: #b83d5f !important;
+}
+
+.verify-submit-btn:active {
+    transform: scale(0.98);
+}
+
+.verify-error {
+    color: #b03a52;
+    background: #ffebeb;
+    border: 1px solid #f5c2c7;
+    border-radius: 6px;
+    padding: 7px 10px;
+    font-size: 13px;
+    margin: 0 0 14px;
+    text-align: center;
+}
+
+.verify-success {
+    color: #0f5132;
+    background: #d1e7dd;
+    border: 1px solid #badbcc;
+    border-radius: 6px;
+    padding: 7px 10px;
+    font-size: 13px;
+    margin: 0 0 14px;
+    text-align: center;
 }

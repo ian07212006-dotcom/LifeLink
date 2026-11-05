@@ -20,20 +20,6 @@
     <!-- signup.js loads lookup data and validates before opening password setup. -->
     <form id="signup-form" method="post">
         {% csrf_token %}
-<!-- Selects which profile-specific fields and role are submitted. -->
-<div class="role">
-    Registering as: <span class="new">new</span>
-    <div class="choices">
-        <label>
-            <input type="radio" name="role" value="donor" checked>
-            <span>Donor</span>
-        </label>
-        <label>
-            <input type="radio" name="role" value="requester">
-            <span>Requestor</span>
-        </label>
-    </div>
-</div>
 <!-- Personal name fields. -->
        <div class="row">
     <label>First Name:
@@ -52,7 +38,7 @@
 
 
   <label>Birthdate:
-      <input class="box" type="date" name="birthdate" min="1900-01-01" max="2026-10-22" autocomplete="bday" required>
+      <input class="box" type="date" name="birthdate" min="1900-01-01" max="2026-12-31" autocomplete="bday" required>
 </label>
 </div>
 

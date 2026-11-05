@@ -8,37 +8,22 @@
     <title>{% block title %}LifeLink V2{% endblock %}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;700&family=Lohit+Devanagari&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'dashboards/style.css' %}?v=3.9">
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;600;700&family=Lohit+Devanagari&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'dashboards/style.css' %}?v=4.0">
+    <link rel="stylesheet" href="{% static 'dashboards/profile.css' %}?v=1.0">
     {% block styles %}{% endblock %}
 </head>
 <body>
-    <!-- Shared LifeLink header; the menu shows the signed-in profile and links. -->
+    <!-- Shared LifeLink header -->
     <header class="navbar">
-        <h1>LifeLink</h1>
+        <a href="{% url 'home_page' %}" style="text-decoration:none;">
+            <h1>LifeLink</h1>
+        </a>
         <img class="logo" src="{% static 'dashboards/img/LifeLink-Logo.png' %}" alt="LifeLink logo">
         <div class="menu-wrap">
-            <button type="button" class="menu" id="menu-toggle" aria-label="Menu" aria-expanded="false" aria-haspopup="true">
+            <button type="button" class="menu" id="menu-toggle" aria-label="Menu" aria-controls="settings-drawer" aria-expanded="false">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
             </button>
-            <!-- Dashboard base JavaScript opens this role-aware navigation menu. -->
-            <nav class="menu-panel" id="menu-panel" hidden>
-                {% if profile %}
-                <p class="menu-user">
-                    <strong>{{ profile.name }}</strong>
-                    <small>{{ profile.role }}{% if profile.barangay %} &middot; {{ profile.barangay }}{% endif %}</small>
-                </p>
-                {% endif %}
-                {% if profile.role == 'Donor' %}
-                <a href="{% url 'donor_dashboard' %}">My Requests</a>
-                {% else %}
-                <a href="{% url 'requester_dashboard' %}">Request Status</a>
-                {% endif %}
-                <form method="post" action="{% url 'logout' %}">
-                    {% csrf_token %}
-                    <button type="submit">Log out</button>
-                </form>
-            </nav>
         </div>
     </header>
 
@@ -56,26 +41,10 @@
         {% block content %}{% endblock %}
     </main>
 
-    <!-- Toggles the shared navigation menu and closes it on outside clicks. -->
-    <script>
-    (function () {
-        var toggle = document.getElementById('menu-toggle');
-        var panel = document.getElementById('menu-panel');
-        if (!toggle || !panel) { return; }
-        toggle.addEventListener('click', function (event) {
-            event.stopPropagation();
-            var open = panel.hidden;
-            panel.hidden = !open;
-            toggle.setAttribute('aria-expanded', String(open));
-        });
-        document.addEventListener('click', function (event) {
-            if (!panel.hidden && !panel.contains(event.target)) {
-                panel.hidden = true;
-                toggle.setAttribute('aria-expanded', 'false');
-            }
-        });
-    })();
-    </script>
+    <!-- Settings Sidebar Drawer & Overlay for both Donor and Requester -->
+    {% include 'dashboards/settings_drawer.html' %}
+
+    <script src="{% static 'dashboards/settings-drawer.js' %}?v=1.0"></script>
     {% block scripts %}{% endblock %}
 </body>
 </html>

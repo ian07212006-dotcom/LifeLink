@@ -1,0 +1,42 @@
+{% extends 'accounts/base.html' %}
+{% load static %}
+
+{% block title %}Verify Email | LifeLink{% endblock %}
+
+{% block card %}
+<!-- Email Verification Card: Replicated exactly from the design reference screenshot -->
+<section class="card verify-card">
+    <h2 class="verify-title">ENTER YOUR<br>VERIFICATION CODE</h2>
+
+    <p class="verify-subtitle">We’ve sent a verification code at your email. Kindly put the 4 digit code below:</p>
+
+    <!-- Error/Success feedback area -->
+    <p class="error verify-error" id="verify-error" role="alert" {% if not error %}hidden{% endif %}>{{ error }}</p>
+    <p class="verify-success" id="verify-success" role="status" {% if not success %}hidden{% endif %}>{{ success }}</p>
+
+    <form id="verify-form" method="post" action="{% url 'verify_email' %}">
+        {% csrf_token %}
+        <input type="hidden" name="code" id="hidden-code" value="">
+
+        <div class="verify-code-inputs" id="code-inputs-container">
+            <input type="text" class="verify-digit" maxlength="1" inputmode="numeric" pattern="[0-9]" autocomplete="one-time-code" required aria-label="First digit" autofocus>
+            <input type="text" class="verify-digit" maxlength="1" inputmode="numeric" pattern="[0-9]" required aria-label="Second digit">
+            <input type="text" class="verify-digit" maxlength="1" inputmode="numeric" pattern="[0-9]" required aria-label="Third digit">
+            <input type="text" class="verify-digit" maxlength="1" inputmode="numeric" pattern="[0-9]" required aria-label="Fourth digit">
+        </div>
+
+        <div class="verify-resend-row">
+            <button type="button" class="verify-resend-btn" id="resend-code-btn" data-cooldown="{{ cooldown }}" {% if cooldown > 0 %}disabled{% endif %}>
+                <span id="countdown-text">{% if cooldown > 0 %}{{ cooldown }}s {% endif %}</span>Resend Code
+            </button>
+        </div>
+
+        <button type="submit" class="verify-submit-btn" id="verify-btn">Verify</button>
+    </form>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'accounts/verify_email.js' %}"></script>
+{% endblock %}
+

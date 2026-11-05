@@ -28,6 +28,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.append(str(REPO_ROOT))
 
 # Load local development settings from the ignored .env file.
+load_dotenv(REPO_ROOT / '.env')
 load_dotenv(BASE_DIR / '.env')
 
 
@@ -40,7 +41,7 @@ SECRET_KEY = 'django-insecure-%3u1m=dgc1$+!0b@m7wglos3_kyl1j$p(iyyrtq7*2&a!8dne8
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['localhost', '127.0.0.1', 'testserver', '*']
 
 # The account pages live at /login/ and are handled by frontend.accounts,
 # which is not an installed app, so @login_required needs the URL spelled out.
@@ -80,6 +81,7 @@ TEMPLATES = [
             REPO_ROOT / 'frontend' / 'dashboards' / 'templates',
             REPO_ROOT / 'frontend' / 'landing' / 'templates',
             REPO_ROOT / 'frontend' / 'home' / 'templates',
+            REPO_ROOT / 'frontend' / 'admin_portal' / 'templates',
         ],
         'APP_DIRS': True,
         'OPTIONS': {
@@ -161,14 +163,45 @@ STATICFILES_DIRS = [
     REPO_ROOT / 'frontend' / 'dashboards' / 'static',
     REPO_ROOT / 'frontend' / 'landing' / 'static',
     REPO_ROOT / 'frontend' / 'home' / 'static',
+    REPO_ROOT / 'frontend' / 'admin_portal' / 'static',
 ]
 
 
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}
+# Email Configuration
+
+EMAIL_BACKEND = os.getenv(
+    'EMAIL_BACKEND',
+    'django.core.mail.backends.smtp.EmailBackend'
+)
+
+EMAIL_HOST = os.getenv('EMAIL_HOST', 'smtp.gmail.com')
+
+EMAIL_PORT = int(os.getenv('EMAIL_PORT', '587'))
+
+EMAIL_USE_TLS = os.getenv('EMAIL_USE_TLS', 'True').lower() in (
+    'true', '1', 't'
+)
+
+EMAIL_USE_SSL = False
+
+EMAIL_HOST_USER = os.getenv(
+    'EMAIL_HOST_USER',
+    'lifelink2110@gmail.com'
+)
+
+EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', '')
+
+DEFAULT_FROM_EMAIL = os.getenv(
+    'DEFAULT_FROM_EMAIL',
+    f'LifeLink <{EMAIL_HOST_USER}>'
+)
+
+EMAIL_TIMEOUT = 20
+
+
+# Media files
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'
