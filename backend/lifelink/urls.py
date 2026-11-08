@@ -205,6 +205,8 @@ urlpatterns = [
     path('', include('frontend.home.urls')),
     # Dedicated Admin Portal: /admin-portal/login/ and /admin-portal/dashboard/
     path('admin-portal/', include('frontend.admin_portal.urls')),
+    # Hospital Personnel Portal: /hospital-portal/
+    path('hospital-portal/', include('frontend.hospitalpersonnel_portal.urls')),
 ]
 
 

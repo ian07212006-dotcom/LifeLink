@@ -6,6 +6,7 @@ def home_page(request):
 
     Unauthenticated visitors are redirected to login.
     Administrators are redirected to the dedicated Admin Dashboard.
+    Hospital personnel are redirected to the Hospital Dashboard.
     Regular users choose between Donate Blood and Request Blood here.
     """
     if not request.user.is_authenticated:
@@ -21,5 +22,9 @@ def home_page(request):
     )
     if is_admin:
         return redirect('admin_dashboard')
+
+    account = getattr(request.user, 'account_profile', None)
+    if account is not None and account.role == 'hospital_personnel':
+        return redirect('hospital_dashboard')
 
     return render(request, "home/home.html")

@@ -82,6 +82,7 @@ TEMPLATES = [
             REPO_ROOT / 'frontend' / 'landing' / 'templates',
             REPO_ROOT / 'frontend' / 'home' / 'templates',
             REPO_ROOT / 'frontend' / 'admin_portal' / 'templates',
+            REPO_ROOT / 'frontend' / 'hospitalpersonnel_portal' / 'templates',
         ],
         'APP_DIRS': True,
         'OPTIONS': {
@@ -164,6 +165,7 @@ STATICFILES_DIRS = [
     REPO_ROOT / 'frontend' / 'landing' / 'static',
     REPO_ROOT / 'frontend' / 'home' / 'static',
     REPO_ROOT / 'frontend' / 'admin_portal' / 'static',
+    REPO_ROOT / 'frontend' / 'hospitalpersonnel_portal' / 'static',
 ]
 
 

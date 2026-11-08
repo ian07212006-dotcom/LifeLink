@@ -1,0 +1,537 @@
+/* Hospital portal. Navbar, drawer, buttons and alerts come from admin_portal/style.css. */
+
+[hidden] {
+    display: none !important;
+}
+
+/* Stop the page behind an open card from scrolling */
+body:has(dialog[open]) {
+    overflow: hidden;
+}
+
+.hp-greeting {
+    margin-bottom: 4px;
+    font-weight: 400;
+}
+
+.hp-greeting .adm-highlight {
+    font-weight: 400;
+}
+
+.hp-sub {
+    margin: 0 0 20px;
+    color: var(--adm-text-muted);
+}
+
+/* Cream panel */
+.hp-panel {
+    min-height: 480px;
+    padding: 24px clamp(16px, 3vw, 40px) 36px;
+    border: 1px solid var(--adm-card-border);
+    border-radius: 12px;
+    background: var(--adm-peach);
+    box-shadow: var(--adm-shadow);
+}
+
+.hp-panel-title {
+    margin: 0 0 16px;
+    font-size: 20px;
+    font-weight: 400;
+    text-align: center;
+}
+
+/* Tabs */
+.hp-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.hp-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 20px;
+    border: 1px solid var(--adm-card-border);
+    border-radius: 999px;
+    background: #ffffff;
+    color: var(--adm-text-muted);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.15s ease;
+}
+
+.hp-tab:hover {
+    border-color: var(--adm-pink);
+    color: var(--adm-pink);
+}
+
+.hp-tab.is-active {
+    border-color: var(--adm-pink);
+    background: var(--adm-pink);
+    color: #ffffff;
+}
+
+.hp-count {
+    min-width: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--adm-pink);
+    color: #ffffff;
+    font-size: 12px;
+    line-height: 20px;
+    text-align: center;
+}
+
+.hp-tab.is-active .hp-count {
+    background: #ffffff;
+    color: var(--adm-pink);
+}
+
+/* List rows */
+.hp-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.hp-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 28px;
+    border: 1px solid #9a9a9a;
+    border-radius: 10px;
+    background: #ffffff;
+    transition: box-shadow 0.15s ease;
+}
+
+.hp-row:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.hp-person {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+}
+
+.hp-avatar {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.hp-person-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.hp-name-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.hp-name {
+    overflow: hidden;
+    color: #444444;
+    font-size: 18px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.hp-chip {
+    padding: 1px 8px;
+    border: 1px solid var(--adm-pink);
+    border-radius: 999px;
+    color: var(--adm-pink);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.hp-meta {
+    color: var(--adm-text-muted);
+    font-size: 13px;
+}
+
+.hp-empty {
+    padding: 48px 16px;
+    color: var(--adm-text-muted);
+    font-weight: 600;
+    text-align: center;
+}
+
+/* Transaction card (native dialog) */
+.hp-detail {
+    width: min(94vw, 900px);
+    max-width: none;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    overflow: visible;
+}
+
+.hp-detail[open] {
+    animation: hp-pop 0.18s ease-out;
+}
+
+.hp-detail::backdrop,
+.hp-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.5);
+}
+
+@keyframes hp-pop {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* Must come after .hp-panel so it overrides the list panel's height */
+.hp-modal {
+    min-height: 0;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.hp-detail-head {
+    position: relative;
+}
+
+.hp-back {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 36px;
+    padding: 0;
+    border: none;
+    border-radius: 18px;
+    background: var(--adm-pink);
+    color: #ffffff;
+    font-size: 20px;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(209, 77, 114, 0.35);
+}
+
+.hp-back:hover {
+    background: var(--adm-pink-hover);
+}
+
+.hp-detail-grid {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 28px;
+    margin-top: 8px;
+}
+
+.hp-people {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 28px;
+}
+
+.hp-person-lg {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    text-align: center;
+}
+
+.hp-avatar-lg {
+    width: 130px;
+    height: 130px;
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+.hp-name-lg {
+    color: #444444;
+    font-size: 17px;
+}
+
+.hp-card {
+    padding: 24px 32px;
+    border-radius: 14px;
+    background: #ffffff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.hp-txn {
+    margin: 0 0 12px;
+    font-size: 22px;
+    letter-spacing: 1px;
+    text-align: center;
+}
+
+.hp-fields {
+    margin: 0;
+}
+
+.hp-fields > div {
+    display: grid;
+    grid-template-columns: 160px 1fr;
+    align-items: baseline;
+    gap: 12px;
+    padding: 9px 0;
+    border-bottom: 1px solid #f3ece4;
+}
+
+.hp-fields > div:last-child {
+    border-bottom: 0;
+}
+
+.hp-fields dt {
+    color: var(--adm-text-dark);
+    font-size: 16px;
+}
+
+.hp-fields dd {
+    margin: 0;
+    color: #555555;
+    font-size: 16px;
+}
+
+/* Status shown as a coloured dot and text */
+.hp-state {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+}
+
+.hp-state::before {
+    content: '';
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.hp-state-pending {
+    color: #9a7400;
+}
+
+.hp-state-completed {
+    color: #1e7a38;
+}
+
+.hp-state-failed {
+    color: #b3263a;
+}
+
+/* Reason input */
+.hp-reason-label {
+    display: block;
+    margin: 14px 0 6px;
+    font-size: 16px;
+}
+
+.hp-reason {
+    width: 100%;
+    height: 44px;
+    padding: 0 16px;
+    border: 1px solid #d4c4b5;
+    border-radius: 8px;
+    background: #f4f4f4;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.06);
+    font-family: inherit;
+    font-size: 15px;
+}
+
+.hp-reason:focus {
+    border-color: var(--adm-pink);
+    box-shadow: 0 0 0 3px rgba(209, 77, 114, 0.15);
+    outline: none;
+}
+
+.hp-reason.is-invalid {
+    border-color: var(--adm-pink);
+    box-shadow: 0 0 0 3px rgba(209, 77, 114, 0.25);
+}
+
+/* FAILED or SUCCESS */
+.hp-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 16px;
+    margin-top: 16px;
+}
+
+.hp-actions button {
+    min-width: 150px;
+    padding: 10px 24px;
+    font-size: 15px;
+}
+
+/* Confirmation card */
+.hp-confirm-card {
+    width: min(92vw, 380px);
+    padding: 0;
+    border: 0;
+    border-radius: 16px;
+    background: #ffffff;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+    text-align: center;
+}
+
+.hp-confirm-card[open] {
+    animation: hp-pop 0.18s ease-out;
+}
+
+.hp-confirm-card::backdrop {
+    background: rgba(0, 0, 0, 0.35);
+}
+
+.hp-confirm-body {
+    padding: 28px 28px 24px;
+}
+
+.hp-confirm-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 14px;
+    border-radius: 50%;
+    background: #d9f2e0;
+    color: #1e7a38;
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.hp-confirm-icon::before {
+    content: '\2713';
+}
+
+.hp-confirm-card[data-kind='failed'] .hp-confirm-icon {
+    background: #fde2e6;
+    color: #b3263a;
+}
+
+.hp-confirm-card[data-kind='failed'] .hp-confirm-icon::before {
+    content: '\2715';
+}
+
+.hp-confirm-title {
+    margin: 0 0 6px;
+    font-size: 20px;
+}
+
+.hp-confirm-text {
+    margin: 0 0 22px;
+    color: var(--adm-text-muted);
+    font-size: 15px;
+}
+
+.hp-confirm-buttons {
+    display: flex;
+    gap: 12px;
+}
+
+.hp-confirm-buttons button {
+    flex: 1;
+    padding: 10px 0;
+    border: 0;
+    border-radius: 22px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.hp-confirm-cancel {
+    background: var(--adm-pink);
+    color: #ffffff;
+}
+
+.hp-confirm-cancel:hover {
+    background: var(--adm-pink-hover);
+}
+
+.hp-confirm-ok {
+    background: #b9e6c5;
+    color: #17582a;
+}
+
+.hp-confirm-ok:hover {
+    background: #a5dbb4;
+}
+
+.hp-confirm-ok:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+/* Account details dialog */
+.hp-dialog {
+    width: min(94vw, 540px);
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+
+@media (max-width: 760px) {
+    .hp-row {
+        grid-template-columns: 1fr;
+        gap: 12px;
+        padding: 14px 16px;
+    }
+
+    .hp-row .adm-btn-pill {
+        justify-self: start;
+    }
+
+    .hp-detail-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .hp-people {
+        flex-direction: row;
+        justify-content: center;
+    }
+
+    .hp-avatar-lg {
+        width: 90px;
+        height: 90px;
+    }
+
+    .hp-card {
+        padding: 18px;
+    }
+
+    .hp-fields > div {
+        grid-template-columns: 1fr;
+        gap: 2px;
+    }
+
+    .hp-actions button {
+        flex: 1;
+        min-width: 0;
+    }
+}
