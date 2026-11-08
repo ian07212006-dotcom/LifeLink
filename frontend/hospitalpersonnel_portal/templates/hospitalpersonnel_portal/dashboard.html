@@ -1,0 +1,206 @@
+{% load static %}
+{% static 'admin_portal/img/donor-avatar.svg' as default_avatar %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Portal | LifeLink</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'admin_portal/style.css' %}?v=20261106_2">
+    <link rel="stylesheet" href="{% static 'hospitalpersonnel_portal/style.css' %}?v=5">
+</head>
+
+<body>
+
+    <header class="adm-nav">
+        <a class="adm-brand" href="{% url 'hospital_dashboard' %}">LifeLink</a>
+
+        <div class="adm-nav-center">
+            <img class="adm-nav-logo" src="{% static 'admin_portal/img/LifeLink-Logo.png' %}" alt="LifeLink emblem">
+        </div>
+
+        <button type="button" class="adm-burger-btn" id="drawer-open" aria-label="Open menu"
+            aria-controls="admin-drawer">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 6h18M3 12h18M3 18h18" />
+            </svg>
+        </button>
+    </header>
+
+    <main class="adm-main">
+
+        {% if messages %}
+        <div class="adm-alerts">
+            {% for msg in messages %}
+            <div class="adm-alert adm-alert-{{ msg.tags }}" role="alert">
+                <span>{{ msg }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <h1 class="adm-greeting hp-greeting">
+            Good Morning, <span class="adm-highlight">{{ personnel.personnel_name }}!</span>
+        </h1>
+        <p class="hp-sub">How are you today?</p>
+
+        <section class="hp-panel">
+            <h2 class="hp-panel-title">User Transactions</h2>
+
+            <nav class="hp-tabs" aria-label="Transaction filters">
+                <a href="?tab=pending" class="hp-tab {% if active_tab == 'pending' %}is-active{% endif %}">
+                    Pending
+                    {% if pending_count %}<span class="hp-count">{{ pending_count }}</span>{% endif %}
+                </a>
+                <a href="?tab=completed" class="hp-tab {% if active_tab == 'completed' %}is-active{% endif %}">Completed</a>
+                <a href="?tab=failed" class="hp-tab {% if active_tab == 'failed' %}is-active{% endif %}">Failed</a>
+            </nav>
+
+            <div class="hp-rows">
+                {% for t in entries %}
+                <article class="hp-row">
+                    <div class="hp-person">
+                        <img class="hp-avatar" src="{{ t.donor_avatar|default:default_avatar }}" alt="">
+                        <div class="hp-person-text">
+                            <div class="hp-name-line">
+                                <span class="hp-name">{{ t.donor_name }}</span>
+                                <span class="hp-chip">{{ t.blood_type }}</span>
+                            </div>
+                            <span class="hp-meta">{{ t.scheduled }}</span>
+                        </div>
+                    </div>
+                    <div class="hp-person">
+                        <img class="hp-avatar" src="{{ t.requester_avatar|default:default_avatar }}" alt="">
+                        <div class="hp-person-text">
+                            <span class="hp-name">{{ t.requester_name }}</span>
+                        </div>
+                    </div>
+                    <button type="button" class="adm-btn-pill" data-open="txn-{{ t.id }}">See Details &rarr;</button>
+                </article>
+                {% empty %}
+                <div class="hp-empty">
+                    {% if active_tab == 'pending' %}No donations are waiting for verification.{% else %}Nothing to show here yet.{% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <!-- One card per transaction, opened by the See Details button -->
+        {% for t in entries %}
+        <dialog class="hp-detail" id="txn-{{ t.id }}" data-txn="{{ t.txn }}">
+            <div class="hp-panel hp-modal">
+                <div class="hp-detail-head">
+                    <button type="button" class="hp-back" aria-label="Close">&larr;</button>
+                    <h2 class="hp-panel-title">User Transactions</h2>
+                </div>
+
+                <div class="hp-detail-grid">
+                    <div class="hp-people">
+                        <div class="hp-person-lg">
+                            <img class="hp-avatar-lg" src="{{ t.donor_avatar|default:default_avatar }}" alt="">
+                            <span class="hp-name-lg">{{ t.donor_name }}</span>
+                        </div>
+                        <div class="hp-person-lg">
+                            <img class="hp-avatar-lg" src="{{ t.requester_avatar|default:default_avatar }}" alt="">
+                            <span class="hp-name-lg">{{ t.requester_name }}</span>
+                        </div>
+                    </div>
+
+                    <form method="post" action="{% url 'hospital_dashboard' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="request_id" value="{{ t.id }}">
+                        {% if t.can_verify %}<input type="hidden" name="action" class="hp-action" value="">{% endif %}
+
+                        <div class="hp-card">
+                            <p class="hp-txn">{{ t.txn }}</p>
+                            <dl class="hp-fields">
+                                <div><dt>Requestor:</dt><dd>{{ t.requester_name }}</dd></div>
+                                <div><dt>Donor:</dt><dd>{{ t.donor_name }}</dd></div>
+                                <div><dt>Status:</dt><dd><span class="hp-state hp-state-{{ t.tag }}">{{ t.status }}</span></dd></div>
+                                <div><dt>Attending Staff:</dt><dd>{{ personnel.personnel_name }} ({{ personnel.staff_role }})</dd></div>
+                                <div><dt>Units Collected:</dt><dd>1 Bag (450ml)</dd></div>
+                            </dl>
+
+                            <label class="hp-reason-label" for="reason-{{ t.id }}">Reason (If failed):</label>
+                            <input class="hp-reason" type="text" id="reason-{{ t.id }}" name="reason"
+                                value="{{ t.failure_reason }}" autocomplete="off"
+                                {% if t.can_verify %}placeholder="Required if the donation failed"{% else %}readonly{% endif %}>
+                        </div>
+
+                        {% if t.can_verify %}
+                        <div class="hp-actions">
+                            <button type="button" class="adm-btn-decline" data-verify="failed">FAILED</button>
+                            <button type="button" class="adm-btn-approve" data-verify="success">SUCCESS</button>
+                        </div>
+                        {% endif %}
+                    </form>
+                </div>
+            </div>
+        </dialog>
+        {% endfor %}
+
+    </main>
+
+    <!-- Shared confirmation card, filled in by hospital.js -->
+    <dialog class="hp-confirm-card" id="hp-confirm">
+        <div class="hp-confirm-body">
+            <div class="hp-confirm-icon" aria-hidden="true"></div>
+            <h3 class="hp-confirm-title"></h3>
+            <p class="hp-confirm-text"></p>
+            <div class="hp-confirm-buttons">
+                <button type="button" class="hp-confirm-cancel">Cancel</button>
+                <button type="button" class="hp-confirm-ok">Confirm</button>
+            </div>
+        </div>
+    </dialog>
+
+    <div class="adm-scrim" id="admin-scrim"></div>
+
+    <aside class="adm-drawer" id="admin-drawer" aria-label="Hospital Personnel Menu">
+        <div class="adm-drawer-bar">
+            <button type="button" class="adm-burger-btn" id="drawer-close" aria-label="Close menu">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M3 6h18M3 12h18M3 18h18" />
+                </svg>
+            </button>
+        </div>
+
+        <div class="adm-drawer-body">
+            <button type="button" class="adm-drawer-btn" id="hp-account-btn"
+                onclick="document.getElementById('drawer-close').click(); document.getElementById('hp-account-dialog').showModal();">
+                Account Details
+            </button>
+            <img class="adm-drawer-logo" src="{% static 'admin_portal/img/LifeLink-Logo.png' %}" alt="">
+            <a class="adm-drawer-logout" href="{% url 'logout' %}">Logout</a>
+        </div>
+    </aside>
+
+    <dialog class="hp-dialog" id="hp-account-dialog">
+        <div class="adm-modal">
+            <div class="adm-modal-header">
+                <h3 class="adm-modal-title">Account Details</h3>
+                <button type="button" class="adm-modal-close" aria-label="Close"
+                    onclick="this.closest('dialog').close()">&times;</button>
+            </div>
+            <div class="adm-modal-body">
+                <div class="adm-modal-row"><span>Name:</span><span>{{ personnel.personnel_name }}</span></div>
+                <div class="adm-modal-row"><span>Username:</span><span>{{ request.user.username }}</span></div>
+                <div class="adm-modal-row"><span>Hospital:</span><span>{{ personnel.hospital_name }}</span></div>
+                <div class="adm-modal-row"><span>Staff Role:</span><span>{{ personnel.staff_role }}</span></div>
+                <div class="adm-modal-row"><span>Account Status:</span><span>{{ account.get_account_status_display }}</span></div>
+            </div>
+            <div class="adm-modal-footer">
+                <button type="button" class="adm-btn-pill" onclick="this.closest('dialog').close()">Close</button>
+            </div>
+        </div>
+    </dialog>
+
+    <script src="{% static 'admin_portal/admin.js' %}?v=20261106_2"></script>
+    <script src="{% static 'hospitalpersonnel_portal/hospital.js' %}?v=3"></script>
+</body>
+
+</html>

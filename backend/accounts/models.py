@@ -134,6 +134,7 @@ class BloodRequest(models.Model):
         ACCEPTED = 'accepted', 'Accepted'
         DECLINED = 'declined', 'Declined'
         COMPLETED = 'completed', 'Completed'
+        FAILED = 'failed', 'Failed'
         EXPIRED = 'expired', 'Expired'
 
     requester = models.ForeignKey(
@@ -165,6 +166,8 @@ class BloodRequest(models.Model):
     reschedule_date_time = models.DateTimeField(null=True, blank=True)
     reschedule_reason = models.TextField(blank=True)
     reschedule_note = models.TextField(blank=True)
+    # Reason entered by hospital personnel when a donation fails verification.
+    failure_reason = models.TextField(blank=True)
     status = models.CharField(
         max_length=20,
         choices=RequestStatus.choices,
