@@ -261,7 +261,7 @@ class HospitalPersonnel(models.Model):
 
 
 class PasswordResetCode(models.Model):
-    """Stores single-use 6-digit verification codes for password reset."""
+    """Stores single-use 4-digit verification codes for password reset."""
 
     email = models.EmailField(db_index=True)
     code_hash = models.CharField(max_length=128)

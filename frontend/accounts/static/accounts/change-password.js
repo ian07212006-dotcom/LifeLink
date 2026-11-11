@@ -105,7 +105,7 @@
             })
             .then(function (result) {
                 if (result.ok && result.data.success) {
-                    showSuccess(result.data.message || "We've sent a 6 Digit Code through your E-mail.");
+                    showSuccess(result.data.message || "We've sent a 4-digit verification code to your email.");
                     if (instructionText) {
                         instructionText.classList.add('highlight');
                     }
@@ -160,9 +160,9 @@
                 return;
             }
 
-            if (!code || !/^\d{6}$/.test(code)) {
+            if (!code || !/^\d{4}$/.test(code)) {
                 e.preventDefault();
-                showError('Please enter the 6-digit verification code received in your email.');
+                showError('Please enter the 4-digit verification code received in your email.');
                 return;
             }
         });

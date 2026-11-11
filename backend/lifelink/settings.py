@@ -28,8 +28,8 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.append(str(REPO_ROOT))
 
 # Load local development settings from the ignored .env file.
-load_dotenv(REPO_ROOT / '.env')
-load_dotenv(BASE_DIR / '.env')
+load_dotenv(REPO_ROOT / '.env', override=True)
+load_dotenv(BASE_DIR / '.env', override=True)
 
 
 # Quick-start development settings - unsuitable for production
@@ -177,13 +177,13 @@ STATICFILES_DIRS = [
 EMAIL_BACKEND = os.getenv(
     'EMAIL_BACKEND',
     'django.core.mail.backends.smtp.EmailBackend'
-)
+).strip()
 
-EMAIL_HOST = os.getenv('EMAIL_HOST', 'smtp.gmail.com')
+EMAIL_HOST = os.getenv('EMAIL_HOST', 'smtp.gmail.com').strip()
 
-EMAIL_PORT = int(os.getenv('EMAIL_PORT', '587'))
+EMAIL_PORT = int(os.getenv('EMAIL_PORT', '587').strip())
 
-EMAIL_USE_TLS = os.getenv('EMAIL_USE_TLS', 'True').lower() in (
+EMAIL_USE_TLS = os.getenv('EMAIL_USE_TLS', 'True').strip().lower() in (
     'true', '1', 't'
 )
 
@@ -192,14 +192,16 @@ EMAIL_USE_SSL = False
 EMAIL_HOST_USER = os.getenv(
     'EMAIL_HOST_USER',
     'lifelink2110@gmail.com'
-)
+).strip()
 
-EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', '')
+EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', '').strip().strip('"\'').replace(' ', '')
 
 DEFAULT_FROM_EMAIL = os.getenv(
     'DEFAULT_FROM_EMAIL',
     f'LifeLink <{EMAIL_HOST_USER}>'
-)
+).strip().strip('"\'')
+if not DEFAULT_FROM_EMAIL:
+    DEFAULT_FROM_EMAIL = f'LifeLink <{EMAIL_HOST_USER}>'
 
 EMAIL_TIMEOUT = 20
 

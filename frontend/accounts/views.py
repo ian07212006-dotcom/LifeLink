@@ -158,17 +158,24 @@ def signup_page(request):
         request.session[SESSION_KEY] = draft
         request.session['signup_email'] = email
         request.session['signup_verified'] = False
+        request.session.pop('signup_verified_email', None)
 
         # Send verification code
         success, err = _send_signup_code(email, draft.get('first_name'))
-        if not success:
-            logger.warning("Email send note during signup: %s", err)
+        if success:
+            request.session['verify_success'] = f"A 4-digit verification code has been sent to {email}."
+            request.session.pop('verify_error', None)
+        else:
+            logger.error("Failed to send verification code to %s during signup: %s", email, err)
+            request.session['verify_error'] = f"Could not send verification email: {err}. Please click 'Resend Code' to try again."
+            request.session.pop('verify_success', None)
 
         return redirect('verify_email')
 
     request.session.pop(SESSION_KEY, None)
     request.session.pop('signup_email', None)
     request.session.pop('signup_verified', None)
+    request.session.pop('signup_verified_email', None)
     return render(request, 'accounts/signup.html', {'error': error})
 
 
@@ -183,7 +190,8 @@ def _send_signup_code(email, first_name=None):
     recent = SignupVerificationCode.objects.filter(email=email, created_at__gte=cooldown_cutoff).first()
     if recent:
         elapsed = (timezone.now() - recent.created_at).total_seconds()
-        return False, f"Please wait {max(1, int(60 - elapsed))} seconds before requesting another code."
+        remaining = max(1, int(60 - elapsed))
+        return False, f"Please wait {remaining} seconds before requesting another code."
 
     # Invalidate previous unused codes
     SignupVerificationCode.objects.filter(email=email, is_used=False).update(is_used=True)
@@ -191,8 +199,8 @@ def _send_signup_code(email, first_name=None):
     # Generate 4-digit cryptographically secure verification code
     code = f"{secrets.randbelow(9000) + 1000}"
 
-    # Store hashed code in DB with 10-minute expiry
-    expires_at = timezone.now() + timedelta(minutes=10)
+    # Store hashed code in DB with 5-minute expiry
+    expires_at = timezone.now() + timedelta(minutes=5)
     SignupVerificationCode.objects.create(
         email=email,
         code_hash=make_password(code),
@@ -200,25 +208,28 @@ def _send_signup_code(email, first_name=None):
     )
 
     # Send email via Gmail SMTP
-    subject = "LifeLink - Email Verification Code"
+    subject = "LifeLink – Email Verification Code"
     recipient_name = first_name or "there"
     body = (
         f"Hello {recipient_name},\n\n"
-        f"Thank you for creating an account on LifeLink!\n\n"
-        f"Your verification code is:\n\n"
+        f"Thank you for registering with LifeLink!\n\n"
+        f"Your 4-digit email verification code is:\n\n"
         f"    {code}\n\n"
-        f"This code will expire in 10 minutes.\n\n"
-        f"Kindly put this 4-digit code into the verification page to complete your signup.\n\n"
-        f"If you did not request this, please ignore this email.\n\n"
-        f"— The LifeLink Team"
+        f"This verification code is valid for 5 minutes.\n\n"
+        f"Please enter this code on the verification page to complete your account registration. "
+        f"For your security, do not share this code with anyone.\n\n"
+        f"If you did not request this verification code, please ignore this email.\n\n"
+        f"Best regards,\n"
+        f"The LifeLink Team"
     )
 
     try:
+        from_email = getattr(settings, 'DEFAULT_FROM_EMAIL', 'LifeLink <lifelink2110@gmail.com>')
         send_mail(
-            subject,
-            body,
-            settings.DEFAULT_FROM_EMAIL,
-            [email],
+            subject=subject,
+            message=body,
+            from_email=from_email,
+            recipient_list=[email],
             fail_silently=False,
         )
         logger.info("Sent signup verification code to %s", email)
@@ -247,30 +258,36 @@ def verify_email_page(request):
         if elapsed < 60:
             cooldown = max(1, int(60 - elapsed))
 
+    initial_error = request.session.pop('verify_error', '')
+    initial_success = request.session.pop('verify_success', '')
+
     context = {
         'email': email,
         'cooldown': cooldown,
-        'error': '',
-        'success': '',
+        'error': initial_error,
+        'success': initial_success,
     }
 
     if request.method == 'POST':
         code = request.POST.get('code', '').strip()
-        if not code or not code.isdigit() or len(code) not in (4, 6):
+        if not code or not code.isdigit() or len(code) != 4:
             context['error'] = 'Please enter a valid 4-digit verification code.'
+            context['success'] = ''
             return render(request, 'accounts/verify_email.html', context)
 
         # Lookup latest active verification code
         entry = SignupVerificationCode.objects.filter(email=email, is_used=False).order_by('-created_at').first()
         if not entry:
             context['error'] = "No active verification code found. Please click 'Resend Code' to request one."
+            context['success'] = ''
             return render(request, 'accounts/verify_email.html', context)
 
-        # Check expiration (10 minutes)
+        # Check expiration (5 minutes)
         if entry.expires_at < timezone.now():
             entry.is_used = True
             entry.save(update_fields=['is_used'])
             context['error'] = 'Verification code has expired. Please request a new one.'
+            context['success'] = ''
             return render(request, 'accounts/verify_email.html', context)
 
         # Check attempts limit (up to 5 attempts)
@@ -278,13 +295,20 @@ def verify_email_page(request):
         if entry.attempts > 5:
             entry.is_used = True
             entry.save(update_fields=['attempts', 'is_used'])
-            context['error'] = 'Too many failed attempts. Please request a new code.'
+            context['error'] = 'Too many failed attempts. This code has been invalidated. Please request a new code.'
+            context['success'] = ''
             return render(request, 'accounts/verify_email.html', context)
         entry.save(update_fields=['attempts'])
 
         # Check password hash
         if not check_password(code, entry.code_hash):
-            context['error'] = 'Invalid verification code. Please check your email and try again.'
+            if entry.attempts >= 5:
+                entry.is_used = True
+                entry.save(update_fields=['is_used'])
+                context['error'] = 'Too many failed attempts. This code has been invalidated. Please request a new code.'
+            else:
+                context['error'] = 'Invalid verification code. Please check your email and try again.'
+            context['success'] = ''
             return render(request, 'accounts/verify_email.html', context)
 
         # Valid code! Mark as used and mark session as verified
@@ -293,6 +317,7 @@ def verify_email_page(request):
         SignupVerificationCode.objects.filter(email=email, is_used=False).update(is_used=True)
 
         request.session['signup_verified'] = True
+        request.session['signup_verified_email'] = email
         return redirect('password')
 
     return render(request, 'accounts/verify_email.html', context)
@@ -335,7 +360,7 @@ def api_resend_signup_code(request):
 
     return JsonResponse({
         'success': True,
-        'message': 'A new verification code has been sent to your email.',
+        'message': 'A new 4-digit verification code has been sent to your email.',
         'cooldown': 60,
     })
 
@@ -359,7 +384,7 @@ def logout_page(request):
 
 
 def change_password_page(request):
-    """Figma Change Password page: user enters registered email, new password, and 6-digit code."""
+    """Figma Change Password page: user enters registered email, new password, and 4-digit code."""
     context = {
         'error': '',
         'success': '',
@@ -386,8 +411,8 @@ def change_password_page(request):
             context['error'] = 'Password must be at least 8 characters long.'
             return render(request, 'accounts/change_password.html', context)
 
-        if not code.isdigit() or len(code) != 6:
-            context['error'] = 'Please enter a valid 6-digit verification code.'
+        if not code.isdigit() or len(code) != 4:
+            context['error'] = 'Please enter a valid 4-digit verification code.'
             return render(request, 'accounts/change_password.html', context)
 
         # Lookup user (must be Donor or Requester)
@@ -403,7 +428,7 @@ def change_password_page(request):
             context['error'] = "No active verification code found. Please click 'Get Code' to request one."
             return render(request, 'accounts/change_password.html', context)
 
-        # Check expiration
+        # Check expiration (5 minutes)
         if reset_entry.expires_at < timezone.now():
             reset_entry.is_used = True
             reset_entry.save(update_fields=['is_used'])
@@ -415,13 +440,18 @@ def change_password_page(request):
         if reset_entry.attempts > 5:
             reset_entry.is_used = True
             reset_entry.save(update_fields=['attempts', 'is_used'])
-            context['error'] = 'Too many failed attempts. Please request a new code.'
+            context['error'] = 'Too many failed attempts. This code has been invalidated. Please request a new code.'
             return render(request, 'accounts/change_password.html', context)
         reset_entry.save(update_fields=['attempts'])
 
         # Verify code hash
         if not check_password(code, reset_entry.code_hash):
-            context['error'] = 'Invalid verification code. Please check your email and try again.'
+            if reset_entry.attempts >= 5:
+                reset_entry.is_used = True
+                reset_entry.save(update_fields=['is_used'])
+                context['error'] = 'Too many failed attempts. This code has been invalidated. Please request a new code.'
+            else:
+                context['error'] = 'Invalid verification code. Please check your email and try again.'
             return render(request, 'accounts/change_password.html', context)
 
         # Valid code! Mark as used and invalidate all active codes for this email
@@ -441,7 +471,7 @@ def change_password_page(request):
 
 @require_POST
 def api_send_reset_code(request):
-    """Generate a secure 6-digit verification code and send via Gmail SMTP."""
+    """Generate a secure 4-digit verification code and send via Gmail SMTP."""
     try:
         if request.content_type == 'application/json':
             data = json.loads(request.body.decode('utf-8'))
@@ -476,21 +506,22 @@ def api_send_reset_code(request):
     user = User.objects.filter(Q(email__iexact=email) | Q(username__iexact=email)).first()
 
     # Security: Do NOT expose whether an email address is registered.
-    # Return generic success message if account doesn't exist or is an admin
+    # Return generic success message if account doesn't exist or is not a donor/requester
     if not user or not hasattr(user, 'account_profile') or user.account_profile.role not in ('donor', 'requester'):
         return JsonResponse({
             'success': True,
             'message': "If an account exists for this email, a verification code will be sent.",
+            'cooldown': 60,
         })
 
     # Invalidate previous unused codes for this email
     PasswordResetCode.objects.filter(email=email, is_used=False).update(is_used=True)
 
-    # Generate cryptographically secure 6-digit code
-    code = f"{secrets.randbelow(900000) + 100000}"
+    # Generate cryptographically secure 4-digit code
+    code = f"{secrets.randbelow(9000) + 1000}"
 
-    # Store hashed code in DB with 10-minute expiry
-    expires_at = timezone.now() + timedelta(minutes=10)
+    # Store hashed code in DB with 5-minute expiry
+    expires_at = timezone.now() + timedelta(minutes=5)
     PasswordResetCode.objects.create(
         email=email,
         code_hash=make_password(code),
@@ -498,15 +529,17 @@ def api_send_reset_code(request):
     )
 
     # Send real email via Gmail SMTP
-    subject = "LifeLink - Password Reset Verification Code"
+    subject = "LifeLink – Password Reset Verification Code"
     recipient_name = user.first_name or (user.account_profile.full_name if hasattr(user, 'account_profile') else '') or user.username
     body = (
         f"Hello {recipient_name},\n\n"
-        f"You requested a verification code to reset your LifeLink password.\n\n"
-        f"Your 6-digit verification code is:\n\n"
+        f"You requested a password reset for your LifeLink account.\n\n"
+        f"Your 4-digit verification code is:\n\n"
         f"    {code}\n\n"
-        f"This code is valid for 10 minutes.\n\n"
-        f"If you did not request this, please disregard this email or contact support.\n\n"
+        f"This verification code is valid for 5 minutes.\n\n"
+        f"Please enter this code on the Change Password page along with your new password. "
+        f"For your security, do not share this code with anyone.\n\n"
+        f"If you did not request this password reset, please ignore this email.\n\n"
         f"Best regards,\n"
         f"The LifeLink Team"
     )
@@ -520,14 +553,16 @@ def api_send_reset_code(request):
             recipient_list=[user.email or email],
             fail_silently=False,
         )
+        logger.info("Sent password reset verification code to %s", email)
     except Exception as e:
         logger.exception("Failed to send password reset code email: %s", e)
         return JsonResponse({
             'success': False,
-            'error': 'Failed to send verification email. Please check SMTP settings or try again later.',
+            'error': f'Failed to send verification email: {e}',
         }, status=500)
 
     return JsonResponse({
         'success': True,
-        'message': "We've sent a 6 Digit Code through your E-mail.",
+        'message': "We've sent a 4-digit verification code to your email.",
+        'cooldown': 60,
     })

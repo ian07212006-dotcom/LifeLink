@@ -51,7 +51,13 @@ def register(request):
         )
 
     # Security check: Ensure email verification was completed prior to registration
-    if not request.session.get('signup_verified'):
+    verified_email = request.session.get('signup_verified_email') or request.session.get('signup_email')
+    req_email = payload.get('email', '').strip().lower()
+    if (
+        not request.session.get('signup_verified')
+        or not verified_email
+        or verified_email.strip().lower() != req_email
+    ):
         return JsonResponse(
             {'error': {'code': 'unverified_email', 'message': 'Please verify your email address before creating an account.'}},
             status=403,
@@ -226,6 +232,11 @@ def register(request):
                 availability_status=DonorProfile.Availability.AVAILABLE,
                 eligibility_status=DonorProfile.Eligibility.ELIGIBLE,
             )
+            # Clear verification session keys to prevent reuse
+            request.session.pop('signup_verified', None)
+            request.session.pop('signup_verified_email', None)
+            request.session.pop('signup_email', None)
+            request.session.pop('signup_draft', None)
     except IntegrityError:
         return JsonResponse(
             {'error': {'code': 'email_exists', 'message': 'An account with this email already exists.'}},
