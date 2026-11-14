@@ -205,6 +205,15 @@ if not DEFAULT_FROM_EMAIL:
 
 EMAIL_TIMEOUT = 20
 
+# SMS gateway credentials are read from backend/.env (never commit credentials).
+SMS_PROVIDER = os.getenv('SMS_PROVIDER', 'textbee').strip().lower()
+TEXTBEE_API_KEY = os.getenv('TEXTBEE_API_KEY', '').strip()
+TEXTBEE_BASE_URL = os.getenv('TEXTBEE_BASE_URL', 'https://api.textbee.dev/api/v1').rstrip('/')
+TEXTBEE_DEVICE_ID = os.getenv('TEXTBEE_DEVICE_ID', '').strip()
+TEXTBEE_SIM_SUBSCRIPTION_ID = os.getenv('TEXTBEE_SIM_SUBSCRIPTION_ID', '').strip()
+PHILSMS_API_TOKEN = os.getenv('PHILSMS_API_TOKEN', '').strip()
+PHILSMS_SENDER_ID = os.getenv('PHILSMS_SENDER_ID', '').strip()
+
 
 # Media files
 MEDIA_URL = '/media/'

@@ -9,6 +9,7 @@ from django.views.decorators.http import require_http_methods
 
 from .geocoding import geocode_hospital
 from .models import AccountProfile, BloodRequest, BloodType, DonorProfile, RequesterProfile
+from .sms import SMSDeliveryError, send_sms
 
 # Red-cell compatibility mapping: which donor types can give to a needed type.
 COMPATIBLE_DONOR_TYPES = {
@@ -252,12 +253,12 @@ def create_request(request):
     hospital_latitude = hospital_location[0] if hospital_location else None
     hospital_longitude = hospital_location[1] if hospital_location else None
 
-    valid_donor_ids = list(
+    valid_donors = list(
         DonorProfile.objects.filter(user_id__in=donor_ids)
         .exclude(user=request.user)
-        .values_list('user_id', flat=True)
+        .select_related('user', 'user__account_profile')
     )
-    if not valid_donor_ids:
+    if not valid_donors:
         return JsonResponse({'error': 'None of the selected accounts are available donors.'}, status=400)
 
     # Ensure RequesterProfile exists for the sending user if they don't have one
@@ -271,7 +272,10 @@ def create_request(request):
 
     created_ids = []
     skipped = []
-    for donor_id in valid_donor_ids:
+    sms_sent = 0
+    sms_errors = []
+    for donor in valid_donors:
+        donor_id = donor.user_id
         duplicate = BloodRequest.objects.filter(
             requester=request.user,
             donor_id=donor_id,
@@ -297,6 +301,16 @@ def create_request(request):
             communication_channels=channels,
         )
         created_ids.append(blood_request.id)
+        donor_account = getattr(donor.user, 'account_profile', None)
+        if donor_account and donor_account.phone_number:
+            try:
+                send_sms(
+                    donor_account.phone_number,
+                    f"LifeLink: A {blood_type.code} blood donation request is waiting for you at {hospital_name}. Please sign in to review and respond.",
+                )
+                sms_sent += 1
+            except (SMSDeliveryError, ValueError) as exc:
+                sms_errors.append({'request_id': blood_request.id, 'error': str(exc)})
 
     if not created_ids:
         return JsonResponse({
@@ -308,6 +322,8 @@ def create_request(request):
         'message': f'Request sent to {len(created_ids)} donor(s).',
         'request_ids': created_ids,
         'skipped': skipped,
+        'sms_sent': sms_sent,
+        'sms_errors': sms_errors,
     }, status=201)
 
 
