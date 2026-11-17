@@ -208,30 +208,24 @@ def register(request):
                 barangay=barangay,
                 role=role,
             )
-            # Create RequesterProfile
-            req_data = requester_profile_data or {'requester_type': RequesterProfile.RequesterType.PATIENT, 'relationship_to_patient': ''}
-            RequesterProfile.objects.create(user=user, **req_data)
-
-            # Create DonorProfile
-            resolved_blood_type = None
-            if donor_profile_data and donor_profile_data.get('blood_type'):
-                resolved_blood_type = donor_profile_data['blood_type']
-            else:
-                raw_bt_id = payload.get('blood_type_id')
-                if raw_bt_id:
-                    try:
-                        resolved_blood_type = BloodType.objects.filter(pk=int(raw_bt_id)).first()
-                    except (TypeError, ValueError):
-                        pass
+            if role == AccountProfile.Role.REQUESTER:
+                req_data = requester_profile_data or {
+                    'requester_type': RequesterProfile.RequesterType.PATIENT,
+                    'relationship_to_patient': '',
+                }
+                RequesterProfile.objects.create(user=user, **req_data)
+            elif role == AccountProfile.Role.DONOR:
+                # Donor-only columns differ in the older Supabase schema; avoid
+                # touching that table for requester signups.
+                resolved_blood_type = donor_profile_data.get('blood_type') if donor_profile_data else None
                 if not resolved_blood_type:
                     resolved_blood_type = BloodType.objects.filter(code='O+').first() or BloodType.objects.first()
-
-            DonorProfile.objects.create(
-                user=user,
-                blood_type=resolved_blood_type,
-                availability_status=DonorProfile.Availability.AVAILABLE,
-                eligibility_status=DonorProfile.Eligibility.ELIGIBLE,
-            )
+                DonorProfile.objects.create(
+                    user=user,
+                    blood_type=resolved_blood_type,
+                    availability_status=DonorProfile.Availability.AVAILABLE,
+                    eligibility_status=DonorProfile.Eligibility.ELIGIBLE,
+                )
             # Clear verification session keys to prevent reuse
             request.session.pop('signup_verified', None)
             request.session.pop('signup_verified_email', None)
