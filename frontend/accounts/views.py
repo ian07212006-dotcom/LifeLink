@@ -378,9 +378,9 @@ def password_page(request):
 
 
 def logout_page(request):
-    """End the session and return to unified login."""
+    """End the session and return to the landing page."""
     logout(request)
-    return redirect('login')
+    return redirect('landing')
 
 
 def change_password_page(request):

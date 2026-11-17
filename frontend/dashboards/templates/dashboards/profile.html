@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;600;700&family=Lohit+Devanagari&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'dashboards/style.css' %}?v=4.0">
-    <link rel="stylesheet" href="{% static 'dashboards/profile.css' %}?v=1.2">
+    <link rel="stylesheet" href="{% static 'dashboards/profile.css' %}?v=1.5">
 </head>
 <body class="{% if is_donor %}is-donor{% else %}is-requester{% endif %}">
     <!-- Top Navigation Bar matching dashboard -->
@@ -38,6 +38,7 @@
     <main class="pf-page">
         <div class="pf-container">
             <!-- Left Side: Profile Identity Card (clean layout without duplicate buttons below) -->
+            <a class="pf-side-btn pf-home-btn" href="{% url 'home_page' %}">Back to Home</a>
             <aside class="pf-card">
                 <!-- Pink arched top with circular avatar and edit button -->
                 <div class="pf-arch">

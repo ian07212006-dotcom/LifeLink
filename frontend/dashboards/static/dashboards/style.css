@@ -1559,3 +1559,35 @@ div.rqm-avatar {
     align-items: center;
     justify-content: center;
 }
+/* Extra communication channel rows can be removed with an X button */
+.rqm-chcomm.is-removable {
+    position: relative;
+}
+
+.rqm-chcomm.is-removable input {
+    padding-right: 44px;
+}
+
+.rqm-chcomm-remove {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: var(--pink);
+    color: #ffffff;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.rqm-chcomm-remove:hover {
+    background: #b83d5f;
+}

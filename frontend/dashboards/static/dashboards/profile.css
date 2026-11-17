@@ -523,3 +523,49 @@
     transform: translateY(-2px);
     background: #fbb0be;
 }
+/* Profile page layout: Home button row above the identity card and the panel */
+.pf-container {
+    display: grid;
+    grid-template-columns: clamp(280px, 24vw, 330px) minmax(0, 1fr);
+    grid-template-areas:
+        "home ."
+        "card panel";
+    align-items: start;
+    gap: clamp(14px, 1.6vw, 20px) clamp(20px, 3vw, 40px);
+}
+
+.pf-home-btn {
+    grid-area: home;
+    min-height: 50px;
+    margin-top: 0;
+    font-size: 16px;
+}
+
+.pf-card {
+    grid-area: card;
+}
+
+.pf-panel {
+    grid-area: panel;
+}
+
+.pf-home-btn:focus-visible {
+    outline: 3px solid #d14d72;
+    outline-offset: 3px;
+}
+
+@media (max-width: 900px) {
+    .pf-container {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+            "home"
+            "card"
+            "panel";
+    }
+
+    .pf-home-btn {
+        width: 100%;
+        max-width: 440px;
+        margin: 0 auto;
+    }
+}
