@@ -9,6 +9,7 @@ from django.utils import timezone
 from django.utils.dateparse import parse_date
 
 from accounts.models import AccountProfile, BloodRequest, BloodType, DonorProfile, RequesterProfile
+from accounts.notifications import email_requester_on_acceptance
 
 
 def _expire_stale_requests():
@@ -232,7 +233,10 @@ def donor(request):
         elif action == 'accept':
             blood_request.status = BloodRequest.RequestStatus.ACCEPTED
             blood_request.save(update_fields=['status', 'updated_at'])
-            messages.success(request, 'Donation request accepted. The requester can now see your response.')
+            if email_requester_on_acceptance(blood_request):
+                messages.success(request, 'Request accepted. We emailed the requester.')
+            else:
+                messages.warning(request, 'Request accepted, but we could not email the requester.')
         elif action == 'decline':
             blood_request.status = BloodRequest.RequestStatus.DECLINED
             blood_request.save(update_fields=['status', 'updated_at'])
