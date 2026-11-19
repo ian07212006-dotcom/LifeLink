@@ -8,7 +8,10 @@ from django.utils.dateparse import parse_date, parse_datetime
 from django.views.decorators.http import require_http_methods
 
 from .geocoding import geocode_hospital
-from .models import AccountProfile, BloodRequest, BloodType, DonorProfile, RequesterProfile
+from .models import (
+    AccountProfile, BloodRequest, BloodType, DonorApplication, DonorProfile, RequesterProfile,
+)
+from .notifications import email_requester_on_acceptance
 from .sms import SMSDeliveryError, send_sms
 
 # Red-cell compatibility mapping: which donor types can give to a needed type.
@@ -75,10 +78,12 @@ def match_donors(request):
             blood_type__code__in=COMPATIBLE_DONOR_TYPES[blood_type_code],
             availability_status=DonorProfile.Availability.AVAILABLE,
             eligibility_status=DonorProfile.Eligibility.ELIGIBLE,
+            user__donor_applications__status=DonorApplication.ApplicationStatus.APPROVED,
         )
         .exclude(user=request.user)
         .exclude(user_id__in=list(already_requested))
         .select_related('user', 'blood_type', 'user__account_profile')
+        .distinct()
     )
 
     matches = []
@@ -391,7 +396,12 @@ def update_request_action(request, request_id):
         if action == 'accept' else BloodRequest.RequestStatus.DECLINED
     )
     blood_request.save(update_fields=['status', 'updated_at'])
+    email_sent = (
+        email_requester_on_acceptance(blood_request)
+        if action == 'accept' else None
+    )
     return JsonResponse({
         'message': f'Request {("accepted" if action == "accept" else "declined")}.',
         'status': blood_request.status,
+        'email_sent': email_sent,
     })

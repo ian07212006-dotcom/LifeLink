@@ -14,6 +14,9 @@
 
 <body>
 
+    <!-- Supplies a CSRF token to approval forms created dynamically by admin.js. -->
+    <form id="admin-csrf-token" hidden>{% csrf_token %}</form>
+
     <!-- 1. Header (Navbar) -->
     <header class="adm-nav">
         <a class="adm-brand" href="{% url 'admin_dashboard' %}">LifeLink</a>

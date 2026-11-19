@@ -16,6 +16,7 @@ from .models import (
     Barangay,
     BloodType,
     DonorProfile,
+    DonorApplication,
     RequesterProfile,
 )
 
@@ -223,8 +224,23 @@ def register(request):
                 DonorProfile.objects.create(
                     user=user,
                     blood_type=resolved_blood_type,
-                    availability_status=DonorProfile.Availability.AVAILABLE,
+                    # Keep new donors out of matching until an admin approves them.
+                    availability_status=DonorProfile.Availability.UNAVAILABLE,
                     eligibility_status=DonorProfile.Eligibility.ELIGIBLE,
+                    last_donation_date=donor_profile_data.get('last_donation_date') if donor_profile_data else None,
+                )
+                DonorApplication.objects.create(
+                    user=user,
+                    full_name=profile.full_name,
+                    formatted_name=profile.full_name,
+                    sex=profile.sex or 'Male',
+                    date_born=parsed_bday.isoformat() if parsed_bday else '',
+                    last_donated=(donor_profile_data.get('last_donation_date').isoformat()
+                                  if donor_profile_data and donor_profile_data.get('last_donation_date') else ''),
+                    email=user.email,
+                    phone_number=profile.phone_number,
+                    blood_type=resolved_blood_type,
+                    barangay=profile.barangay,
                 )
             # Clear verification session keys to prevent reuse
             request.session.pop('signup_verified', None)

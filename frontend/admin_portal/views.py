@@ -196,6 +196,9 @@ def admin_dashboard(request):
             if application.user and hasattr(application.user, 'account_profile'):
                 application.user.account_profile.account_status = AccountProfile.Status.ACTIVE
                 application.user.account_profile.save()
+            if application.user and hasattr(application.user, 'donor_profile'):
+                application.user.donor_profile.availability_status = DonorProfile.Availability.AVAILABLE
+                application.user.donor_profile.save(update_fields=['availability_status'])
 
             messages.success(request, f'Donor application for "{application.full_name}" has been approved.')
             return redirect('/admin-portal/?tab=applications')
@@ -205,6 +208,9 @@ def admin_dashboard(request):
             application = get_object_or_404(DonorApplication, id=app_id)
             application.status = DonorApplication.ApplicationStatus.REJECTED
             application.save()
+            if application.user and hasattr(application.user, 'donor_profile'):
+                application.user.donor_profile.availability_status = DonorProfile.Availability.UNAVAILABLE
+                application.user.donor_profile.save(update_fields=['availability_status'])
             messages.info(request, f'Donor application for "{application.full_name}" marked as rejected.')
             return redirect('/admin-portal/?tab=applications')
 
