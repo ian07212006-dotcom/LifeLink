@@ -4,6 +4,8 @@
 {% block title %}Login | LifeLink{% endblock %}
 
 {% block card %}
+<link rel="stylesheet" href="{% static 'accounts/login.css' %}?v=1">
+
 <!-- Login card: status messages, credentials form, and signup link. -->
 <section class="card login">
     <h2>LOGIN</h2>
@@ -16,30 +18,24 @@
     <p class="success">Password successfully reset. You can now log in with your new password.</p>
     {% endif %}
 
-    {% if error %}
-    <p class="error" role="alert">{{ error }}</p>
-    {% endif %}
-
-    <!-- Sends the entered credentials to the login view. -->
-    <form method="post" novalidate>
+    <!-- Sends the entered credentials to the login view. Messages appear under each field. -->
+    <form method="post" id="login-form" novalidate {% if error %}data-server-error{% endif %}>
         {% csrf_token %}
 
-        <!-- Username and password fields are styled by .box in accounts/style.css. -->
-        <label>Username:
-            <input class="box" type="text" name="username" value="{{ username }}" autocomplete="username" required>
-        </label>
+        <div class="field field-first">
+            <label for="login-username">Username:</label>
+            <input id="login-username" class="box{% if error %} is-invalid{% endif %}" type="text" name="username"
+                value="{{ username }}" placeholder="hello@mail.com" autocomplete="username"
+                aria-describedby="username-msg" {% if error %}aria-invalid="true"{% endif %}>
+            <span class="field-msg" id="username-msg" role="alert"></span>
+        </div>
 
-        <label>Password:
-            <input class="box" type="password" name="password" autocomplete="current-password" required>
-        </label>
-
-        <!-- Remember-session option, forgot password link, and password visibility icon. -->
-        <div class="options">
-            <label class="check">
-                <input type="checkbox" name="remember"> Remember Me.
-            </label>
-
-            <a href="{% url 'change_password_page' %}" class="forgot-link">Forgot Password?</a>
+        <!-- The eye icon sits on the Password label row. -->
+        <div class="field">
+            <label for="login-password">Password:</label>
+            <input id="login-password" class="box{% if error %} is-invalid{% endif %}" type="password" name="password"
+                autocomplete="current-password" aria-describedby="password-msg" {% if error %}aria-invalid="true"{% endif %}>
+            <span class="field-msg" id="password-msg" role="alert">{% if error %}{% if 'deactivated' in error %}This account has been deactivated.{% else %}Incorrect username or password{% endif %}{% endif %}</span>
 
             <svg class="eye" viewBox="0 0 24 24" aria-hidden="true">
                 <g class="eye-off">
@@ -53,6 +49,15 @@
             </svg>
         </div>
 
+        <!-- Remember-session option and forgot password link. -->
+        <div class="options">
+            <label class="check">
+                <input type="checkbox" name="remember"> Remember Me.
+            </label>
+
+            <a href="{% url 'change_password_page' %}" class="forgot-link">Forgot Password</a>
+        </div>
+
         <!-- Submits the credentials form. -->
         <button type="submit">Log In</button>
     </form>
@@ -64,4 +69,6 @@
 {% block scripts %}
 <!-- Connects the eye icon to the password input visibility behavior. -->
 <script src="{% static 'accounts/password-toggle.js' %}"></script>
+<!-- Inline validation messages for the login form. -->
+<script src="{% static 'accounts/login-validate.js' %}"></script>
 {% endblock %}

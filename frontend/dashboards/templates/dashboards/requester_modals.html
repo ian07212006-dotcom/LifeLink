@@ -441,16 +441,43 @@
         searchTrigger.addEventListener('click', function () { refreshMaps(); });
     }
 
+        var MAX_EXTRA_CHANNELS = 3;
+
+    function extraChannelRows() {
+        return commContainer.querySelectorAll('.rqm-chcomm.is-removable');
+    }
+
+    function updateAddButton() {
+        addCommBtn.style.display = extraChannelRows().length >= MAX_EXTRA_CHANNELS ? 'none' : '';
+    }
+
     addCommBtn.addEventListener('click', function () {
+        // Don't stack blank rows: focus the one that is still empty instead.
+        var blankRow = Array.prototype.find.call(extraChannelRows(), function (row) {
+            return !row.querySelector('input').value.trim();
+        });
+        if (blankRow) {
+            blankRow.querySelector('input').focus();
+            return;
+        }
+        if (extraChannelRows().length >= MAX_EXTRA_CHANNELS) { return; }
+
         var wrapper = document.createElement('div');
-        wrapper.className = 'rqm-chcomm';
+        wrapper.className = 'rqm-chcomm is-removable';
         wrapper.innerHTML =
             '<span class="rqm-icon">' +
                 '<svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>' +
             '</span>' +
-            '<input type="text" name="comm_channel[]" placeholder="Extra Channel" required>';
+            '<input type="text" name="comm_channel[]" placeholder="Extra Channel" required>' +
+            '<button type="button" class="rqm-chcomm-remove" aria-label="Remove this channel">&times;</button>';
+        wrapper.querySelector('.rqm-chcomm-remove').addEventListener('click', function () {
+            wrapper.remove();
+            updateAddButton();
+            addCommBtn.focus();
+        });
         commContainer.insertBefore(wrapper, addCommBtn);
         wrapper.querySelector('input').focus();
+        updateAddButton();
     });
 
     // Reads the form IDs above and converts them to the create-request API shape.

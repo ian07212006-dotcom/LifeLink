@@ -37,7 +37,7 @@
     <main class="adm-main">
 
         <!-- Greeting -->
-        <h1 class="adm-greeting">
+        <h1 class="adm-greeting" data-greeting>
             Good Morning, <span class="adm-highlight">Admin!</span>
         </h1>
 
@@ -368,6 +368,110 @@
                         grid-template-columns: 1fr !important;
                     }
                 }
+  /* Personnel tab alignment: both columns share the same top and bottom edges */
+                .adm-personnel-split {
+                    align-items: stretch !important;
+                }
+
+                .adm-personnel-left {
+                    gap: 6px !important;
+                }
+
+                /* Heading and field labels use one line height, so the list card
+                   starts exactly where the first input starts */
+                .adm-personnel-heading {
+                    margin: 0 !important;
+                    padding: 0 !important;
+                    font-size: 20px !important;
+                    line-height: 22px !important;
+                }
+
+                .adm-field-label {
+                    line-height: 22px !important;
+                }
+
+                /* The list card fills its column, and the Add button sits at the bottom of
+                   the form, so the card's bottom edge lines up with the button */
+                .adm-personnel-items {
+                    flex: 1 1 auto !important;
+                    padding: 0 8px !important;
+                }
+
+                .adm-personnel-form {
+                    flex: 1 1 auto !important;
+                }
+
+                .adm-personnel-actions {
+                    margin-top: auto !important;
+                }
+
+                /* Rows: role pill level with the name, selection bar that doesn't shift the text */
+                .adm-personnel-item {
+                    align-items: flex-start !important;
+                    padding: 14px 8px !important;
+                }
+
+                .adm-personnel-item.is-selected {
+                    border-left: 0 !important;
+                    box-shadow: inset 3px 0 0 #d14d72 !important;
+                }
+
+                .adm-personnel-item-main {
+                    gap: 2px !important;
+                }
+
+                .adm-personnel-item-name {
+                    line-height: 22px !important;
+                }
+
+                .adm-personnel-item-sub {
+                    line-height: 18px !important;
+                }
+
+                .adm-personnel-item-role {
+                    align-self: flex-start !important;
+                    margin: -2px 0 0 12px !important;
+                    padding: 4px 12px !important;
+                    line-height: 18px !important;
+                }
+
+                /* Username line: small label, then the value */
+                .adm-personnel-item-user {
+                    display: flex;
+                    align-items: center;
+                    gap: 8px;
+                    min-width: 0;
+                    margin-top: 4px;
+                }
+
+                .adm-user-label {
+                    flex-shrink: 0;
+                    color: #8a8a8a;
+                    font-size: 11px;
+                    font-weight: 700;
+                    letter-spacing: 0.06em;
+                    text-transform: uppercase;
+                }
+
+                .adm-personnel-item-user code {
+                    min-width: 0;
+                    overflow: hidden;
+                    padding: 1px 8px;
+                    border-radius: 6px;
+                    background: #fdeed4;
+                    color: #2b2b2b;
+                    font-family: Consolas, monospace;
+                    font-size: 12.5px;
+                    text-overflow: ellipsis;
+                    white-space: nowrap;
+                    user-select: text;
+                }
+
+                .adm-user-none {
+                    color: #777777;
+                    font-size: 12.5px;
+                    font-style: italic;
+                }
             </style>
 
             <div class="adm-personnel-split">
@@ -384,6 +488,10 @@
                             <div class="adm-personnel-item-main">
                                 <span class="adm-personnel-item-name">{{ p.personnel_name }}</span>
                                 <span class="adm-personnel-item-sub">{{ p.hospital_name }}</span>
+                                                                <span class="adm-personnel-item-user">
+                                    <span class="adm-user-label">Username</span>
+                                    {% if p.user %}<code>{{ p.user.username }}</code>{% else %}<span class="adm-user-none">No login account yet</span>{% endif %}
+                                </span>
                             </div>
                             <span class="adm-personnel-item-role">{{ p.staff_role }}</span>
                         </div>
