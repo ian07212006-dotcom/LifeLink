@@ -1,0 +1,238 @@
+/* LifeLink Login Page Stylesheet */
+.card.login {
+    width: min(360px, 92vw) !important;
+    max-width: 360px !important;
+    height: 500px !important;
+    min-height: 500px !important;
+    margin: max(20px, calc(50vh - 250px)) auto !important;
+    padding: 34px 18px 25px !important;
+    background: #fdeed4 !important;
+    border-radius: 30px !important;
+    box-shadow: 0 6px 12px gray !important;
+    box-sizing: border-box !important;
+    overflow: visible !important;
+}
+
+.card.login h2 {
+    margin: 0 0 36px !important;
+    font-size: 26px !important;
+    font-weight: 700 !important;
+    text-align: center !important;
+    color: #d14d72 !important;
+    letter-spacing: 0.5px !important;
+}
+
+.card.login .field {
+    position: relative !important;
+    margin-top: 8px !important;
+    width: 100% !important;
+}
+
+.card.login .field-first {
+    margin-top: 0 !important;
+    padding-top: 4px !important;
+}
+
+.card.login .field label {
+    display: block !important;
+    margin: 0 !important;
+    padding-left: 3px !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    color: #555555 !important;
+    line-height: 16px !important;
+}
+
+.card.login .field .box {
+    display: block !important;
+    width: 100% !important;
+    height: 34px !important;
+    margin-top: 8px !important;
+    padding: 0 12px !important;
+    box-sizing: border-box !important;
+    font-family: inherit !important;
+    font-size: 15px !important;
+    color: #333333 !important;
+    background: #ffffff !important;
+    border: 1px solid #444444 !important;
+    border-radius: 20px !important;
+    outline: none !important;
+    transition: border-color 0.2s, box-shadow 0.2s !important;
+}
+
+.card.login .field .box:focus {
+    border-color: #d14d72 !important;
+    box-shadow: 0 0 0 3px rgba(209, 77, 114, 0.22) !important;
+}
+
+/* SOLID RED Error message styling */
+.card.login .field-msg {
+    display: none;
+    margin: 4px 0 0 14px !important;
+    color: #ff0000 !important; /* SOLID RED */
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    line-height: 16px !important;
+}
+
+.card.login .field-msg:not(:empty) {
+    display: block !important;
+}
+
+.card.login .box.is-invalid {
+    border-color: #ff0000 !important; /* SOLID RED BORDER */
+    background: #fff5f5 !important;
+    box-shadow: 0 0 0 2px rgba(255, 0, 0, 0.28) !important;
+}
+
+/* Eye icon on Password label row */
+.card.login .password-input-wrapper {
+    position: relative !important;
+    width: 100% !important;
+    margin-top: 8px !important;
+    display: block !important;
+}
+
+.card.login .password-input-wrapper .box {
+    margin-top: 0 !important;
+    padding-right: 40px !important;
+}
+
+.card.login .password-input-wrapper .eye,
+.card.login .password-input-wrapper .eye-toggle-span {
+    position: absolute !important;
+    top: 50% !important;
+    right: 12px !important;
+    transform: translateY(-50%) !important;
+    width: 20px !important;
+    height: 20px !important;
+    cursor: pointer !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: none !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    color: #444444 !important;
+    z-index: 5 !important;
+}
+
+.card.login .password-input-wrapper .eye svg,
+.card.login .password-input-wrapper .eye-toggle-span svg {
+    width: 18px !important;
+    height: 18px !important;
+    fill: none !important;
+    stroke: #444444 !important;
+    stroke-width: 2 !important;
+}
+
+.card.login .eye-toggle-span .eye-on {
+    display: none !important;
+}
+.card.login .eye-toggle-span.is-visible .eye-off {
+    display: none !important;
+}
+.card.login .eye-toggle-span.is-visible .eye-on {
+    display: inline !important;
+}
+
+/* Options row: Remember Me on left, Forgot Password on right */
+.card.login .options {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    margin: 6px 6px 0 0 !important;
+}
+
+.card.login .options .check {
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    margin: 0 !important;
+    font-size: 13px !important;
+    color: #555555 !important;
+    cursor: pointer !important;
+}
+
+.card.login .check input {
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    width: 16px !important;
+    height: 16px !important;
+    border: 1.5px solid #d14d72 !important;
+    border-radius: 5px !important;
+    background: #ffabab !important;
+    cursor: pointer !important;
+    display: inline-grid !important;
+    place-content: center !important;
+    flex-shrink: 0 !important;
+    margin: 0 !important;
+}
+
+.card.login .check input:checked {
+    background: #d14d72 !important;
+}
+
+.card.login .check input:checked::after {
+    content: '' !important;
+    width: 4px !important;
+    height: 8px !important;
+    border: solid white !important;
+    border-width: 0 2px 2px 0 !important;
+    transform: rotate(45deg) !important;
+}
+
+.card.login .options .forgot-link {
+    font-size: 13px !important;
+    color: #5b5bd6 !important;
+    text-decoration: underline !important;
+    white-space: nowrap !important;
+}
+
+.card.login .options .forgot-link:hover {
+    color: #d14d72 !important;
+}
+
+/* Submit Log In Button */
+.card.login button[type="submit"] {
+    display: block !important;
+    width: 70% !important;
+    height: 42px !important;
+    margin: 26px auto 0 !important;
+    padding: 0 !important;
+    background: #d14d72 !important;
+    color: #ffffff !important;
+    font-family: inherit !important;
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    border: none !important;
+    border-radius: 20px !important;
+    box-shadow: 0 3px 5px gray !important;
+    cursor: pointer !important;
+    transition: transform 0.2s, box-shadow 0.2s, background 0.2s !important;
+}
+
+.card.login button[type="submit"]:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 6px 8px gray !important;
+    background: #b83d5f !important;
+}
+
+/* Bottom Register Link */
+.card.login p {
+    margin: 64px 0 0 8px !important;
+    font-size: 16px !important;
+    color: #333333 !important;
+    text-align: center !important;
+}
+
+.card.login p a {
+    color: #5b5bd6 !important;
+    text-decoration: underline !important;
+    font-weight: 600 !important;
+}
+
+.card.login p a:hover {
+    color: #d14d72 !important;
+}

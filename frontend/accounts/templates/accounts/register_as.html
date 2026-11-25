@@ -1,0 +1,250 @@
+{% extends 'accounts/base.html' %}
+{% load static %}
+
+{% block title %}Register As | LifeLink{% endblock %}
+
+{% block card %}
+<!-- Register As: Step 3 of revised registration flow -->
+<section class="card register-as-card">
+    <style>
+        .card.register-as-card {
+            width: min(720px, 94vw) !important;
+            height: auto !important;
+            min-height: unset !important;
+            margin: max(20px, calc(50vh - 270px)) auto 40px !important;
+            padding: 36px 36px 40px !important;
+            background: #ffffff !important;
+            border-radius: 36px !important;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12) !important;
+            text-align: center !important;
+            box-sizing: border-box !important;
+            overflow: visible !important;
+        }
+        .register-as-card .brand-logo-container {
+            display: flex !important;
+            justify-content: center !important;
+            margin-bottom: 12px !important;
+        }
+        .register-as-card .brand-logo-img {
+            height: 90px !important;
+            width: auto !important;
+            object-fit: contain !important;
+            filter: drop-shadow(0 4px 8px rgba(209, 77, 114, 0.18)) !important;
+        }
+        .register-as-card .register-as-title {
+            margin: 0 0 32px !important;
+            font-size: 24px !important;
+            font-weight: 800 !important;
+            color: #535353 !important;
+            letter-spacing: 1.5px !important;
+        }
+        .register-as-card .role-selection-grid {
+            display: grid !important;
+            grid-template-columns: 1fr 1fr !important;
+            gap: 28px !important;
+            margin-bottom: 30px !important;
+        }
+        .register-as-card .role-card {
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            padding: 24px 20px 22px !important;
+            background: #ffffff !important;
+            border: 2px solid #efd7dc !important;
+            border-radius: 26px !important;
+            text-decoration: none !important;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06) !important;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
+            cursor: pointer !important;
+        }
+        .register-as-card .role-illustration-wrap {
+            height: 130px !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            margin-bottom: 16px !important;
+        }
+        .register-as-card .role-illustration-img {
+            max-height: 120px !important;
+            max-width: 140px !important;
+            object-fit: contain !important;
+            transition: transform 0.25s ease !important;
+        }
+        .register-as-card .role-badge {
+            display: block !important;
+            width: 100% !important;
+            padding: 10px 0 !important;
+            font-size: 17px !important;
+            font-weight: 700 !important;
+            border-radius: 12px !important;
+            text-align: center !important;
+            box-sizing: border-box !important;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
+        }
+        /* Active / Selected Role State (Pink Theme) */
+        .register-as-card .role-card.is-active,
+        .register-as-card .role-card.is-selected {
+            transform: translateY(-6px) !important;
+            border-color: #d14d72 !important;
+            box-shadow: 0 14px 30px rgba(209, 77, 114, 0.22) !important;
+        }
+        .register-as-card .role-card.is-active .role-illustration-img,
+        .register-as-card .role-card.is-selected .role-illustration-img {
+            transform: scale(1.08) !important;
+        }
+        .register-as-card .role-card.is-active .role-badge,
+        .register-as-card .role-card.is-selected .role-badge {
+            background: #d14d72 !important;
+            color: #ffffff !important;
+            border: 1px solid #d14d72 !important;
+            box-shadow: 0 3px 8px rgba(209, 77, 114, 0.25) !important;
+        }
+        /* Inactive Role State (Cream Theme) */
+        .register-as-card .role-card.is-inactive {
+            transform: translateY(0) !important;
+            border-color: #efd7dc !important;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06) !important;
+        }
+        .register-as-card .role-card.is-inactive .role-illustration-img {
+            transform: scale(1) !important;
+        }
+        .register-as-card .role-card.is-inactive .role-badge {
+            background: #feecce !important;
+            color: #535353 !important;
+            border: 1px solid #ebd3b4 !important;
+            box-shadow: none !important;
+        }
+        .register-as-card .btn-cancel-logout {
+            display: inline-block !important;
+            padding: 8px 32px !important;
+            background: #ffffff !important;
+            border: 1px solid #b0b0b0 !important;
+            border-radius: 10px !important;
+            color: #535353 !important;
+            font-size: 14px !important;
+            font-weight: 600 !important;
+            text-decoration: none !important;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08) !important;
+        }
+        .register-as-card .btn-cancel-logout:hover {
+            border-color: #d14d72 !important;
+            color: #d14d72 !important;
+            background: #fff8f8 !important;
+        }
+        @media (max-width: 680px) {
+            .register-as-card .role-selection-grid {
+                grid-template-columns: 1fr !important;
+                gap: 18px !important;
+            }
+        }
+    </style>
+
+    <!-- LifeLink Logo at top center -->
+    <div class="brand-logo-container">
+        <img src="{% static 'accounts/img/LifeLink-Logo.png' %}" alt="LifeLink Logo" class="brand-logo-img">
+    </div>
+
+    <h2 class="register-as-title">REGISTER AS:</h2>
+
+    <!-- Two large selection cards for Requester and Donor -->
+    <div class="role-selection-grid">
+        <!-- Requester Option Card -->
+        <a href="{% url 'register_requester' %}" class="role-card requester-card" id="select-requester-card" aria-label="Register as Requester">
+            <div class="role-illustration-wrap">
+                <img src="{% static 'accounts/img/requester-drop.png' %}" alt="Requester Blood Drop" class="role-illustration-img">
+            </div>
+            <div class="role-card-footer" style="width:100%;">
+                <span class="role-badge requester-badge">Requester</span>
+            </div>
+        </a>
+
+        <!-- Donor Option Card -->
+        <a href="{% url 'register_donor' %}" class="role-card donor-card" id="select-donor-card" aria-label="Register as Donor">
+            <div class="role-illustration-wrap">
+                <img src="{% static 'accounts/img/donor-arm.png' %}" alt="Donor Arm" class="role-illustration-img">
+            </div>
+            <div class="role-card-footer" style="width:100%;">
+                <span class="role-badge donor-badge">Donor</span>
+            </div>
+        </a>
+    </div>
+
+    <!-- Secondary navigation: Logout / Cancel -->
+    <div class="register-as-actions" style="margin-top:10px;">
+        <a href="{% url 'logout' %}" class="btn-cancel-logout">Logout</a>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+    'use strict';
+    var requesterCard = document.getElementById('select-requester-card');
+    var donorCard = document.getElementById('select-donor-card');
+    var grid = document.querySelector('.role-selection-grid');
+    if (!requesterCard || !donorCard) return;
+
+    // Default selected option
+    var currentSelected = requesterCard;
+
+    function applyHoverState(activeCard) {
+        if (activeCard === requesterCard) {
+            requesterCard.classList.add('is-active');
+            requesterCard.classList.remove('is-inactive');
+            donorCard.classList.add('is-inactive');
+            donorCard.classList.remove('is-active');
+        } else {
+            donorCard.classList.add('is-active');
+            donorCard.classList.remove('is-inactive');
+            requesterCard.classList.add('is-inactive');
+            requesterCard.classList.remove('is-active');
+        }
+    }
+
+    function restoreSelection() {
+        if (currentSelected === requesterCard) {
+            requesterCard.classList.add('is-selected', 'is-active');
+            requesterCard.classList.remove('is-inactive');
+            donorCard.classList.add('is-inactive');
+            donorCard.classList.remove('is-selected', 'is-active');
+        } else {
+            donorCard.classList.add('is-selected', 'is-active');
+            donorCard.classList.remove('is-inactive');
+            requesterCard.classList.add('is-inactive');
+            requesterCard.classList.remove('is-selected', 'is-active');
+        }
+    }
+
+    requesterCard.addEventListener('mouseenter', function () {
+        applyHoverState(requesterCard);
+    });
+
+    donorCard.addEventListener('mouseenter', function () {
+        applyHoverState(donorCard);
+    });
+
+    if (grid) {
+        grid.addEventListener('mouseleave', function () {
+            restoreSelection();
+        });
+    }
+
+    [requesterCard, donorCard].forEach(function (card) {
+        card.addEventListener('click', function (e) {
+            e.preventDefault();
+            currentSelected = card;
+            restoreSelection();
+            var targetHref = card.getAttribute('href');
+            setTimeout(function () {
+                window.location.href = targetHref;
+            }, 180);
+        });
+    });
+
+    // Initialize initial highlighted state
+    restoreSelection();
+})();
+</script>
+{% endblock %}

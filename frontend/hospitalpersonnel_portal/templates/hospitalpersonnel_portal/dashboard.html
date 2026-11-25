@@ -10,8 +10,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'admin_portal/style.css' %}?v=20261106_2">
-    <link rel="stylesheet" href="{% static 'hospitalpersonnel_portal/style.css' %}?v=5">
+    <link rel="stylesheet" href="{% static 'admin_portal/style.css' %}?v={% now 'U' %}">
+    <link rel="stylesheet" href="{% static 'hospitalpersonnel_portal/style.css' %}?v={% now 'U' %}">
 </head>
 
 <body>
@@ -125,10 +125,18 @@
                                 <div><dt>Units Collected:</dt><dd>1 Bag (450ml)</dd></div>
                             </dl>
 
-                            <label class="hp-reason-label" for="reason-{{ t.id }}">Reason (If failed):</label>
-                            <input class="hp-reason" type="text" id="reason-{{ t.id }}" name="reason"
-                                value="{{ t.failure_reason }}" autocomplete="off"
-                                {% if t.can_verify %}placeholder="Required if the donation failed"{% else %}readonly{% endif %}>
+                            <div class="hp-reason-group" id="reason-group-{{ t.id }}" {% if t.tag == 'completed' %}style="display:none;"{% endif %}>
+                                <label class="hp-reason-label" for="reason-{{ t.id }}">Reason (if Failed):</label>
+                                <select class="hp-reason" id="reason-{{ t.id }}" name="reason" {% if not t.can_verify %}disabled{% endif %}>
+                                    <option value="" disabled {% if not t.failure_reason %}selected{% endif %}>Select a reason...</option>
+                                    {% for opt in failure_reasons %}
+                                    <option value="{{ opt }}" {% if t.failure_reason == opt %}selected{% endif %}>{{ opt }}</option>
+                                    {% endfor %}
+                                    {% if t.failure_reason and t.failure_reason not in failure_reasons %}
+                                    <option value="{{ t.failure_reason }}" selected>{{ t.failure_reason }}</option>
+                                    {% endif %}
+                                </select>
+                            </div>
                         </div>
 
                         {% if t.can_verify %}
@@ -199,8 +207,8 @@
         </div>
     </dialog>
 
-    <script src="{% static 'admin_portal/admin.js' %}?v=20261106_2"></script>
-    <script src="{% static 'hospitalpersonnel_portal/hospital.js' %}?v=3"></script>
+    <script src="{% static 'admin_portal/admin.js' %}?v={% now 'U' %}"></script>
+    <script src="{% static 'hospitalpersonnel_portal/hospital.js' %}?v={% now 'U' %}"></script>
 </body>
 
 </html>

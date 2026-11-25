@@ -1,0 +1,465 @@
+{% extends 'accounts/base.html' %}
+{% load static %}
+
+{% block title %}Register as {{ role_title }} | LifeLink{% endblock %}
+
+{% block card %}
+<!-- Donor / Requester Registration Card: Step 4 of revised registration flow -->
+<section class="card role-details-card">
+    <style>
+        .card.role-details-card {
+            width: min(960px, 94vw) !important;
+            height: auto !important;
+            min-height: unset !important;
+            margin: max(16px, calc(50vh - 300px)) auto 40px !important;
+            padding: 30px 42px 38px !important;
+            background: #feecce !important;
+            border-radius: 38px !important;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.12) !important;
+            box-sizing: border-box !important;
+            overflow: visible !important;
+            animation: slideIn 0.5s ease-out !important;
+        }
+        .role-details-card .role-details-topbar {
+            display: grid !important;
+            grid-template-columns: 1.15fr 0.85fr !important;
+            gap: 48px !important;
+            align-items: center !important;
+            margin-bottom: 22px !important;
+            width: 100% !important;
+        }
+        .role-details-card .topbar-left {
+            display: flex !important;
+            align-items: center !important;
+            gap: 16px !important;
+        }
+        .role-details-card .topbar-right {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            text-align: center !important;
+            width: 100% !important;
+        }
+        .role-details-card .back-link {
+            display: inline-flex !important;
+            justify-content: center !important;
+            align-items: center !important;
+            width: 36px !important;
+            height: 32px !important;
+            min-width: 36px !important;
+            max-width: 36px !important;
+            background: #ffffff !important;
+            border-radius: 8px !important;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12) !important;
+            color: #d14d72 !important;
+            text-decoration: none !important;
+            flex-shrink: 0 !important;
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+        .role-details-card .back-link svg {
+            width: 20px !important;
+            height: 20px !important;
+            max-width: 20px !important;
+            max-height: 20px !important;
+            stroke: #d14d72 !important;
+            fill: none !important;
+            display: block !important;
+        }
+        .role-details-card .registering-as-label {
+            font-size: 22px !important;
+            font-weight: 700 !important;
+            color: #535353 !important;
+        }
+        .role-details-card .role-accent-name {
+            font-size: 26px !important;
+            font-weight: 800 !important;
+            color: #d14d72 !important;
+            text-align: center !important;
+            display: inline-block !important;
+        }
+        .role-details-card .role-card-grid {
+            display: grid !important;
+            grid-template-columns: 1.15fr 0.85fr !important;
+            gap: 48px !important;
+            align-items: center !important;
+            width: 100% !important;
+        }
+        .role-details-card .personal-info-column {
+            display: flex !important;
+            flex-direction: column !important;
+        }
+        .role-details-card .form-group {
+            margin-bottom: 12px !important;
+            width: 100% !important;
+        }
+        .role-details-card .form-group label {
+            display: block !important;
+            margin: 0 0 5px 0 !important;
+            font-size: 13.5px !important;
+            font-weight: 600 !important;
+            color: #535353 !important;
+            text-align: left !important;
+        }
+        .role-details-card .box.form-input {
+            display: block !important;
+            width: 100% !important;
+            height: 38px !important;
+            padding: 0 12px !important;
+            box-sizing: border-box !important;
+            font-family: inherit !important;
+            font-size: 14px !important;
+            color: #333333 !important;
+            background: #ffffff !important;
+            border: 1px solid #777777 !important;
+            border-radius: 10px !important;
+            outline: none !important;
+            margin: 0 !important;
+        }
+        .role-details-card .box.form-input:focus {
+            border-color: #d14d72 !important;
+            box-shadow: 0 0 0 3px rgba(209, 77, 114, 0.22) !important;
+        }
+        .role-details-card .form-row {
+            display: flex !important;
+            gap: 14px !important;
+            width: 100% !important;
+        }
+        .role-details-card .flex-grow-1 {
+            flex: 1 !important;
+        }
+        .role-details-card .flex-grow-3 {
+            flex: 3 !important;
+        }
+        .role-details-card .illustration-action-column {
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: center !important;
+            justify-content: center !important;
+            padding-left: 10px !important;
+        }
+        .role-details-card .role-art-wrapper {
+            height: 250px !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            margin-bottom: 24px !important;
+        }
+        .role-details-card .role-featured-art {
+            max-height: 230px !important;
+            max-width: 260px !important;
+            object-fit: contain !important;
+            filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.1)) !important;
+            transition: transform 0.3s ease !important;
+        }
+        .role-details-card .role-featured-art:hover {
+            transform: scale(1.03) !important;
+        }
+        .role-details-card .register-action-wrapper {
+            width: 100% !important;
+            max-width: 320px !important;
+        }
+        .role-details-card button[type="submit"].btn-register-role {
+            display: block !important;
+            width: 100% !important;
+            height: 48px !important;
+            margin: 0 auto !important;
+            padding: 0 !important;
+            background: #d14d72 !important;
+            color: #ffffff !important;
+            font-family: inherit !important;
+            font-size: 18px !important;
+            font-weight: 700 !important;
+            border: none !important;
+            border-radius: 50px !important;
+            box-shadow: 0 4px 12px rgba(209, 77, 114, 0.3) !important;
+            cursor: pointer !important;
+            transition: background 0.2s, transform 0.15s !important;
+        }
+        .role-details-card button[type="submit"].btn-register-role:hover:not(:disabled) {
+            background: #b83d5f !important;
+            transform: translateY(-2px) !important;
+        }
+        .role-details-card .error-banner {
+            margin: 0 0 14px !important;
+            padding: 8px 12px !important;
+            background: #ffebeb !important;
+            border: 1px solid #f5c2c7 !important;
+            border-radius: 8px !important;
+            color: #b03a52 !important;
+            font-size: 13px !important;
+            text-align: center !important;
+        }
+        @media (max-width: 820px) {
+            .card.role-details-card {
+                padding: 24px 20px 30px !important;
+            }
+            .role-details-card .role-details-topbar {
+                grid-template-columns: 1fr !important;
+                gap: 12px !important;
+                text-align: center !important;
+            }
+            .role-details-card .topbar-left {
+                justify-content: flex-start !important;
+            }
+            .role-details-card .topbar-right {
+                justify-content: center !important;
+            }
+            .role-details-card .role-card-grid {
+                grid-template-columns: 1fr !important;
+                gap: 24px !important;
+            }
+            .role-details-card .illustration-action-column {
+                padding-left: 0 !important;
+                order: -1 !important;
+            }
+            .role-details-card .role-art-wrapper {
+                height: 180px !important;
+                margin-bottom: 12px !important;
+            }
+            .role-details-card .role-featured-art {
+                max-height: 160px !important;
+            }
+            .role-details-card .register-action-wrapper {
+                order: 2 !important;
+                margin-top: 16px !important;
+                max-width: 100% !important;
+            }
+        }
+        @media (max-width: 480px) {
+            .role-details-card .surname-mi-row,
+            .role-details-card .blood-bday-row {
+                flex-direction: column !important;
+                gap: 0 !important;
+            }
+        }
+    </style>
+
+    <!-- Top Bar: Left = Back Arrow + "Registering as:", Right = Selected Role in BloodLink accent color -->
+    <div class="role-details-topbar">
+        <div class="topbar-left">
+            <a class="back back-link" href="{% url 'register_as' %}" aria-label="Back to role selection">
+                <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M19 12H5M12 19l-7-7 7-7" stroke="#d14d72" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </a>
+            <span class="registering-as-label">Registering as:</span>
+        </div>
+        <div class="topbar-right">
+            <span class="role-accent-name">{{ role_title }}</span>
+        </div>
+    </div>
+
+    <!-- Error alert banner -->
+    <p class="error error-banner" id="form-error" role="alert" {% if not error %}hidden{% endif %}>{{ error }}</p>
+
+    <form id="role-registration-form" method="post" action="{% url 'register_role' role %}">
+        {% csrf_token %}
+        <input type="hidden" name="role" id="role-input" value="{{ role }}">
+
+        <div class="role-card-grid">
+            <!-- Left Side: Personal Information Fields -->
+            <div class="personal-info-column">
+                <div class="form-group">
+                    <label for="id_first_name">First Name:</label>
+                    <input class="box form-input" type="text" id="id_first_name" name="first_name" maxlength="50" pattern="[A-Za-zÑñ .'\-]+" placeholder="Enter first name" required>
+                </div>
+
+                <!-- Surname and MI on the same row -->
+                <div class="form-row surname-mi-row">
+                    <div class="form-group flex-grow-3">
+                        <label for="id_surname">Surname:</label>
+                        <input class="box form-input" type="text" id="id_surname" name="surname" maxlength="50" pattern="[A-Za-zÑñ .'\-]+" placeholder="Enter surname" required>
+                    </div>
+                    <div class="form-group flex-grow-1">
+                        <label for="id_middle_initial">M.I:</label>
+                        <input class="box form-input" type="text" id="id_middle_initial" name="middle_initial" maxlength="2" pattern="[A-Za-z]" placeholder="M" title="One or two letters">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="id_gender">Sex:</label>
+                    <select class="box form-input" id="id_gender" name="sex" required>
+                        <option value="Male" selected>Male</option>
+                        <option value="Female">Female</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="id_barangay">Baranggay Area:</label>
+                    <input class="box form-input" type="text" id="id_barangay" name="barangay" list="barangay-datalist" maxlength="100" placeholder="e.g. Batasan Hills" required>
+                    <datalist id="barangay-datalist">
+                        {% for b in barangays %}
+                        <option value="{{ b }}">
+                        {% endfor %}
+                    </datalist>
+                </div>
+
+                <!-- Blood Group and Birthday on the same row -->
+                <div class="form-row blood-bday-row">
+                    <div class="form-group flex-grow-1">
+                        <label for="id_blood_type">Blood Group:</label>
+                        <select class="box form-input" id="id_blood_type" name="blood_type" required>
+                            <option value="">Select</option>
+                            {% for bt in blood_types %}
+                            <option value="{{ bt.id }}">{{ bt.code }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group flex-grow-1">
+                        <label for="id_birthdate">Birthdate:</label>
+                        <input class="box form-input" type="date" id="id_birthdate" name="birthdate" min="1900-01-01" max="2026-12-31" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="id_phone">Phone Number:</label>
+                    <input class="box form-input" type="tel" id="id_phone" name="phone" maxlength="11" pattern="[0-9]{11}" placeholder="09123456789" required>
+                </div>
+            </div>
+
+            <!-- Right Side: Large Illustration and Register Button -->
+            <div class="illustration-action-column">
+                <div class="role-art-wrapper">
+                    {% if role == 'donor' %}
+                    <img src="{% static 'accounts/img/donor-arm.png' %}" alt="Blood donation arm illustration" class="role-featured-art donor-art">
+                    {% else %}
+                    <img src="{% static 'accounts/img/requester-drop.png' %}" alt="Blood drop with medical cross illustration" class="role-featured-art requester-art">
+                    {% endif %}
+                </div>
+
+                <div class="register-action-wrapper">
+                    <button type="submit" class="btn-register-role" id="btn-register-submit">Register</button>
+                </div>
+            </div>
+        </div>
+    </form>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function() {
+    'use strict';
+    var form = document.getElementById('role-registration-form');
+    var errorBox = document.getElementById('form-error');
+    var submitBtn = document.getElementById('btn-register-submit');
+
+    function showError(msg) {
+        if (errorBox) {
+            errorBox.textContent = msg;
+            errorBox.hidden = false;
+            errorBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } else {
+            alert(msg);
+        }
+    }
+
+    // Populate lookups asynchronously if not fully preloaded
+    var bloodSelect = document.getElementById('id_blood_type');
+    if (bloodSelect && bloodSelect.options.length <= 1) {
+        fetch('/api/lookups/', { headers: { 'Accept': 'application/json' } })
+            .then(function(res) { return res.json(); })
+            .then(function(data) {
+                if (data.blood_types && data.blood_types.length) {
+                    data.blood_types.forEach(function(bt) {
+                        var opt = document.createElement('option');
+                        opt.value = bt.id;
+                        opt.textContent = bt.code;
+                        bloodSelect.appendChild(opt);
+                    });
+                }
+                if (data.barangays && data.barangays.length) {
+                    var datalist = document.getElementById('barangay-datalist');
+                    if (datalist && datalist.children.length === 0) {
+                        data.barangays.forEach(function(bg) {
+                            var opt = document.createElement('option');
+                            opt.value = bg.name;
+                            datalist.appendChild(opt);
+                        });
+                    }
+                }
+            })
+            .catch(function(err) {
+                console.warn('Could not refresh lookups dynamically:', err);
+            });
+    }
+
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        var firstName = document.getElementById('id_first_name').value.trim();
+        var surname = document.getElementById('id_surname').value.trim();
+        var mi = document.getElementById('id_middle_initial').value.trim();
+        var sex = document.getElementById('id_gender').value;
+        var barangay = document.getElementById('id_barangay').value.trim();
+        var bloodType = document.getElementById('id_blood_type').value;
+        var birthdate = document.getElementById('id_birthdate').value;
+        var phone = document.getElementById('id_phone').value.trim();
+        var role = document.getElementById('role-input').value;
+
+        if (!firstName || !surname || !barangay || !birthdate || !phone || !bloodType) {
+            showError('Please fill in all required fields.');
+            return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Registering…';
+
+        var payload = {
+            first_name: firstName,
+            surname: surname,
+            middle_initial: mi,
+            full_name: (firstName + ' ' + (mi ? mi + ' ' : '') + surname).trim(),
+            sex: sex,
+            barangay: barangay,
+            blood_type_id: bloodType,
+            birthdate: birthdate,
+            phone_number: phone,
+            role: role,
+            requester_type: 'patient'
+        };
+
+        var csrfInput = form.querySelector('input[name="csrfmiddlewaretoken"]');
+
+        fetch('/api/register/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrfInput ? csrfInput.value : ''
+            },
+            body: JSON.stringify(payload)
+        })
+        .then(function(res) {
+            return res.json().then(function(body) {
+                return { status: res.status, body: body };
+            });
+        })
+        .then(function(result) {
+            if (result.status === 201) {
+                window.location.href = '/login/?registered=1';
+                return;
+            }
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Register';
+            var msg = 'Registration failed. Please try again.';
+            if (result.body && result.body.error) {
+                if (result.body.error.fields) {
+                    msg = Object.keys(result.body.error.fields).map(function(k) {
+                        return result.body.error.fields[k].join(' ');
+                    }).join(' ');
+                } else if (result.body.error.message) {
+                    msg = result.body.error.message;
+                }
+            }
+            showError(msg);
+        })
+        .catch(function(err) {
+            console.error('API submission error, submitting via form POST fallback:', err);
+            // Fallback to standard form post
+            form.submit();
+        });
+    });
+})();
+</script>
+{% endblock %}

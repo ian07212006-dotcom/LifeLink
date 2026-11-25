@@ -41,15 +41,16 @@ body {
 }
 
 .card {
-    width: min(360px, 92vw);
-    height: 500px;
+    width: min(440px, 92vw);
+    height: auto;
     box-sizing: border-box;
-    margin: max(24px, calc(50vh - 220px)) auto auto;
-    padding: 25px;
-    background: #fdeed4;
-    border-radius: 30px;
-    box-shadow: 0 6px 12px gray;
+    margin: max(24px, calc(50vh - 250px)) auto 40px;
+    padding: 28px 25px 32px;
+    background: #feecce;
+    border-radius: 32px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
     animation: slideIn 0.6s ease-out;
+    overflow: visible;
 }
 
 h2 {
@@ -143,23 +144,26 @@ h2 {
     flex: 1;
 }
 
-.card button {
+.card button[type="submit"]:not(.eye-toggle):not(.verify-resend-btn),
+.card .submit-btn {
     display: block;
-    margin: 20px auto 50px;
-    padding: 7px 50px;
+    margin: 20px auto 16px;
+    padding: 10px 48px;
     background: #d14d72;
     color: white;
     font-weight: bold;
     border: none;
-    border-radius: 20px;
-    box-shadow: 0 3px 5px gray;
+    border-radius: 22px;
+    box-shadow: 0 4px 10px rgba(209, 77, 114, 0.28);
     cursor: pointer;
-    transition: transform 0.2s, box-shadow 0.2s;
+    transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
 }
 
-.card button:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 6px 8px gray;
+.card button[type="submit"]:not(.eye-toggle):not(.verify-resend-btn):hover,
+.card .submit-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(209, 77, 114, 0.36);
+    background: #b83d5f;
 }
 
 .card .check {
@@ -216,19 +220,29 @@ h2 {
     font-size: 22px;
 }
 
-.back {
-    display: flex;
+.back,
+.back-link {
+    display: inline-flex;
     justify-content: center;
     align-items: center;
     width: 38px;
-    height: 30px;
+    height: 32px;
+    min-width: 38px;
+    max-width: 38px;
     background: white;
     border-radius: 8px;
-    box-shadow: 0 2px 4px gray;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
+    color: #d14d72;
+    text-decoration: none;
+    flex-shrink: 0;
 }
 
-.back svg {
+.back svg,
+.back-link svg {
     width: 20px;
+    height: 20px;
+    max-width: 20px;
+    max-height: 20px;
     fill: none;
     stroke: #d14d72;
     stroke-width: 2.5;
@@ -614,14 +628,15 @@ h2 {
    ========================================================================== */
 
 .card.verify-card {
-    width: min(390px, 92vw);
-    height: auto;
-    min-height: 480px;
-    margin: max(20px, calc(50vh - 240px)) auto 40px;
-    padding: 38px 30px 36px;
+    width: min(360px, 92vw);
+    max-width: 360px;
+    height: 500px;
+    min-height: 500px;
+    margin: max(20px, calc(50vh - 250px)) auto;
+    padding: 34px 22px 30px;
     background: #fdeed4;
-    border-radius: 36px;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.16);
+    border-radius: 30px;
+    box-shadow: 0 6px 12px gray;
     display: flex;
     flex-direction: column;
     box-sizing: border-box;
@@ -750,8 +765,17 @@ h2 {
 /* Login card spacing, copied from the Figma frame. Loaded after style.css. */
 
 .card.login {
-    height: auto;
-    min-height: 500px;
+    width: min(360px, 92vw) !important;
+    max-width: 360px !important;
+    height: 500px !important;
+    min-height: 500px !important;
+    margin: max(24px, calc(50vh - 220px)) auto auto !important;
+    padding: 34px 18px 25px !important;
+    background: #fdeed4 !important;
+    border-radius: 30px !important;
+    box-shadow: 0 6px 12px gray !important;
+    box-sizing: border-box !important;
+    overflow: visible !important;
 }
 
 /* Field: label 8px above the box, 8px between a box and the next label */
@@ -772,34 +796,87 @@ h2 {
 }
 
 .card.login .field .box {
-    margin-top: 8px;
+    display: block !important;
+    width: 100% !important;
+    height: 38px !important;
+    margin-top: 8px !important;
+    padding: 0 16px !important;
+    box-sizing: border-box !important;
+    font-family: inherit !important;
+    font-size: 14.5px !important;
+    color: #333333 !important;
+    background: #ffffff !important;
+    border: 1px solid #666666 !important;
+    border-radius: 20px !important;
+    outline: none !important;
+    transition: border-color 0.2s, box-shadow 0.2s !important;
 }
 
-/* Validation message: takes space only when it has text */
+.card.login .field .box:focus {
+    border-color: #d14d72 !important;
+    box-shadow: 0 0 0 3px rgba(209, 77, 114, 0.22) !important;
+}
+
+/* Validation message: solid red color when username or password is incorrect */
 .card.login .field-msg {
     display: none;
-    margin: 4px 0 0 14px;
-    color: #b03a52;
-    font-size: 12.5px;
-    line-height: 16px;
+    margin: 4px 0 0 8px !important;
+    color: #ff0000 !important; /* SOLID RED */
+    font-size: 12.5px !important;
+    font-weight: 700 !important;
+    line-height: 16px !important;
 }
 
 .card.login .field-msg:not(:empty) {
-    display: block;
+    display: block !important;
 }
 
 .card.login .box.is-invalid {
-    border-color: #b03a52;
-    background: #fff5f5;
-    box-shadow: 0 0 0 3px rgba(176, 58, 82, 0.15);
+    border-color: #ff0000 !important; /* SOLID RED */
+    background: #fff5f5 !important;
+    box-shadow: 0 0 0 2px rgba(255, 0, 0, 0.28) !important;
 }
 
-/* Eye icon on the Password label row, inset from the right edge of the box */
-.card.login .field .eye {
-    position: absolute;
-    top: -2px;
-    right: 12px;
-    width: 20px;
+/* Password input wrapper on login, positioning eye toggle inside the input box */
+.card.login .password-input-wrapper {
+    position: relative !important;
+    width: 100% !important;
+    margin-top: 8px !important;
+    display: block !important;
+}
+
+.card.login .password-input-wrapper .box {
+    margin-top: 0 !important;
+    padding-right: 40px !important;
+}
+
+.card.login .password-input-wrapper .eye,
+.card.login .password-input-wrapper .eye-toggle-span {
+    position: absolute !important;
+    top: 50% !important;
+    right: 12px !important;
+    transform: translateY(-50%) !important;
+    width: 20px !important;
+    height: 20px !important;
+    cursor: pointer !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: none !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    color: #444444 !important;
+    z-index: 5 !important;
+}
+
+.card.login .password-input-wrapper .eye svg,
+.card.login .password-input-wrapper .eye-toggle-span svg {
+    width: 18px !important;
+    height: 18px !important;
+    fill: none !important;
+    stroke: #444444 !important;
+    stroke-width: 2 !important;
 }
 
 /* Remember Me on the left, Forgot Password on the right */
@@ -826,4 +903,641 @@ h2 {
 
 .card.login button[type="submit"] {
     margin: 22px auto 0;
+}
+
+/* ==========================================================================
+   REVISED REGISTRATION FLOW STYLES (Clean, Modern, Responsive BloodLink Theme)
+   ========================================================================== */
+
+/* Shared Utility & Card Header */
+.card-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.card-title {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    color: #d14d72;
+    letter-spacing: 0.2px;
+}
+
+.back-link {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    width: 36px;
+    height: 32px;
+    background: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
+    color: #d14d72;
+    text-decoration: none;
+    transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
+}
+
+.back-link:hover {
+    transform: translateX(-2px);
+    box-shadow: 0 4px 8px rgba(209, 77, 114, 0.2);
+    background: #fff8f8;
+}
+
+.back-link svg {
+    width: 20px;
+    height: 20px;
+}
+
+/* Alert Banners */
+.error-banner {
+    margin: 0 0 16px;
+    padding: 10px 14px;
+    background: #ffebeb;
+    border: 1px solid #f5c2c7;
+    border-radius: 8px;
+    color: #b03a52;
+    font-size: 13.5px;
+    line-height: 1.4;
+    text-align: center;
+    animation: fadeIn 0.3s ease-out;
+}
+
+.success-banner {
+    margin: 0 0 16px;
+    padding: 10px 14px;
+    background: #e8f5e9;
+    border: 1px solid #c8e6c9;
+    border-radius: 8px;
+    color: #2e7d32;
+    font-size: 13.5px;
+    line-height: 1.4;
+    text-align: center;
+    animation: fadeIn 0.3s ease-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Form Controls & Inputs */
+.form-group {
+    margin-bottom: 14px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #535353;
+}
+
+.form-input {
+    display: block;
+    width: 100%;
+    height: 38px;
+    padding: 0 14px;
+    box-sizing: border-box;
+    font-family: inherit;
+    font-size: 14px;
+    color: #333333;
+    background: #ffffff;
+    border: 1px solid #777777;
+    border-radius: 10px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+}
+
+.form-input::placeholder {
+    color: #999999;
+    opacity: 0.8;
+}
+
+.form-input:focus {
+    border-color: #d14d72;
+    box-shadow: 0 0 0 3px rgba(209, 77, 114, 0.22);
+}
+
+select.form-input {
+    appearance: auto;
+    cursor: pointer;
+}
+
+/* Password Input Wrapper with Toggle */
+.password-input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.password-input-wrapper .form-input {
+    padding-right: 42px;
+}
+
+.eye-toggle {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    padding: 6px;
+    margin: 0;
+    cursor: pointer;
+    color: #555555;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    box-shadow: none !important;
+}
+
+.eye-toggle:hover {
+    color: #d14d72;
+    background: rgba(0, 0, 0, 0.04);
+    transform: translateY(-50%) !important;
+}
+
+.eye-toggle svg {
+    width: 19px;
+    height: 19px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.eye-toggle .eye-on {
+    display: none;
+}
+
+.eye-toggle.is-visible .eye-off {
+    display: none;
+}
+
+.eye-toggle.is-visible .eye-on {
+    display: inline;
+}
+
+/* Custom Pink Checkboxes */
+.consent-group {
+    margin: 18px 0 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.custom-checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    font-size: 13px;
+    color: #535353;
+}
+
+.custom-checkbox {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 20px;
+    height: 20px;
+    border: 1.5px solid #d14d72;
+    border-radius: 6px;
+    background: #ffcdd2;
+    cursor: pointer;
+    display: inline-grid;
+    place-content: center;
+    flex-shrink: 0;
+    margin: 0;
+    transition: all 0.2s;
+}
+
+.custom-checkbox:checked {
+    background: #d14d72;
+    border-color: #d14d72;
+}
+
+.custom-checkbox:checked::after {
+    content: '';
+    width: 5px;
+    height: 9px;
+    border: solid white;
+    border-width: 0 2.5px 2.5px 0;
+    transform: rotate(45deg) translate(-1px, -1px);
+}
+
+.custom-checkbox:focus-visible {
+    outline: 2px solid #5b5bd6;
+    outline-offset: 2px;
+}
+
+.legal-link {
+    color: #5b5bd6;
+    text-decoration: underline;
+    font-weight: 500;
+}
+
+.legal-link:hover {
+    color: #d14d72;
+}
+
+/* Primary Button */
+.primary-btn {
+    display: block;
+    width: 100%;
+    height: 44px;
+    background: #d14d72;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(209, 77, 114, 0.28);
+    cursor: pointer;
+    transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+}
+
+.primary-btn:hover:not(:disabled) {
+    background: #b83d5f;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(209, 77, 114, 0.36);
+}
+
+.primary-btn:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+.primary-btn:disabled {
+    background: #e28fa5;
+    cursor: not-allowed;
+    box-shadow: none;
+    opacity: 0.85;
+}
+
+/* 1. Step 1: Create Account Card (.signup-card) */
+.card.signup-card {
+    width: min(360px, 92vw) !important;
+    max-width: 360px !important;
+    height: 500px !important;
+    min-height: 500px !important;
+    margin: max(20px, calc(50vh - 250px)) auto !important;
+    padding: 24px 22px 20px !important;
+    background: #fdeed4 !important;
+    border-radius: 30px !important;
+    box-shadow: 0 6px 12px gray !important;
+    box-sizing: border-box !important;
+    animation: slideIn 0.5s ease-out;
+}
+
+.signup-card .submit-btn {
+    margin-top: 8px !important;
+    border-radius: 20px !important;
+}
+
+/* 2. Step 2: Email Verification Card Refinements */
+.card.verify-card {
+    width: min(360px, 92vw) !important;
+    max-width: 360px !important;
+    height: 500px !important;
+    min-height: 500px !important;
+    margin: max(20px, calc(50vh - 250px)) auto !important;
+    padding: 34px 22px 30px !important;
+    background: #fdeed4 !important;
+    border-radius: 30px !important;
+    box-shadow: 0 6px 12px gray !important;
+    box-sizing: border-box !important;
+}
+
+.verify-header {
+    margin-bottom: 8px;
+}
+
+.verify-digit {
+    border: 1px solid #777777;
+    border-radius: 10px;
+    color: #d14d72;
+    font-weight: 700;
+}
+
+/* 3. Step 3: Register As Card (.register-as-card) */
+.card.register-as-card {
+    width: min(720px, 94vw);
+    height: auto;
+    min-height: 480px;
+    margin: max(20px, calc(50vh - 270px)) auto 40px;
+    padding: 36px 36px 40px;
+    background: #ffffff;
+    border-radius: 36px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+    text-align: center;
+    animation: slideIn 0.5s ease-out;
+}
+
+.brand-logo-container {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 12px;
+}
+
+.brand-logo-img {
+    height: 90px;
+    width: auto;
+    object-fit: contain;
+    filter: drop-shadow(0 4px 8px rgba(209, 77, 114, 0.18));
+}
+
+.register-as-title {
+    margin: 0 0 32px;
+    font-size: 24px;
+    font-weight: 800;
+    color: #535353;
+    letter-spacing: 1.5px;
+}
+
+.role-selection-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+    margin-bottom: 30px;
+}
+
+.role-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 24px 20px 22px;
+    background: #ffffff;
+    border: 2px solid #efd7dc;
+    border-radius: 26px;
+    text-decoration: none;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
+    transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+}
+
+.role-card:hover {
+    transform: translateY(-6px);
+    border-color: #d14d72;
+    box-shadow: 0 14px 30px rgba(209, 77, 114, 0.22);
+}
+
+.role-card:active {
+    transform: translateY(-2px);
+}
+
+.role-illustration-wrap {
+    height: 130px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+}
+
+.role-illustration-img {
+    max-height: 120px;
+    max-width: 140px;
+    object-fit: contain;
+    transition: transform 0.25s ease;
+}
+
+.role-card:hover .role-illustration-img {
+    transform: scale(1.08);
+}
+
+.role-card-footer {
+    width: 100%;
+}
+
+.role-badge {
+    display: block;
+    width: 100%;
+    padding: 10px 0;
+    font-size: 17px;
+    font-weight: 700;
+    border-radius: 12px;
+    text-align: center;
+    box-sizing: border-box;
+    transition: all 0.2s;
+}
+
+.requester-badge {
+    background: #d14d72;
+    color: #ffffff;
+    box-shadow: 0 3px 8px rgba(209, 77, 114, 0.25);
+}
+
+.donor-badge {
+    background: #feecce;
+    color: #535353;
+    border: 1px solid #ebd3b4;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.05);
+}
+
+.role-card:hover .donor-badge {
+    background: #d14d72;
+    color: #ffffff;
+    border-color: #d14d72;
+    box-shadow: 0 3px 8px rgba(209, 77, 114, 0.25);
+}
+
+.register-as-actions {
+    margin-top: 10px;
+}
+
+.btn-cancel-logout {
+    display: inline-block;
+    padding: 8px 32px;
+    background: #ffffff;
+    border: 1px solid #b0b0b0;
+    border-radius: 10px;
+    color: #535353;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+    transition: all 0.2s;
+}
+
+.btn-cancel-logout:hover {
+    border-color: #d14d72;
+    color: #d14d72;
+    background: #fff8f8;
+}
+
+/* 4. Step 4: Donor & Requester Registration Card (.role-details-card) */
+.card.role-details-card {
+    width: min(960px, 94vw);
+    height: auto;
+    min-height: 560px;
+    margin: max(16px, calc(50vh - 300px)) auto 40px;
+    padding: 30px 42px 38px;
+    background: #feecce;
+    border-radius: 38px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.12);
+    animation: slideIn 0.5s ease-out;
+}
+
+.role-details-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+    padding-bottom: 4px;
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.registering-as-label {
+    font-size: 22px;
+    font-weight: 700;
+    color: #535353;
+}
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+}
+
+.role-accent-name {
+    font-size: 26px;
+    font-weight: 800;
+    color: #d14d72;
+}
+
+/* 2-Column Grid Layout */
+.role-card-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 48px;
+    align-items: center;
+}
+
+.personal-info-column {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-row {
+    display: flex;
+    gap: 14px;
+}
+
+.flex-grow-1 {
+    flex: 1;
+}
+
+.flex-grow-3 {
+    flex: 3;
+}
+
+.illustration-action-column {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding-left: 10px;
+}
+
+.role-art-wrapper {
+    height: 250px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 24px;
+}
+
+.role-featured-art {
+    max-height: 230px;
+    max-width: 260px;
+    object-fit: contain;
+    filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.1));
+    transition: transform 0.3s ease;
+}
+
+.role-featured-art:hover {
+    transform: scale(1.03);
+}
+
+.register-action-wrapper {
+    width: 100%;
+    max-width: 320px;
+}
+
+.btn-register-role {
+    border-radius: 50px;
+    height: 48px;
+    font-size: 18px;
+    letter-spacing: 0.5px;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 820px) {
+    .card.role-details-card {
+        padding: 24px 22px 30px;
+    }
+
+    .role-card-grid {
+        grid-template-columns: 1fr;
+        gap: 30px;
+    }
+
+    .illustration-action-column {
+        padding-left: 0;
+        order: -1;
+    }
+
+    .role-art-wrapper {
+        height: 180px;
+        margin-bottom: 12px;
+    }
+
+    .role-featured-art {
+        max-height: 160px;
+    }
+
+    .register-action-wrapper {
+        order: 2;
+        margin-top: 20px;
+        max-width: 100%;
+    }
+
+    .role-selection-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .registering-as-label {
+        font-size: 18px;
+    }
+
+    .role-accent-name {
+        font-size: 20px;
+    }
+}
+
+@media (max-width: 480px) {
+    .card.signup-card,
+    .card.verify-card,
+    .card.register-as-card,
+    .card.role-details-card {
+        width: 95vw;
+        padding: 20px 16px 24px;
+        border-radius: 26px;
+    }
+
+    .surname-mi-row,
+    .blood-bday-row {
+        flex-direction: column;
+        gap: 0;
+    }
 }

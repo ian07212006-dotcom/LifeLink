@@ -4,7 +4,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.utils import timezone
 
-from accounts.models import AccountProfile, BloodRequest, BloodType
+from accounts.models import AccountProfile, BloodRequest, BloodType, HospitalPersonnel
 
 
 class DonorRescheduleTests(TestCase):
@@ -94,3 +94,70 @@ class DonorRescheduleTests(TestCase):
             response,
             '<strong class="rqm-reschedule-label">Additional Note</strong>',
         )
+
+
+class HospitalPersonnelDonationTests(TestCase):
+    def setUp(self):
+        user_model = get_user_model()
+        self.staff_user = user_model.objects.create_user(username='staff_test', password='password123')
+        self.personnel = HospitalPersonnel.objects.create(
+            user=self.staff_user,
+            hospital_name='St. Luke Medical Center',
+            personnel_name='Nurse Joy',
+            staff_role='Chief Blood Bank Officer',
+        )
+        AccountProfile.objects.create(
+            user=self.staff_user,
+            full_name='Nurse Joy',
+            phone_number='09112233445',
+            role=AccountProfile.Role.DONOR,
+        )
+
+        self.requester = user_model.objects.create_user(username='req_user')
+        self.donor = user_model.objects.create_user(username='donor_user')
+        AccountProfile.objects.create(user=self.requester, full_name='Req Person', phone_number='09111111111')
+        AccountProfile.objects.create(user=self.donor, full_name='Donor Person', phone_number='09222222222')
+        self.blood_type, _ = BloodType.objects.get_or_create(code='O+')
+
+        self.blood_request = BloodRequest.objects.create(
+            requester=self.requester,
+            donor=self.donor,
+            hospital_name='St. Luke Medical Center',
+            hospital_address='Quezon City',
+            relationship='Self',
+            blood_type=self.blood_type,
+            urgency='High',
+            donation_time=timezone.now() + timedelta(days=1),
+            deadline=timezone.localdate() + timedelta(days=3),
+            status=BloodRequest.RequestStatus.ACCEPTED,
+        )
+
+    def test_hospital_personnel_fail_donation_with_dropdown_reason(self):
+        self.client.force_login(self.staff_user)
+        selected_reason = "Failed Medical Screening"
+
+        response = self.client.post('/hospital-portal/', {
+            'action': 'failed',
+            'request_id': self.blood_request.id,
+            'reason': selected_reason,
+        })
+        self.assertRedirects(response, '/hospital-portal/')
+
+        self.blood_request.refresh_from_db()
+        self.assertEqual(self.blood_request.status, BloodRequest.RequestStatus.FAILED)
+        self.assertEqual(self.blood_request.failure_reason, selected_reason)
+
+        # In Failed tab, the saved reason is displayed in the modal
+        get_response = self.client.get('/hospital-portal/?tab=failed')
+        self.assertContains(get_response, selected_reason)
+        self.assertContains(get_response, 'Reason (if Failed):')
+
+    def test_hospital_personnel_fail_requires_reason(self):
+        self.client.force_login(self.staff_user)
+        response = self.client.post('/hospital-portal/', {
+            'action': 'failed',
+            'request_id': self.blood_request.id,
+            'reason': '',
+        })
+        self.blood_request.refresh_from_db()
+        self.assertEqual(self.blood_request.status, BloodRequest.RequestStatus.ACCEPTED)

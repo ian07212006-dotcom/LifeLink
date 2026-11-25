@@ -1,94 +1,1079 @@
 {% extends 'accounts/base.html' %}
 {% load static %}
 
-{% block title %}Sign Up | LifeLink{% endblock %}
+{% block title %}Create Account | LifeLink{% endblock %}
 
 {% block card %}
+<!-- Create Account Card: Step 1 of revised registration flow -->
+<section class="card signup signup-card">
+    <style>
+        .signup-card {
+            width: min(360px, 92vw) !important;
+            max-width: 360px !important;
+            height: 500px !important;
+            min-height: 500px !important;
+            margin: max(20px, calc(50vh - 250px)) auto !important;
+            padding: 24px 22px 20px !important;
+            background: #fdeed4 !important;
+            border-radius: 30px !important;
+            box-shadow: 0 6px 12px gray !important;
+            box-sizing: border-box !important;
+            overflow: visible !important;
+            display: flex !important;
+            flex-direction: column !important;
+        }
+        .signup-card .card-header {
+            display: flex !important;
+            align-items: center !important;
+            gap: 12px !important;
+            margin-bottom: 10px !important;
+            width: 100% !important;
+        }
+        .signup-card .back-link {
+            display: inline-flex !important;
+            justify-content: center !important;
+            align-items: center !important;
+            width: 32px !important;
+            height: 28px !important;
+            min-width: 32px !important;
+            max-width: 32px !important;
+            background: #ffffff !important;
+            border-radius: 7px !important;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12) !important;
+            color: #d14d72 !important;
+            text-decoration: none !important;
+            flex-shrink: 0 !important;
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+        .signup-card .back-link svg {
+            width: 18px !important;
+            height: 18px !important;
+            max-width: 18px !important;
+            max-height: 18px !important;
+            stroke: #d14d72 !important;
+            fill: none !important;
+            display: block !important;
+        }
+        .signup-card .card-title {
+            margin: 0 !important;
+            font-size: 20px !important;
+            font-weight: 700 !important;
+            color: #d14d72 !important;
+            letter-spacing: 0.2px !important;
+        }
+        .signup-card .form-group {
+            margin-bottom: 7px !important;
+            width: 100% !important;
+        }
+        .signup-card .form-group label {
+            display: block !important;
+            margin: 0 0 2px 2px !important;
+            font-size: 13px !important;
+            font-weight: 600 !important;
+            color: #555555 !important;
+            text-align: left !important;
+        }
+        .signup-card .box.form-input {
+            display: block !important;
+            width: 100% !important;
+            height: 33px !important;
+            padding: 0 12px !important;
+            box-sizing: border-box !important;
+            font-family: inherit !important;
+            font-size: 14px !important;
+            color: #333333 !important;
+            background: #ffffff !important;
+            border: 1px solid #777777 !important;
+            border-radius: 18px !important;
+            outline: none !important;
+            margin: 0 !important;
+            transition: border-color 0.2s, box-shadow 0.2s !important;
+        }
+        .signup-card .box.form-input:focus {
+            border-color: #d14d72 !important;
+            box-shadow: 0 0 0 2px rgba(209, 77, 114, 0.22) !important;
+        }
+        .signup-card .box.form-input.is-invalid {
+            border-color: #ff0000 !important;
+            background: #fff5f5 !important;
+            box-shadow: 0 0 0 2px rgba(255, 0, 0, 0.25) !important;
+        }
+        .signup-card .password-input-wrapper {
+            position: relative !important;
+            width: 100% !important;
+            display: block !important;
+        }
+        .signup-card .password-input-wrapper .box.form-input {
+            padding-right: 36px !important;
+        }
+        .signup-card .eye-toggle-span {
+            position: absolute !important;
+            right: 10px !important;
+            top: 50% !important;
+            transform: translateY(-50%) !important;
+            width: 20px !important;
+            height: 20px !important;
+            cursor: pointer !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            background: none !important;
+            border: none !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            color: #555555 !important;
+            z-index: 5 !important;
+        }
+        .signup-card .eye-toggle-span svg {
+            width: 17px !important;
+            height: 17px !important;
+            max-width: 17px !important;
+            max-height: 17px !important;
+            fill: none !important;
+            stroke: #555555 !important;
+            stroke-width: 2 !important;
+        }
+        .signup-card .eye-toggle-span .eye-on {
+            display: none !important;
+        }
+        .signup-card .eye-toggle-span.is-visible .eye-off {
+            display: none !important;
+        }
+        .signup-card .eye-toggle-span.is-visible .eye-on {
+            display: inline !important;
+        }
+        .signup-card .consent-group {
+            margin: 10px 0 10px !important;
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 6px !important;
+            text-align: left !important;
+        }
+        .signup-card .custom-checkbox-label {
+            display: flex !important;
+            align-items: center !important;
+            gap: 7px !important;
+            cursor: pointer !important;
+            font-size: 12px !important;
+            color: #535353 !important;
+            margin: 0 !important;
+        }
+        .signup-card .custom-checkbox {
+            appearance: none !important;
+            -webkit-appearance: none !important;
+            width: 16px !important;
+            height: 16px !important;
+            min-width: 16px !important;
+            border: 1.5px solid #d14d72 !important;
+            border-radius: 5px !important;
+            background: #ffabab !important;
+            cursor: pointer !important;
+            display: inline-grid !important;
+            place-content: center !important;
+            flex-shrink: 0 !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+        .signup-card .custom-checkbox:checked {
+            background: #d14d72 !important;
+        }
+        .signup-card .custom-checkbox:checked::after {
+            content: '' !important;
+            width: 3.5px !important;
+            height: 7px !important;
+            border: solid white !important;
+            border-width: 0 2px 2px 0 !important;
+            transform: rotate(45deg) translate(-1px, -1px) !important;
+        }
+        .signup-card .legal-link {
+            color: #5b5bd6 !important;
+            text-decoration: underline !important;
+            cursor: pointer !important;
+        }
 
-<!-- Signup card: role choice and the profile fields submitted for registration. -->
-<section class="card signup">
-    <!-- Back link returns to login; heading identifies the current step. -->
-    <div class="title">
-        <a class="back" href="{% url 'login' %}" aria-label="Back to login">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M20 12H4M10 6l-6 6 6 6"/>
+        /* Legal Modal Dialogs for Terms and Conditions & Privacy Policy */
+        .legal-modal-overlay {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            right: 0 !important;
+            bottom: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            background: rgba(0, 0, 0, 0.55) !important;
+            backdrop-filter: blur(2px) !important;
+            z-index: 99999 !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            padding: 20px !important;
+            box-sizing: border-box !important;
+            opacity: 1 !important;
+            transition: opacity 0.25s ease !important;
+        }
+        .legal-modal-overlay[hidden] {
+            display: none !important;
+        }
+        .legal-modal-card {
+            position: relative !important;
+            width: min(1040px, 95vw) !important;
+            height: min(780px, 88vh) !important;
+            max-height: 90vh !important;
+            background: #fdeed4 !important;
+            border-radius: 32px !important;
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.35) !important;
+            padding: 24px 30px 28px !important;
+            display: flex !important;
+            flex-direction: column !important;
+            box-sizing: border-box !important;
+            animation: modalPop 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+        }
+        @keyframes modalPop {
+            from {
+                transform: scale(0.94);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+        .legal-modal-header {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            position: relative !important;
+            margin-bottom: 16px !important;
+            width: 100% !important;
+        }
+        .legal-modal-title {
+            margin: 0 !important;
+            font-size: 24px !important;
+            font-weight: 800 !important;
+            color: #d14d72 !important;
+            letter-spacing: 0.8px !important;
+            text-align: center !important;
+        }
+        .legal-modal-close {
+            position: absolute !important;
+            right: 0 !important;
+            top: 50% !important;
+            transform: translateY(-50%) !important;
+            width: 36px !important;
+            height: 36px !important;
+            background: #ffffff !important;
+            border: 1.5px solid #d0d0d0 !important;
+            border-radius: 9px !important;
+            color: #d14d72 !important;
+            font-size: 22px !important;
+            font-weight: 700 !important;
+            cursor: pointer !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            line-height: 1 !important;
+            padding: 0 !important;
+            transition: background 0.2s, transform 0.15s !important;
+        }
+        .legal-modal-close:hover {
+            background: #fff0f3 !important;
+            transform: translateY(-50%) scale(1.05) !important;
+        }
+        .legal-modal-body {
+            flex: 1 !important;
+            background: #ffffff !important;
+            border-radius: 20px !important;
+            border: 1.5px solid #d5d5d5 !important;
+            padding: 28px 32px !important;
+            overflow-y: auto !important;
+            box-sizing: border-box !important;
+            text-align: left !important;
+            color: #333333 !important;
+        }
+        .legal-modal-body::-webkit-scrollbar {
+            width: 8px !important;
+        }
+        .legal-modal-body::-webkit-scrollbar-track {
+            background: #f5f5f5 !important;
+            border-radius: 10px !important;
+        }
+        .legal-modal-body::-webkit-scrollbar-thumb {
+            background: #d14d72 !important;
+            border-radius: 10px !important;
+        }
+        .legal-modal-body h3 {
+            font-size: 22px !important;
+            font-weight: 800 !important;
+            color: #d14d72 !important;
+            margin: 0 0 4px !important;
+            text-align: center !important;
+            letter-spacing: 0.5px !important;
+        }
+        .legal-modal-body h4 {
+            font-size: 18px !important;
+            font-weight: 700 !important;
+            color: #333333 !important;
+            margin: 0 0 16px !important;
+            text-align: center !important;
+        }
+        .legal-modal-body .doc-meta {
+            font-size: 13px !important;
+            color: #666666 !important;
+            margin: 0 0 24px !important;
+            text-align: center !important;
+            border-bottom: 1px solid #eeeeee !important;
+            padding-bottom: 14px !important;
+            line-height: 1.5 !important;
+        }
+        .legal-modal-body h5 {
+            font-size: 15px !important;
+            font-weight: 700 !important;
+            color: #222222 !important;
+            margin: 22px 0 8px !important;
+        }
+        .legal-modal-body h6 {
+            font-size: 14px !important;
+            font-weight: 700 !important;
+            color: #444444 !important;
+            margin: 14px 0 6px !important;
+        }
+        .legal-modal-body p {
+            font-size: 13.5px !important;
+            color: #444444 !important;
+            line-height: 1.65 !important;
+            margin: 0 0 10px !important;
+        }
+        .legal-modal-body ul {
+            margin: 0 0 14px 24px !important;
+            padding: 0 !important;
+        }
+        .legal-modal-body li {
+            font-size: 13.5px !important;
+            color: #444444 !important;
+            line-height: 1.6 !important;
+            margin-bottom: 6px !important;
+        }
+        .legal-modal-body a {
+            color: #5b5bd6 !important;
+            text-decoration: underline !important;
+            word-break: break-all !important;
+        }
+        .signup-card button[type="submit"].submit-btn {
+            display: block !important;
+            width: 68% !important;
+            height: 40px !important;
+            margin: 8px auto 0 !important;
+            padding: 0 !important;
+            background: #d14d72 !important;
+            color: #ffffff !important;
+            font-family: inherit !important;
+            font-size: 15px !important;
+            font-weight: 700 !important;
+            border: none !important;
+            border-radius: 20px !important;
+            box-shadow: 0 4px 10px rgba(209, 77, 114, 0.28) !important;
+            cursor: pointer !important;
+            transition: background 0.2s, transform 0.15s !important;
+        }
+        .signup-card button[type="submit"].submit-btn:hover {
+            background: #b83d5f !important;
+            transform: translateY(-2px) !important;
+        }
+        /* SOLID RED Error message */
+        .signup-card .error-banner {
+            margin: 0 0 6px !important;
+            padding: 4px 8px !important;
+            background: #fff5f5 !important;
+            border: 1px solid #ff0000 !important;
+            border-radius: 6px !important;
+            color: #ff0000 !important; /* SOLID RED */
+            font-size: 12px !important;
+            font-weight: 700 !important;
+            text-align: center !important;
+        }
+    </style>
+
+    <!-- Header with back arrow to Login and Title -->
+    <div class="title card-header">
+        <a class="back back-link" href="{% url 'login' %}" aria-label="Back to login">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M19 12H5M12 19l-7-7 7-7" stroke="#d14d72" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
         </a>
-        <h2>Create your account</h2>
+        <h2 class="card-title">Create your account</h2>
     </div>
 
-    <!-- signup.js loads lookup data and validates before opening password setup. -->
-    <form id="signup-form" method="post">
+    <!-- Error message display -->
+    <p class="error error-banner" id="form-error" role="alert" {% if not error %}hidden{% endif %}>{{ error }}</p>
+
+    <form id="create-account-form" method="post" action="{% url 'signup' %}" novalidate>
         {% csrf_token %}
-<!-- Personal name fields. -->
-       <div class="row">
-    <label>First Name:
-        <input class="box" type="text" name="first_name" maxlength="50" pattern="[A-Za-zÑñ .'\-]+" title="Letters only" autocomplete="given-name" required>
-    </label>
-    <label>Surname:
-        <input class="box" type="text" name="surname" maxlength="50" pattern="[A-Za-zÑñ .'\-]+" title="Letters only" autocomplete="family-name" required>
-    </label>
-</div>
 
-<!-- Middle initial and birthdate profile fields. -->
-<div class="row">
-    <label>Middle Initial:
-        <input class="box" type="text" name="middle_initial" maxlength="1" pattern="[A-Za-z]" title="One letter">
-    </label>
+        <div class="form-group">
+            <label for="id_username">Username</label>
+            <input class="box form-input" type="text" id="id_username" name="username" value="{{ username }}" placeholder="Enter your username" maxlength="50" autocomplete="username" required>
+        </div>
 
+        <div class="form-group">
+            <label for="id_email">Email:</label>
+            <input class="box form-input" type="email" id="id_email" name="email" value="{{ email }}" placeholder="Enter your email address" maxlength="100" autocomplete="email" required>
+        </div>
 
-  <label>Birthdate:
-      <input class="box" type="date" name="birthdate" min="1900-01-01" max="2026-12-31" autocomplete="bday" required>
-</label>
-</div>
+        <div class="form-group password-group">
+            <label for="id_password">Set a Password:</label>
+            <div class="password-input-wrapper">
+                <input class="box form-input" type="password" id="id_password" name="password" placeholder="At least 8 characters" minlength="8" maxlength="64" autocomplete="new-password" required>
+                <span class="eye-toggle-span" role="button" tabindex="0" aria-label="Toggle password visibility" data-target="id_password">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <g class="eye-off">
+                            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+                            <line x1="1" y1="1" x2="23" y2="23"/>
+                        </g>
+                        <g class="eye-on">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                            <circle cx="12" cy="12" r="3"/>
+                        </g>
+                    </svg>
+                </span>
+            </div>
+        </div>
 
-<!-- Basic demographic and location information. -->
-<label>Sex:
-    <select class="box" name="sex" required>
-        <option>Male</option>
-        <option>Female</option>
-    </select>
-</label>
+        <div class="form-group password-group">
+            <label for="id_confirm_password">Confirm Password</label>
+            <div class="password-input-wrapper">
+                <input class="box form-input" type="password" id="id_confirm_password" name="confirm_password" placeholder="Confirm your password" minlength="8" maxlength="64" autocomplete="new-password" required>
+                <span class="eye-toggle-span" role="button" tabindex="0" aria-label="Toggle password visibility" data-target="id_confirm_password">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <g class="eye-off">
+                            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+                            <line x1="1" y1="1" x2="23" y2="23"/>
+                        </g>
+                        <g class="eye-on">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                            <circle cx="12" cy="12" r="3"/>
+                        </g>
+                    </svg>
+                </span>
+            </div>
+        </div>
 
-<label>Barangay Area:
-    <input class="box" type="text" name="barangay" id="id_barangay" maxlength="60" autocomplete="off" required>
-</label>
+        <!-- Agreement Checkboxes (Unchecked by default, manual check required) -->
+        <div class="consent-group">
+            <label class="check custom-checkbox-label">
+                <input type="checkbox" name="terms" id="id_terms" class="custom-checkbox" required>
+                <span>I agree to the <a href="#terms-modal" class="legal-link" id="link-terms">Terms and Conditions.</a></span>
+            </label>
+            <label class="check custom-checkbox-label">
+                <input type="checkbox" name="privacy" id="id_privacy" class="custom-checkbox" required>
+                <span>I agree to the <a href="#privacy-modal" class="legal-link" id="link-privacy">Privacy Policy.</a></span>
+            </label>
+        </div>
 
-<!-- Contact number and donor blood type; JavaScript hides blood type for requesters. -->
-<div class="row">
-    <label>Phone Number:
-        <input class="box" type="tel" name="phone" maxlength="11" inputmode="numeric" required>
-    </label>
-    <label id="blood-type-field">Blood Type:
-        <select class="box" name="blood_type" id="id_blood_type" required>
-            <option value="">Select blood type</option>
-        </select>
-    </label>
-</div>
-
-<!-- Email field used as the account login identifier. -->
-<label>Email:
-    <input class="box" type="email" name="email" maxlength="100" autocomplete="email" required>
-</label>
-
-<!-- signup.js displays lookup or validation errors here. -->
-<p class="error" id="form-error" role="alert" hidden></p>
-
-<!-- Advances to password setup after signup fields pass validation. -->
-<button type="submit">Create Account</button>
-
-<!-- Consent checkboxes required before account creation. -->
-<label class="check">
-    <input type="checkbox" name="terms" required> I agree to the <a href="#">Terms and Conditions.</a>
-</label>
-<label class="check">
-    <input type="checkbox" name="privacy" required> I agree to the <a href="#">Privacy Policy.</a>
-</label>
+        <button type="submit" class="submit-btn" id="btn-create-account">Create account</button>
     </form>
 </section>
+
+<!-- Terms and Conditions Modal Dialog -->
+<div class="legal-modal-overlay" id="terms-modal" hidden aria-hidden="true" role="dialog" aria-labelledby="terms-modal-title">
+    <div class="legal-modal-card">
+        <div class="legal-modal-header">
+            <h2 class="legal-modal-title" id="terms-modal-title">TERMS AND CONDITIONS</h2>
+            <button type="button" class="legal-modal-close" id="close-terms-modal" aria-label="Close Terms and Conditions">&times;</button>
+        </div>
+        <div class="legal-modal-body">
+            <h3>LIFELINK</h3>
+            <h4>TERMS AND CONDITIONS</h4>
+            <div class="doc-meta">
+                <strong>Effective Date:</strong> November 19, 2026 &nbsp;|&nbsp; <strong>Last Updated:</strong> November 19, 2026
+            </div>
+
+            <h5>1. ACCEPTANCE OF TERMS</h5>
+            <p>Welcome to LifeLink: A Localized Blood Donor Matching and SMS Notification System.</p>
+            <p>These Terms and Conditions govern the use of the LifeLink website and its features. By registering for an account, logging into the system, or accessing its services, users acknowledge that they have read, understood, and agreed to follow these terms.</p>
+            <p>LifeLink is an academic prototype developed as part of an Information Technology project. It is designed to facilitate connections between potential blood donors and individuals requesting blood donations within Quezon City.</p>
+            <p>Users who do not agree with these terms should refrain from using the system.</p>
+
+            <h5>2. DESCRIPTION OF THE SYSTEM</h5>
+            <p>LifeLink is a web-based system designed to support localized blood donor matching and notification within Quezon City.</p>
+            <p>The system provides the following functionalities:</p>
+            <ul>
+                <li>Donor registration and profile management.</li>
+                <li>Donor eligibility monitoring based on recorded donation history.</li>
+                <li>Blood request submission, updating, and monitoring.</li>
+                <li>Automated donor matching based on blood type compatibility, eligibility, availability, account status, and barangay information.</li>
+                <li>SMS notifications to potential donors identified through the matching process.</li>
+                <li>Donor response tracking through Accept and Decline options.</li>
+                <li>Rescheduling requests for donors who cannot attend the originally proposed donation schedule.</li>
+                <li>Donation record management and confirmation by authorized Hospital Personnel.</li>
+                <li>Request and notification monitoring.</li>
+                <li>Administrative management of user accounts and system records.</li>
+                <li>Location display of hospitals and donor barangays through OpenStreetMap.</li>
+            </ul>
+            <p>LifeLink is intended to assist in the coordination of blood donation requests. It does not directly provide blood, conduct medical examinations, or perform blood transfusions.</p>
+
+            <h5>3. USER ACCOUNTS AND REGISTRATION</h5>
+            <p>Users must provide accurate, complete, and updated information when creating an account.</p>
+            <p>During registration, users may be required to provide the following information:</p>
+            <ul>
+                <li>Full name</li>
+                <li>Mobile number</li>
+                <li>Gmail address</li>
+                <li>Birthday</li>
+                <li>Gender</li>
+                <li>Other information required by the registration process</li>
+            </ul>
+            <p>Users must complete the required email verification process using the One-Time Password (OTP) sent to their registered Gmail address.</p>
+            <p>The registered Gmail address serves as the user's username for subsequent logins.</p>
+            <p>Users are responsible for:</p>
+            <ul>
+                <li>Maintaining the confidentiality of their login credentials.</li>
+                <li>Keeping their registered Gmail address accessible.</li>
+                <li>Providing accurate and updated account information.</li>
+                <li>Protecting their accounts against unauthorized access.</li>
+                <li>Reporting suspected unauthorized account access to the designated system administrator.</li>
+            </ul>
+            <p>Users must not impersonate another individual, create fraudulent accounts, or provide misleading information.</p>
+
+            <h5>4. USER ROLES AND RESPONSIBILITIES</h5>
+            <p>LifeLink provides different account roles with specific permissions and responsibilities.</p>
+            <h6>A. Donors</h6>
+            <p>Registered donors agree to:</p>
+            <ul>
+                <li>Provide accurate blood type and donation history information.</li>
+                <li>Provide correct barangay or location details.</li>
+                <li>Keep their contact information updated.</li>
+                <li>Indicate their availability when required by the system.</li>
+                <li>Review donation requests before responding.</li>
+                <li>Accept or decline requests based on their actual availability.</li>
+                <li>Provide truthful information regarding their donation history.</li>
+                <li>Submit a rescheduling request when they cannot attend the originally proposed donation schedule.</li>
+                <li>Follow appropriate medical screening and donation procedures.</li>
+            </ul>
+            <p>Accepting a donation request does not automatically guarantee that a donation will take place.</p>
+
+            <h6>B. Requesters</h6>
+            <p>Registered requesters agree to:</p>
+            <ul>
+                <li>Provide accurate information when submitting blood requests.</li>
+                <li>Specify the required blood type, hospital, patient information, units needed, and urgency.</li>
+                <li>Provide accurate contact and relevant location information.</li>
+                <li>Update request details when necessary.</li>
+                <li>Review donor responses and proposed rescheduling arrangements.</li>
+                <li>Accept or reject proposed rescheduling requests.</li>
+                <li>Use the system only for legitimate blood donation requests.</li>
+            </ul>
+            <p>Requesters are responsible for ensuring that the information submitted is accurate and relevant to their needs.</p>
+
+            <h6>C. Hospital Personnel</h6>
+            <p>Hospital Personnel accounts are created and managed by the System Administrator.</p>
+            <p>Authorized Hospital Personnel agree to:</p>
+            <ul>
+                <li>Use their assigned accounts responsibly.</li>
+                <li>Access only information necessary for their authorized functions.</li>
+                <li>Manage and monitor relevant blood request information.</li>
+                <li>Review relevant donation records.</li>
+                <li>Confirm completed donations only after proper verification.</li>
+                <li>Maintain the confidentiality of information accessed through the system.</li>
+            </ul>
+
+            <h6>D. System Administrators</h6>
+            <p>System Administrators are responsible for authorized system management activities, including:</p>
+            <ul>
+                <li>Managing user accounts and access permissions.</li>
+                <li>Creating Hospital Personnel accounts.</li>
+                <li>Reviewing donor eligibility information recorded in the system.</li>
+                <li>Monitoring blood requests and system activities.</li>
+                <li>Maintaining relevant system records.</li>
+                <li>Ensuring that administrative access is used responsibly.</li>
+            </ul>
+
+            <h5>5. BLOOD DONATION MATCHING AND ELIGIBILITY</h5>
+            <p>LifeLink uses blood type compatibility, registered location, donor availability, account status, and recorded donation history to identify potential donors for submitted blood requests.</p>
+            <p>The system uses a three-month interval from the recorded last whole blood donation date as a reference for calculating the next eligible donation date. This interval is based on information and insights gathered from medical personnel respondents during the project's initial interviews and research activities.</p>
+            <p>Users acknowledge that:</p>
+            <ul>
+                <li>System-generated eligibility dates are references based on recorded information.</li>
+                <li>Blood type compatibility does not automatically establish medical suitability.</li>
+                <li>Donor availability does not guarantee actual donation.</li>
+                <li>The system does not directly access official medical records.</li>
+                <li>The system does not independently determine a person's medical fitness to donate blood.</li>
+                <li>Final donor eligibility must be determined through appropriate medical screening and evaluation by qualified healthcare personnel.</li>
+            </ul>
+            <p>LifeLink does not replace professional medical judgment or established blood donation procedures.</p>
+
+            <h5>6. BLOOD REQUESTS AND DONOR RESPONSES</h5>
+            <p>Registered requesters, including authorized Hospital Personnel, may submit, update, and monitor blood requests through the system.</p>
+            <p>Potential donors may receive notifications regarding relevant requests and may choose to Accept or Decline them through the system's supported response mechanism.</p>
+            <p>Users acknowledge that:</p>
+            <ul>
+                <li>Notifications do not guarantee that a donor will respond.</li>
+                <li>Accepting a request does not guarantee that the donation will be completed.</li>
+                <li>Donors may be found medically ineligible after professional screening.</li>
+                <li>Requesters should monitor the status of their submitted requests.</li>
+                <li>Completed donations must be confirmed by authorized Hospital Personnel through the designated system function.</li>
+            </ul>
+            <p>LifeLink is intended to facilitate communication and coordination, not guarantee the fulfillment of blood requests.</p>
+
+            <h5>7. RESCHEDULING MANAGEMENT</h5>
+            <p>LifeLink allows potential donors who cannot attend the originally proposed donation schedule to submit a rescheduling request.</p>
+            <p>A rescheduling request may include:</p>
+            <ul>
+                <li>Proposed alternative date.</li>
+                <li>Proposed alternative time.</li>
+                <li>Reason for requesting the schedule change.</li>
+            </ul>
+            <p>The requester may review the proposed schedule and choose to accept or reject it.</p>
+            <p>Users acknowledge that:</p>
+            <ul>
+                <li>Submitting a rescheduling request does not automatically change the confirmed donation schedule.</li>
+                <li>The proposed schedule becomes the updated schedule only upon the requester's acceptance.</li>
+                <li>Donors and requesters are responsible for providing accurate scheduling information.</li>
+                <li>A confirmed rescheduled appointment does not guarantee that the actual donation will take place.</li>
+            </ul>
+            <p>Both parties are encouraged to communicate responsibly and review schedule updates through the system.</p>
+
+            <h5>8. DONATION RECORD MANAGEMENT</h5>
+            <p>LifeLink allows authorized Hospital Personnel to confirm completed donations and maintain donation history records.</p>
+            <p>Users acknowledge that:</p>
+            <ul>
+                <li>Only authorized Hospital Personnel should perform donation confirmation through their assigned accounts.</li>
+                <li>Donation records should reflect verified information.</li>
+                <li>Recorded donation history is used to support donor eligibility monitoring.</li>
+                <li>The system's records depend on the accuracy of the information entered by authorized users.</li>
+            </ul>
+            <p>LifeLink does not independently verify donation activities through external hospital databases or electronic medical records.</p>
+
+            <h5>9. NOTIFICATIONS AND THIRD-PARTY SERVICES</h5>
+            <p>LifeLink uses external technologies to support specific system functions. These include:</p>
+            <h6>A. Twilio API</h6>
+            <p>Used to send SMS notifications to registered mobile numbers of potential donors identified through the matching process.</p>
+            <h6>B. Gmail API</h6>
+            <p>Used for two purposes:</p>
+            <ul>
+                <li><strong>Account Verification and Authentication:</strong> Sends One-Time Passwords (OTPs) to registered Gmail addresses during account registration. The registered Gmail address also serves as the user's username for subsequent logins.</li>
+                <li><strong>Email Notifications:</strong> Serves as a backup channel for relevant system email notifications, subject to proper integration and configuration.</li>
+            </ul>
+            <h6>C. Leaflet.js and OpenStreetMap</h6>
+            <p>Used to display map information and support location-based features, including the display of hospital and donor barangay locations within Quezon City.</p>
+            <p>Users acknowledge that these services depend on external technologies and may occasionally experience interruptions, delays, or technical issues.</p>
+            <p>LifeLink cannot guarantee the immediate delivery of every SMS or email notification. The availability of third-party services may also depend on internet connectivity, proper configuration, and applicable service requirements.</p>
+
+            <h5>10. LOCATION-BASED FEATURES</h5>
+            <p>LifeLink uses registered barangay information as a general geographical reference to support localized donor matching within Quezon City.</p>
+            <p>The system also uses OpenStreetMap to display hospital and donor barangay locations.</p>
+            <p>Users acknowledge that:</p>
+            <ul>
+                <li>Location information should be accurate and updated.</li>
+                <li>Matching results depend on the completeness of registered location information.</li>
+                <li>Barangay information is used as a general location reference.</li>
+                <li>The system does not provide precise GPS-based distance calculations.</li>
+                <li>The system does not provide real-time donor tracking.</li>
+                <li>Location-based matching does not guarantee the physical availability of a donor.</li>
+            </ul>
+            <p>LifeLink's geographical coverage is limited to Quezon City and does not include donor matching in other cities or municipalities.</p>
+
+            <h5>11. PROHIBITED ACTIVITIES</h5>
+            <p>Users are prohibited from engaging in activities that may compromise the security, integrity, or intended use of LifeLink.</p>
+            <p>Prohibited activities include:</p>
+            <ul>
+                <li>Providing false or misleading personal information.</li>
+                <li>Creating fraudulent blood donation requests.</li>
+                <li>Impersonating another user or authorized personnel.</li>
+                <li>Accessing accounts or information without permission.</li>
+                <li>Sharing login credentials with unauthorized individuals.</li>
+                <li>Attempting to interfere with or damage system operations.</li>
+                <li>Misusing personal information obtained through the system.</li>
+                <li>Using the platform for harassment, fraudulent activities, or unauthorized purposes.</li>
+                <li>Submitting false donation confirmations or misleading donation history records.</li>
+            </ul>
+            <p>Violations may result in account restrictions, suspension, or other appropriate administrative action.</p>
+
+            <h5>12. PRIVACY AND PERSONAL INFORMATION</h5>
+            <p>LifeLink respects users' privacy and handles personal information in accordance with its Privacy Policy and applicable data privacy requirements, including Republic Act No. 10173, otherwise known as the Data Privacy Act of 2012.</p>
+            <p>By using the system, users acknowledge that certain personal information may be collected and processed to support:</p>
+            <ul>
+                <li>Account registration and authentication.</li>
+                <li>Donor profile management.</li>
+                <li>Blood request management.</li>
+                <li>Donor matching and eligibility monitoring.</li>
+                <li>SMS and email notifications.</li>
+                <li>Donation record management.</li>
+                <li>Authorized administrative and hospital personnel functions.</li>
+            </ul>
+            <p>For additional information regarding the collection, use, storage, and protection of personal information, users are encouraged to review the LifeLink Privacy Policy.</p>
+
+            <h5>13. SYSTEM AVAILABILITY AND LIMITATIONS</h5>
+            <p>LifeLink is an academic prototype developed for educational, testing, and demonstration purposes.</p>
+            <p>Users acknowledge the following limitations:</p>
+            <ul>
+                <li>The system is limited to Quezon City.</li>
+                <li>The system uses barangay information as a general location reference.</li>
+                <li>The system does not provide precise GPS-based distance calculations or real-time donor tracking.</li>
+                <li>Donor eligibility monitoring depends on donation history and information recorded in the system.</li>
+                <li>The system does not directly access official medical records.</li>
+                <li>A match or notification does not guarantee donor availability or completed donation.</li>
+                <li>SMS delivery depends on the configured SMS service, internet connectivity, sufficient service credits, and valid contact information.</li>
+                <li>Email notifications through Gmail API are subject to proper integration, configuration, and service availability.</li>
+                <li>The system does not directly integrate with hospital information systems, electronic medical records, or external hospital databases.</li>
+                <li>An internet connection is required to access the web-based application and its online services.</li>
+            </ul>
+            <p>The system may also experience technical errors, maintenance periods, or temporary interruptions.</p>
+            <p>LifeLink does not guarantee uninterrupted access or error-free operation of all system features.</p>
+
+            <h5>14. LIMITATION OF RESPONSIBILITY</h5>
+            <p>LifeLink is designed to assist users in coordinating blood donation requests. However, the platform does not control the actual availability, medical condition, or final eligibility of registered donors.</p>
+            <p>Users acknowledge that:</p>
+            <ul>
+                <li>Actual blood donation decisions remain voluntary.</li>
+                <li>Medical screening and final eligibility assessments must be performed by qualified healthcare personnel.</li>
+                <li>Users are responsible for the accuracy of the information they submit.</li>
+                <li>Requesters are responsible for monitoring their blood requests.</li>
+                <li>Donors are responsible for reviewing requests and responding according to their actual availability.</li>
+                <li>LifeLink does not guarantee that every blood donation request will be fulfilled.</li>
+            </ul>
+            <p>The system should not be relied upon as the sole means of obtaining blood during medical emergencies. Users should contact appropriate healthcare facilities or emergency services when immediate medical assistance is required.</p>
+
+            <h5>15. ACCOUNT SUSPENSION AND TERMINATION</h5>
+            <p>LifeLink reserves the right to restrict, suspend, or terminate accounts when necessary due to:</p>
+            <ul>
+                <li>Violations of these Terms and Conditions.</li>
+                <li>Fraudulent or misleading activities.</li>
+                <li>Unauthorized access or misuse of the platform.</li>
+                <li>Activities that compromise system security or other users' privacy.</li>
+                <li>Submission of false blood donation requests or records.</li>
+                <li>Other actions inconsistent with the intended purpose of the system.</li>
+            </ul>
+            <p>Account-related concerns may be raised with the designated project representative or authorized System Administrator.</p>
+
+            <h5>16. MODIFICATIONS TO THESE TERMS</h5>
+            <p>LifeLink reserves the right to revise or update these Terms and Conditions when necessary to reflect changes in system functionality, policies, or applicable requirements.</p>
+            <p>Updated versions will include a revised last updated date.</p>
+            <p>Users are encouraged to review these terms periodically to remain informed of any changes.</p>
+
+            <h5>17. GOVERNING LAW</h5>
+            <p>These Terms and Conditions shall be interpreted in accordance with applicable laws and regulations of the Republic of the Philippines.</p>
+            <p>Any concerns regarding the use of LifeLink shall be addressed in accordance with applicable legal requirements.</p>
+
+            <h5>18. CONTACT INFORMATION</h5>
+            <p>For questions, concerns, or clarifications regarding these Terms and Conditions, users may contact the designated project representative.</p>
+            <p><strong>Project Name:</strong> LifeLink – A Localized Blood Donor Matching and SMS Notification System<br>
+            <strong>Project Contact:</strong> laxamana.roxanne.gaborni@gmail.com<br>
+            <strong>Contact Number:</strong> 09947803847</p>
+
+            <h5>IMPORTANT NOTICE</h5>
+            <p>LifeLink is an academic prototype developed for educational and project demonstration purposes. It is not an official blood donation institution, hospital information system, or substitute for professional medical services.</p>
+            <p>The platform is intended to facilitate communication and coordination between potential blood donors and individuals requesting blood donations within Quezon City.</p>
+            <p>LifeLink does not guarantee donor availability, successful donor matching, actual blood donation, or medical eligibility. All actual blood donations remain subject to appropriate medical screening, evaluation, and verification by qualified healthcare personnel.</p>
+            <p>By accessing or using LifeLink, users acknowledge that they have read, understood, and agreed to these Terms and Conditions.</p>
+
+            <h5>REFERENCES</h5>
+            <ul>
+                <li>Department of Justice. (n.d.). Data Privacy. Republic of the Philippines. <a href="https://www.doj.gov.ph/md_data_privacy.html" target="_blank" rel="noopener">https://www.doj.gov.ph/md_data_privacy.html</a></li>
+                <li>National Privacy Commission. (2012). Republic Act No. 10173: Data Privacy Act of 2012. <a href="https://privacy.gov.ph/data-privacy-act/" target="_blank" rel="noopener">https://privacy.gov.ph/data-privacy-act/</a></li>
+                <li>National Privacy Commission. (2016). Implementing Rules and Regulations of Republic Act No. 10173, also known as the Data Privacy Act of 2012. <a href="https://privacy.gov.ph/implementing-rules-regulations-data-privacy-act-2012/" target="_blank" rel="noopener">https://privacy.gov.ph/implementing-rules-regulations-data-privacy-act-2012/</a></li>
+                <li>Republic of the Philippines. (1994). Republic Act No. 7719: National Blood Services Act of 1994. <a href="https://lawphil.net/statutes/repacts/ra1994/ra_7719_1994.html" target="_blank" rel="noopener">https://lawphil.net/statutes/repacts/ra1994/ra_7719_1994.html</a></li>
+                <li>Republic of the Philippines. (2000). Republic Act No. 8792: Electronic Commerce Act of 2000. <a href="https://issuances-library.senate.gov.ph/legislative%2Bissuances/Republic%20Act%20No.%208792" target="_blank" rel="noopener">https://issuances-library.senate.gov.ph/legislative%2Bissuances/Republic%20Act%20No.%208792</a></li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<!-- Privacy Policy Modal Dialog -->
+<div class="legal-modal-overlay" id="privacy-modal" hidden aria-hidden="true" role="dialog" aria-labelledby="privacy-modal-title">
+    <div class="legal-modal-card">
+        <div class="legal-modal-header">
+            <h2 class="legal-modal-title" id="privacy-modal-title">PRIVACY POLICY</h2>
+            <button type="button" class="legal-modal-close" id="close-privacy-modal" aria-label="Close Privacy Policy">&times;</button>
+        </div>
+        <div class="legal-modal-body">
+            <h3>LIFELINK</h3>
+            <h4>PRIVACY POLICY</h4>
+            <div class="doc-meta">
+                <strong>Effective Date:</strong> November 19, 2026 &nbsp;|&nbsp; <strong>Last Updated:</strong> November 19, 2026
+            </div>
+
+            <h5>1. INTRODUCTION</h5>
+            <p>Welcome to LifeLink: A Localized Blood Donor Matching and SMS Notification System.</p>
+            <p>LifeLink is an academic prototype developed as part of an Information Technology project. The system is designed to help connect individuals who need blood donors with potential donors within Quezon City through blood type compatibility, location-based matching, and notification features.</p>
+            <p>We recognize the importance of protecting personal information. This Privacy Policy explains what information LifeLink collects, how it is used, how it is stored, and what measures are taken to protect users' privacy.</p>
+            <p>This policy is guided by the principles of transparency, legitimate purpose, and proportionality under Republic Act No. 10173, otherwise known as the Data Privacy Act of 2012.</p>
+
+            <h5>2. INFORMATION WE COLLECT</h5>
+            <p>Depending on the user's role and activities within the system, LifeLink may collect the following information:</p>
+
+            <h6>A. Account Information</h6>
+            <ul>
+                <li>Full name</li>
+                <li>Mobile number</li>
+                <li>Gender</li>
+                <li>Birthday</li>
+                <li>Email address</li>
+                <li>Login credentials</li>
+            </ul>
+
+            <h6>B. Donor Information</h6>
+            <ul>
+                <li>Blood type</li>
+                <li>Barangay or registered location</li>
+                <li>Last blood donation date</li>
+                <li>Next eligible donation date, calculated based on the recorded last donation date</li>
+            </ul>
+
+            <h6>C. Requester Information</h6>
+            <ul>
+                <li>Name and contact information</li>
+                <li>Blood type needed</li>
+                <li>Requested blood donation details</li>
+                <li>Location or barangay associated with the request</li>
+            </ul>
+
+            <h6>D. System Activity Information</h6>
+            <ul>
+                <li>Account role</li>
+                <li>Donation request status</li>
+                <li>Donor response (Accept or Decline)</li>
+                <li>Relevant system transactions and activity records</li>
+            </ul>
+            <p>We only intend to collect information necessary for the system's intended functions.</p>
+
+            <h5>3. HOW WE USE YOUR INFORMATION</h5>
+            <p>The information collected by LifeLink is used for the following purposes:</p>
+            <ul>
+                <li>To create and manage user accounts.</li>
+                <li>To identify registered donors and requesters.</li>
+                <li>To determine blood type compatibility between donors and blood requests.</li>
+                <li>To identify potential donors based on their registered barangay or location.</li>
+                <li>To check donor availability based on recorded donation history and eligibility dates.</li>
+                <li>To send notifications regarding blood donation requests and relevant updates.</li>
+                <li>To allow donors to accept or decline donation requests.</li>
+                <li>To allow authorized hospital personnel to confirm completed donations.</li>
+                <li>To maintain and manage system records.</li>
+                <li>To support system testing, evaluation, and academic development.</li>
+            </ul>
+            <p>Personal information will not intentionally be used for purposes unrelated to the functions described in this policy.</p>
+
+            <h5>4. INFORMATION SHARING AND DISCLOSURE</h5>
+            <p>LifeLink may display or share relevant information with authorized users when necessary to perform its intended functions. This may include:</p>
+
+            <h6>A. Donors and Requesters</h6>
+            <p>Relevant information may be used to facilitate communication and donor matching between individuals involved in a blood donation request.</p>
+
+            <h6>B. Hospital Personnel</h6>
+            <p>Authorized hospital personnel may access relevant donation request information and confirm completed donations through their assigned accounts. Hospital Personnel accounts are created and managed by the System Administrator.</p>
+
+            <h6>C. System Administrators</h6>
+            <p>Authorized administrators may access account and system records when necessary for account management, monitoring, and system maintenance.</p>
+
+            <h6>D. Third-Party Services</h6>
+            <p>LifeLink uses or intends to use the following external technologies:</p>
+            <ul>
+                <li><strong>Twilio API</strong> – Used to send SMS notifications to registered mobile numbers.</li>
+                <li><strong>Gmail API</strong> – Used as a backup notification method and used to send One-Time Passwords (OTPs) for email verification during account registration and authentication.</li>
+                <li><strong>Leaflet.js and OpenStreetMap</strong> – Used to display map information and support location-based features.</li>
+            </ul>
+            <p>These technologies support specific system functions. Their use may involve the processing of information necessary to provide those services.</p>
+            <p>LifeLink does not intend to sell, rent, or commercially distribute users' personal information to third parties.</p>
+
+            <h5>5. DATA STORAGE AND SECURITY</h5>
+            <p>LifeLink takes reasonable measures to protect the information stored within the system against unauthorized access, disclosure, alteration, or loss. These measures may include:</p>
+            <ul>
+                <li>Account authentication and role-based access.</li>
+                <li>Restricted access to administrative and hospital personnel functions.</li>
+                <li>Secure handling of login credentials.</li>
+                <li>Database access restrictions.</li>
+                <li>Proper management of user information.</li>
+                <li>Monitoring of relevant system activities.</li>
+            </ul>
+            <p>However, no electronic system can guarantee absolute security. Users are encouraged to keep their login credentials confidential and avoid sharing their accounts with others.</p>
+
+            <h5>6. DATA RETENTION AND DELETION</h5>
+            <p>Personal information collected through LifeLink is intended to be retained only for as long as necessary to support the system's intended functions, testing, and academic requirements.</p>
+            <p>Information that is no longer necessary may be deleted or removed, subject to applicable requirements and the project's established data management procedures.</p>
+            <p>Requests concerning the correction or deletion of personal information may be directed to the designated project contact.</p>
+
+            <h5>7. USERS' DATA PRIVACY RIGHTS</h5>
+            <p>In accordance with the Data Privacy Act of 2012, users are entitled to applicable rights concerning their personal information, including:</p>
+            <ul>
+                <li><strong>Right to Be Informed</strong> – The right to know how and why personal information is collected and processed.</li>
+                <li><strong>Right to Access</strong> – The right to request access to personal information being processed.</li>
+                <li><strong>Right to Rectification</strong> – The right to request correction of inaccurate or incomplete information.</li>
+                <li><strong>Right to Object</strong> – The right to object to the processing of personal information, subject to applicable legal grounds and exceptions.</li>
+                <li><strong>Right to Erasure or Blocking</strong> – The right to request the removal or blocking of personal information under applicable conditions.</li>
+                <li><strong>Right to Data Portability</strong> – The right to obtain a copy of personal information in a structured and commonly used electronic format, when applicable.</li>
+                <li><strong>Right to File a Complaint</strong> – The right to raise concerns or file a complaint with the National Privacy Commission when appropriate.</li>
+            </ul>
+            <p>Users may exercise these rights by contacting the designated project representative.</p>
+
+            <h5>8. LOCATION INFORMATION</h5>
+            <p>LifeLink uses location information to support its localized donor matching functionality.</p>
+            <p>Users may provide their barangay, city, or map location to help identify potential donors within the system's coverage area.</p>
+            <p>Location information is used for matching and displaying relevant locations through the integrated mapping feature.</p>
+            <p>LifeLink does not implement precise real-time GPS tracking or continuous monitoring of users' physical movements.</p>
+
+            <h5>9. HEALTH-RELATED INFORMATION</h5>
+            <p>LifeLink collects limited health-related information, particularly blood type and last blood donation date, to support donor matching and eligibility date calculations.</p>
+            <p>The system's donor eligibility calculation uses a three-month interval from the recorded last blood donation date. This interval was based on the information and insights gathered from medical personnel respondents during the project's initial interviews and data-gathering activities.</p>
+            <p>This calculation serves as a system reference based on the findings gathered during the research phase. It does not replace professional medical assessment, donor screening, or confirmation by qualified healthcare personnel. Actual donor eligibility remains subject to proper medical evaluation and applicable blood donation guidelines.</p>
+
+            <h5>10. CHILDREN'S PRIVACY</h5>
+            <p>LifeLink is intended for individuals who are legally eligible to participate in blood donation activities.</p>
+            <p>Personal information belonging to minors should not be submitted for actual blood donation participation through the system without the appropriate legal basis and required parental or guardian involvement.</p>
+
+            <h5>11. CHANGES TO THIS PRIVACY POLICY</h5>
+            <p>LifeLink reserves the right to update or modify this Privacy Policy when necessary to reflect changes in system functionality, data collection practices, or applicable privacy requirements.</p>
+            <p>Any updates will be reflected in the revised version of this document, together with the corresponding last updated date.</p>
+            <p>Users are encouraged to review this policy periodically.</p>
+
+            <h5>12. CONTACT INFORMATION</h5>
+            <p>For questions, concerns, or requests regarding this Privacy Policy and the processing of personal information within LifeLink, users may contact the designated project representative.</p>
+            <p><strong>Project Name:</strong> LifeLink – A Localized Blood Donor Matching and SMS Notification System<br>
+            <strong>Project Contact:</strong> laxamana.roxanne.gaborni@gmail.com<br>
+            <strong>Contact Number:</strong> 09947803847</p>
+
+            <h5>IMPORTANT NOTICE</h5>
+            <p>LifeLink is an academic prototype developed for educational and project demonstration purposes. It is not an official blood donation institution, hospital information system, or substitute for professional medical services.</p>
+            <p>The system does not guarantee donor availability, actual blood donation, or medical eligibility. All actual blood donations remain subject to appropriate screening and verification by qualified healthcare professionals.</p>
+            <p>By using the system, users acknowledge that they have read and understood this Privacy Policy.</p>
+
+            <h5>REFERENCE</h5>
+            <ul>
+                <li>Data Privacy Act of 2012 (RA 10173) – National Privacy Commission</li>
+                <li>Implementing Rules and Regulations – National Privacy Commission</li>
+            </ul>
+        </div>
+    </div>
+</div>
 {% endblock %}
 
 {% block scripts %}
-<!-- Loads blood-type/barangay lookups and signup form behavior. -->
-<script src="{% static 'accounts/signup.js' %}"></script>
+<script>
+(function() {
+    'use strict';
+    // Password visibility toggle logic
+    document.querySelectorAll('.eye-toggle-span').forEach(function(toggle) {
+        toggle.addEventListener('click', function() {
+            var targetId = toggle.getAttribute('data-target');
+            var input = document.getElementById(targetId);
+            if (!input) return;
+            var isPass = input.type === 'password';
+            input.type = isPass ? 'text' : 'password';
+            toggle.classList.toggle('is-visible', isPass);
+        });
+        toggle.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                toggle.click();
+            }
+        });
+    });
+
+    // Terms and Conditions & Privacy Policy Modal logic
+    var termsModal = document.getElementById('terms-modal');
+    var privacyModal = document.getElementById('privacy-modal');
+    var linkTerms = document.getElementById('link-terms');
+    var linkPrivacy = document.getElementById('link-privacy');
+    var closeTermsBtn = document.getElementById('close-terms-modal');
+    var closePrivacyBtn = document.getElementById('close-privacy-modal');
+
+    function openModal(modal) {
+        if (!modal) return;
+        modal.hidden = false;
+        modal.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal(modal) {
+        if (!modal) return;
+        modal.hidden = true;
+        modal.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+    }
+
+    if (linkTerms) {
+        linkTerms.addEventListener('click', function(e) {
+            e.preventDefault();
+            openModal(termsModal);
+        });
+    }
+
+    if (linkPrivacy) {
+        linkPrivacy.addEventListener('click', function(e) {
+            e.preventDefault();
+            openModal(privacyModal);
+        });
+    }
+
+    if (closeTermsBtn) {
+        closeTermsBtn.addEventListener('click', function() {
+            closeModal(termsModal);
+        });
+    }
+
+    if (closePrivacyBtn) {
+        closePrivacyBtn.addEventListener('click', function() {
+            closeModal(privacyModal);
+        });
+    }
+
+    // Close when clicking on the semi-transparent dark overlay (outside modal card)
+    [termsModal, privacyModal].forEach(function(modal) {
+        if (!modal) return;
+        modal.addEventListener('click', function(e) {
+            if (e.target === modal) {
+                closeModal(modal);
+            }
+        });
+    });
+
+    // Close when pressing the Escape key
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            if (termsModal && !termsModal.hidden) closeModal(termsModal);
+            if (privacyModal && !privacyModal.hidden) closeModal(privacyModal);
+        }
+    });
+
+    // Client-side quick validation before submission
+    var form = document.getElementById('create-account-form');
+    var errorBanner = document.getElementById('form-error');
+
+    form.addEventListener('submit', function(e) {
+        var username = document.getElementById('id_username').value.trim();
+        var email = document.getElementById('id_email').value.trim();
+        var p1 = document.getElementById('id_password').value;
+        var p2 = document.getElementById('id_confirm_password').value;
+        var termsCheck = document.getElementById('id_terms');
+        var privacyCheck = document.getElementById('id_privacy');
+
+        if (!username || !email || !p1 || !p2) {
+            e.preventDefault();
+            errorBanner.textContent = 'Please fill in all fields.';
+            errorBanner.hidden = false;
+            return;
+        }
+
+        if (p1.length < 8) {
+            e.preventDefault();
+            errorBanner.textContent = 'Password must be at least 8 characters long.';
+            errorBanner.hidden = false;
+            return;
+        }
+
+        if (p1 !== p2) {
+            e.preventDefault();
+            errorBanner.textContent = 'Passwords do not match.';
+            errorBanner.hidden = false;
+            return;
+        }
+
+        if (!termsCheck || !termsCheck.checked || !privacyCheck || !privacyCheck.checked) {
+            e.preventDefault();
+            errorBanner.textContent = 'You must agree to the Terms & Conditions and Privacy Policy to create an account.';
+            errorBanner.hidden = false;
+            return;
+        }
+    });
+})();
+</script>
 {% endblock %}
