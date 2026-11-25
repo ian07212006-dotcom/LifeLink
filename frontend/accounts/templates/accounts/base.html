@@ -8,7 +8,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}LifeLink{% endblock %}</title>
-    <link rel="stylesheet" href="{% static 'accounts/style.css' %}">
+    <link rel="stylesheet" href="{% static 'accounts/style.css' %}?v={% now 'U' %}">
 </head>
 <body>
     <!-- Shared top navigation for login, signup, and password pages. -->

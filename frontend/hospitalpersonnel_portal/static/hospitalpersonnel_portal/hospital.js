@@ -36,9 +36,10 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
 
+        const reasonGroup = dialog.querySelector('.hp-reason-group');
         const reason = dialog.querySelector('.hp-reason');
         dialog.addEventListener('close', function () {
-            reason.classList.remove('is-invalid');
+            if (reason) reason.classList.remove('is-invalid');
         });
 
         // 2. Verify buttons only exist on pending transactions.
@@ -46,10 +47,20 @@ document.addEventListener('DOMContentLoaded', function () {
             button.addEventListener('click', function () {
                 const kind = button.dataset.verify;
 
-                if (kind === 'failed' && !reason.value.trim()) {
-                    reason.classList.add('is-invalid');
-                    reason.focus();
-                    return;
+                if (kind === 'failed') {
+                    if (reason && !reason.value.trim()) {
+                        reason.classList.add('is-invalid');
+                        reason.focus();
+                        return;
+                    }
+                    if (reason) {
+                        reason.disabled = false;
+                    }
+                } else if (kind === 'success') {
+                    if (reason) {
+                        reason.classList.remove('is-invalid');
+                        reason.disabled = true;
+                    }
                 }
 
                 pendingForm = dialog.querySelector('form');
@@ -63,9 +74,14 @@ document.addEventListener('DOMContentLoaded', function () {
             });
         });
 
-        reason.addEventListener('input', function () {
-            reason.classList.remove('is-invalid');
-        });
+        if (reason) {
+            reason.addEventListener('change', function () {
+                reason.classList.remove('is-invalid');
+            });
+            reason.addEventListener('input', function () {
+                reason.classList.remove('is-invalid');
+            });
+        }
     });
 
     // Confirmation card
@@ -90,5 +106,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
     confirmCard.addEventListener('close', function () {
         confirmOk.disabled = false;
+        if (pendingForm) {
+            const r = pendingForm.querySelector('.hp-reason');
+            if (r) r.disabled = false;
+        }
     });
 });

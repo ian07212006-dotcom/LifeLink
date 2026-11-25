@@ -143,7 +143,7 @@ class EmailOTPWorkflowTests(TestCase):
 
         verify_resp = self.client.post('/verify-email/', {'code': expected_code})
         self.assertEqual(verify_resp.status_code, 302)
-        self.assertIn('/password/', verify_resp.url)
+        self.assertIn('/register-as/', verify_resp.url)
 
         active_entry.refresh_from_db()
         self.assertTrue(active_entry.is_used, "Verified OTP must be marked as used")
@@ -328,3 +328,135 @@ class EmailOTPWorkflowTests(TestCase):
         })
         self.assertContains(reuse_resp, 'No active verification code found')
         print("PASS: Change Password Email OTP full workflow verified.")
+
+    @patch('secrets.randbelow', return_value=5678)
+    def test_04_revised_registration_flow_donor(self, mock_rand):
+        """4. Test the revised registration flow for Donor: Create Account -> OTP -> Register As -> Donor Form."""
+        test_email = 'newdonor@example.com'
+        test_username = 'newdonoruser'
+        test_password = 'SecurePassword123!'
+        expected_code = str(5678 + 1000)
+
+        # Step 1: Create Account (Username, Email, Password, Confirm Password)
+        signup_resp = self.client.post('/signup/', {
+            'username': test_username,
+            'email': test_email,
+            'password': test_password,
+            'confirm_password': test_password,
+            'terms': 'on',
+            'privacy': 'on',
+        }, follow=False)
+        self.assertEqual(signup_resp.status_code, 302)
+        self.assertIn('/verify-email/', signup_resp.url)
+
+        # Step 2: Email Verification
+        verify_resp = self.client.post('/verify-email/', {'code': expected_code}, follow=False)
+        self.assertEqual(verify_resp.status_code, 302)
+        self.assertIn('/register-as/', verify_resp.url)
+
+        # Step 3: Register As page accessible
+        reg_as_resp = self.client.get('/register-as/')
+        self.assertEqual(reg_as_resp.status_code, 200)
+        self.assertContains(reg_as_resp, 'REGISTER AS:')
+        self.assertContains(reg_as_resp, 'Donor')
+        self.assertContains(reg_as_resp, 'Requester')
+
+        # Step 4: Donor Form page accessible
+        donor_form_resp = self.client.get('/register/donor/')
+        self.assertEqual(donor_form_resp.status_code, 200)
+        self.assertContains(donor_form_resp, 'Registering as:')
+        self.assertContains(donor_form_resp, 'Donor')
+        self.assertContains(donor_form_resp, 'First Name:')
+        self.assertContains(donor_form_resp, 'Surname:')
+
+        # Step 5: Submit Donor personal information form
+        reg_post_resp = self.client.post('/register/donor/', {
+            'first_name': 'Ana',
+            'surname': 'Reyes',
+            'middle_initial': 'C',
+            'sex': 'Female',
+            'barangay': 'Batasan Hills',
+            'blood_type': str(self.blood_type.id),
+            'birthdate': '1998-04-20',
+            'phone': '09179998877',
+        }, follow=False)
+        self.assertEqual(reg_post_resp.status_code, 302)
+        self.assertIn('/login/?registered=1', reg_post_resp.url)
+
+        # Step 6: Verify User, AccountProfile, DonorProfile created with matching data
+        donor_user = self.User.objects.filter(username=test_username).first()
+        self.assertIsNotNone(donor_user)
+        self.assertEqual(donor_user.email, test_email)
+        self.assertEqual(donor_user.account_profile.role, 'donor')
+        self.assertEqual(donor_user.account_profile.first_name, 'Ana')
+        self.assertEqual(donor_user.account_profile.surname, 'Reyes')
+        self.assertEqual(donor_user.account_profile.middle_initial, 'C')
+        self.assertEqual(donor_user.account_profile.sex, 'Female')
+        self.assertEqual(donor_user.account_profile.barangay, 'Batasan Hills')
+        self.assertEqual(donor_user.donor_profile.blood_type.code, 'O+')
+
+        # Step 7: Verify login with username and password
+        auth_by_username = authenticate(username=test_username, password=test_password)
+        self.assertIsNotNone(auth_by_username)
+
+        # Step 8: Verify login with email and password via login_page
+        login_resp = self.client.post('/login/', {
+            'username': test_email,
+            'password': test_password,
+        }, follow=False)
+        self.assertEqual(login_resp.status_code, 302)
+        print("PASS: Revised Donor Registration Flow verified.")
+
+    @patch('secrets.randbelow', return_value=8765)
+    def test_05_revised_registration_flow_requester(self, mock_rand):
+        """5. Test the revised registration flow for Requester: Create Account -> OTP -> Register As -> Requester Form."""
+        test_email = 'newrequester@example.com'
+        test_username = 'newrequesteruser'
+        test_password = 'SecurePassword456!'
+        expected_code = str(8765 + 1000)
+
+        # Step 1: Create Account
+        signup_resp = self.client.post('/signup/', {
+            'username': test_username,
+            'email': test_email,
+            'password': test_password,
+            'confirm_password': test_password,
+            'terms': 'on',
+            'privacy': 'on',
+        }, follow=False)
+        self.assertEqual(signup_resp.status_code, 302)
+
+        # Step 2: Email Verification
+        verify_resp = self.client.post('/verify-email/', {'code': expected_code}, follow=False)
+        self.assertEqual(verify_resp.status_code, 302)
+        self.assertIn('/register-as/', verify_resp.url)
+
+        # Step 3: Requester Form page
+        req_form_resp = self.client.get('/register/requester/')
+        self.assertEqual(req_form_resp.status_code, 200)
+        self.assertContains(req_form_resp, 'Requester')
+
+        # Step 4: Submit personal info via /api/register/
+        api_reg_resp = self.client.post('/api/register/', {
+            'first_name': 'Marco',
+            'surname': 'Santos',
+            'middle_initial': 'P',
+            'sex': 'Male',
+            'barangay': 'Batasan Hills',
+            'birthdate': '1992-11-10',
+            'phone': '09181112233',
+            'role': 'requester',
+            'blood_type_id': str(self.blood_type.id),
+        }, content_type='application/json')
+        self.assertEqual(api_reg_resp.status_code, 201)
+
+        # Step 5: Verify User, AccountProfile, RequesterProfile created
+        req_user = self.User.objects.filter(username=test_username).first()
+        self.assertIsNotNone(req_user)
+        self.assertEqual(req_user.email, test_email)
+        self.assertEqual(req_user.account_profile.role, 'requester')
+        self.assertEqual(req_user.account_profile.first_name, 'Marco')
+        self.assertEqual(req_user.account_profile.surname, 'Santos')
+        self.assertEqual(req_user.requester_profile.requester_type, 'patient')
+
+        print("PASS: Revised Requester Registration Flow verified.")

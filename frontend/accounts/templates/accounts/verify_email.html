@@ -4,15 +4,145 @@
 {% block title %}Verify Email | LifeLink{% endblock %}
 
 {% block card %}
-<!-- Email Verification Card: Replicated exactly from the design reference screenshot -->
+<!-- Email Verification Card: Step 2 of revised registration flow -->
 <section class="card verify-card">
+    <style>
+        .card.verify-card {
+            width: min(360px, 92vw) !important;
+            max-width: 360px !important;
+            height: 500px !important;
+            min-height: 500px !important;
+            margin: max(20px, calc(50vh - 250px)) auto !important;
+            padding: 34px 22px 30px !important;
+            background: #fdeed4 !important;
+            border-radius: 30px !important;
+            box-shadow: 0 6px 12px gray !important;
+            display: flex !important;
+            flex-direction: column !important;
+            box-sizing: border-box !important;
+            overflow: visible !important;
+            text-align: center !important;
+        }
+        .verify-card .verify-title {
+            margin: 20px 0 14px !important;
+            font-size: 24px !important;
+            font-weight: 700 !important;
+            color: #d14d72 !important;
+            line-height: 1.25 !important;
+            letter-spacing: 0.5px !important;
+            text-align: center !important;
+        }
+        .verify-card .verify-subtitle {
+            margin: 0 0 24px !important;
+            font-size: 13.5px !important;
+            color: #535353 !important;
+            line-height: 1.45 !important;
+            text-align: center !important;
+        }
+        .verify-card .verify-code-inputs {
+            display: flex !important;
+            justify-content: center !important;
+            gap: 12px !important;
+            margin: 0 auto 12px !important;
+            width: 100% !important;
+        }
+        .verify-card .verify-digit {
+            width: 52px !important;
+            height: 56px !important;
+            padding: 0 !important;
+            font-size: 26px !important;
+            font-weight: 700 !important;
+            text-align: center !important;
+            background: #ffffff !important;
+            border: 1px solid #777777 !important;
+            border-radius: 10px !important;
+            box-sizing: border-box !important;
+            color: #d14d72 !important;
+            outline: none !important;
+            transition: border-color 0.2s, box-shadow 0.2s !important;
+        }
+        .verify-card .verify-digit:focus {
+            border-color: #d14d72 !important;
+            box-shadow: 0 0 0 3px rgba(209, 77, 114, 0.25) !important;
+        }
+        .verify-card .verify-resend-row {
+            display: flex !important;
+            justify-content: flex-end !important;
+            width: 244px !important;
+            margin: 0 auto 32px !important;
+        }
+        .verify-card .verify-resend-btn {
+            background: none !important;
+            border: none !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            width: auto !important;
+            box-shadow: none !important;
+            font-size: 13px !important;
+            color: #555555 !important;
+            cursor: default !important;
+            text-decoration: none !important;
+        }
+        .verify-card .verify-resend-btn.is-active {
+            color: #d14d72 !important;
+            font-weight: 600 !important;
+            cursor: pointer !important;
+            text-decoration: underline !important;
+        }
+        .verify-card button[type="submit"].verify-submit-btn {
+            display: block !important;
+            width: 68% !important;
+            height: 42px !important;
+            margin: 0 auto !important;
+            padding: 0 !important;
+            background: #d14d72 !important;
+            color: #ffffff !important;
+            font-family: inherit !important;
+            font-size: 16px !important;
+            font-weight: 700 !important;
+            border: none !important;
+            border-radius: 22px !important;
+            box-shadow: 0 4px 10px rgba(209, 77, 114, 0.28) !important;
+            cursor: pointer !important;
+            transition: background 0.2s, transform 0.15s !important;
+        }
+        .verify-card button[type="submit"].verify-submit-btn:hover {
+            background: #b83d5f !important;
+            transform: translateY(-2px) !important;
+        }
+        /* SOLID RED Error message */
+        .verify-card .error-banner,
+        .verify-card .verify-error {
+            margin: 0 0 12px !important;
+            padding: 6px 10px !important;
+            background: #fff5f5 !important;
+            border: 1px solid #ff0000 !important;
+            border-radius: 8px !important;
+            color: #ff0000 !important; /* SOLID RED */
+            font-size: 12.5px !important;
+            font-weight: 700 !important;
+            text-align: center !important;
+        }
+        .verify-card .success-banner,
+        .verify-card .verify-success {
+            margin: 0 0 12px !important;
+            padding: 6px 10px !important;
+            background: #e8f5e9 !important;
+            border: 1px solid #c8e6c9 !important;
+            border-radius: 8px !important;
+            color: #2e7d32 !important;
+            font-size: 12.5px !important;
+            text-align: center !important;
+        }
+    </style>
+
     <h2 class="verify-title">ENTER YOUR<br>VERIFICATION CODE</h2>
 
     <p class="verify-subtitle">We’ve sent a verification code at your email. Kindly put the 4 digit code below:</p>
 
     <!-- Error/Success feedback area -->
-    <p class="error verify-error" id="verify-error" role="alert" {% if not error %}hidden{% endif %}>{{ error }}</p>
-    <p class="verify-success" id="verify-success" role="status" {% if not success %}hidden{% endif %}>{{ success }}</p>
+    <p class="error-banner verify-error" id="verify-error" role="alert" {% if not error %}hidden{% endif %}>{{ error }}</p>
+    <p class="success-banner verify-success" id="verify-success" role="status" {% if not success %}hidden{% endif %}>{{ success }}</p>
 
     <form id="verify-form" method="post" action="{% url 'verify_email' %}">
         {% csrf_token %}
@@ -39,4 +169,3 @@
 {% block scripts %}
 <script src="{% static 'accounts/verify_email.js' %}"></script>
 {% endblock %}
-

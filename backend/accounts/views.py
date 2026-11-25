@@ -53,27 +53,32 @@ def register(request):
 
     # Security check: Ensure email verification was completed prior to registration
     verified_email = request.session.get('signup_verified_email') or request.session.get('signup_email')
-    req_email = payload.get('email', '').strip().lower()
+    req_email = (payload.get('email', '') or verified_email or '').strip().lower()
     if (
         not request.session.get('signup_verified')
         or not verified_email
-        or verified_email.strip().lower() != req_email
+        or (payload.get('email') and verified_email.strip().lower() != payload.get('email', '').strip().lower())
     ):
         return JsonResponse(
             {'error': {'code': 'unverified_email', 'message': 'Please verify your email address before creating an account.'}},
             status=403,
         )
 
-    full_name = payload.get('full_name', '')
     first_name = payload.get('first_name', '')
     surname = payload.get('surname', '')
     middle_initial = payload.get('middle_initial', '')
+    full_name = payload.get('full_name', '')
+    if not full_name:
+        name_parts = [p.strip() for p in [first_name, middle_initial, surname] if isinstance(p, str) and p.strip()]
+        full_name = ' '.join(name_parts)
+
     birthdate_str = payload.get('birthdate', '')
-    sex = payload.get('sex', '')
-    email = payload.get('email', '')
-    phone_number = payload.get('phone_number', '')
+    sex = payload.get('sex', '') or payload.get('gender', 'Male')
+    email = req_email
+    phone_number = payload.get('phone_number', '') or payload.get('phone', '')
     barangay = payload.get('barangay', '')
-    password = payload.get('password', '')
+    password = payload.get('password', '') or request.session.get('signup_password', '')
+    username = payload.get('username', '').strip() or request.session.get('signup_username', '').strip()
     role = payload.get('role', '').strip().lower() or 'donor'
     errors = {}
 
@@ -110,12 +115,12 @@ def register(request):
     requester_profile_data = None
     donor_profile_data = None
     if role == AccountProfile.Role.REQUESTER:
-        requester_type = payload.get('requester_type', '')
+        requester_type = payload.get('requester_type', '') or 'patient'
         relationship = payload.get('relationship_to_patient', '')
-        if not isinstance(requester_type, str) or requester_type not in RequesterProfile.RequesterType.values:
-            errors['requester_type'] = ['Choose either "patient" or "representative".']
+        if requester_type not in RequesterProfile.RequesterType.values:
+            requester_type = 'patient'
         if not isinstance(relationship, str):
-            errors['relationship_to_patient'] = ['Enter a text value.']
+            relationship = ''
         else:
             relationship = relationship.strip()
             if len(relationship) > 100:
@@ -124,7 +129,7 @@ def register(request):
                 errors['relationship_to_patient'] = ['Enter the requester’s relationship to the patient.']
         requester_profile_data = {
             'requester_type': requester_type,
-            'relationship_to_patient': relationship if isinstance(relationship, str) else '',
+            'relationship_to_patient': relationship,
         }
     elif role == AccountProfile.Role.DONOR:
         blood_type_id = payload.get('blood_type_id')
@@ -173,8 +178,9 @@ def register(request):
 
     try:
         with transaction.atomic():
+            final_username = username if username else email
             user = User.objects.create_user(
-                username=email,
+                username=final_username,
                 email=email,
                 password=password,
             )
@@ -246,6 +252,8 @@ def register(request):
             request.session.pop('signup_verified', None)
             request.session.pop('signup_verified_email', None)
             request.session.pop('signup_email', None)
+            request.session.pop('signup_username', None)
+            request.session.pop('signup_password', None)
             request.session.pop('signup_draft', None)
     except IntegrityError:
         return JsonResponse(

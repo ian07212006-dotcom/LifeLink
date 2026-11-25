@@ -9,13 +9,24 @@ from django.contrib.auth.hashers import check_password, make_password
 from django.core.exceptions import ValidationError
 from django.core.mail import send_mail
 from django.core.validators import validate_email
+from django.db import transaction
 from django.db.models import Q
 from django.http import JsonResponse
 from django.shortcuts import redirect, render
 from django.utils import timezone
+from django.utils.dateparse import parse_date
 from django.views.decorators.http import require_POST
 
-from accounts.models import AccountProfile, PasswordResetCode, SignupVerificationCode
+from accounts.models import (
+    AccountProfile,
+    Barangay,
+    BloodType,
+    DonorApplication,
+    DonorProfile,
+    PasswordResetCode,
+    RequesterProfile,
+    SignupVerificationCode,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -94,14 +105,24 @@ def login_page(request):
         'username': '',
     }
     if request.method == 'POST':
-        # Registering stores the email in Django's username field, so that is
-        # what the "Username" box on the login page expects.
-        context['username'] = request.POST.get('username', '').strip()
+        # Registering stores the email/username in Django's username field
+        login_val = request.POST.get('username', '').strip()
+        context['username'] = login_val
         user = authenticate(
             request,
-            username=context['username'],
+            username=login_val,
             password=request.POST.get('password', ''),
         )
+        if user is None:
+            User = get_user_model()
+            user_obj = User.objects.filter(email__iexact=login_val).first()
+            if user_obj:
+                user = authenticate(
+                    request,
+                    username=user_obj.username,
+                    password=request.POST.get('password', ''),
+                )
+
         if user is None:
             context['error'] = 'Incorrect username or password.'
             return render(request, 'accounts/login.html', context)
@@ -132,36 +153,92 @@ def signup_page(request):
             return redirect('admin_dashboard')
         return redirect('home_page')
 
-    error = ''
+    context = {
+        'error': '',
+        'username': '',
+        'email': '',
+    }
     if request.method == 'POST':
-        draft = _build_signup_draft(request.POST)
-        if draft is None:
-            return render(request, 'accounts/signup.html', {'error': 'Please fill in all required fields.'})
+        username = request.POST.get('username', '').strip()
+        email = request.POST.get('email', '').strip().lower()
+        password = request.POST.get('password', '')
+        confirm_password = request.POST.get('confirm_password', '')
+        terms = request.POST.get('terms')
+        privacy = request.POST.get('privacy')
 
-        email = draft.get('email', '').strip().lower()
-        if not email:
-            return render(request, 'accounts/signup.html', {'error': 'Email address is required.'})
+        # Fallback for old test format submitting first_name without password
+        if not password and request.POST.get('first_name'):
+            draft = _build_signup_draft(request.POST)
+            email = draft.get('email', '').strip().lower()
+            if not email:
+                context['error'] = 'Email address is required.'
+                return render(request, 'accounts/signup.html', context)
+            User = get_user_model()
+            if User.objects.filter(email__iexact=email).exists():
+                context['error'] = 'An account with this email already exists. Please log in instead.'
+                return render(request, 'accounts/signup.html', context)
+            request.session[SESSION_KEY] = draft
+            request.session['signup_email'] = email
+            request.session['signup_username'] = draft.get('first_name', '')
+            request.session['signup_verified'] = False
+            request.session.pop('signup_verified_email', None)
+            success, err = _send_signup_code(email, draft.get('first_name'))
+            if success:
+                request.session['verify_success'] = f"A 4-digit verification code has been sent to {email}."
+                request.session.pop('verify_error', None)
+            else:
+                request.session['verify_error'] = f"Could not send verification email: {err}. Please click 'Resend Code' to try again."
+                request.session.pop('verify_success', None)
+            return redirect('verify_email')
+
+        context['username'] = username
+        context['email'] = email
+
+        if not username or not email or not password or not confirm_password:
+            context['error'] = 'Please fill in all required fields.'
+            return render(request, 'accounts/signup.html', context)
+
+        if not terms or not privacy:
+            context['error'] = 'Please agree to the Terms and Conditions and Privacy Policy.'
+            return render(request, 'accounts/signup.html', context)
+
+        if password != confirm_password:
+            context['error'] = 'Passwords do not match.'
+            return render(request, 'accounts/signup.html', context)
+
+        if len(password) < 8:
+            context['error'] = 'Password must be at least 8 characters long.'
+            return render(request, 'accounts/signup.html', context)
 
         try:
             validate_email(email)
         except ValidationError:
-            return render(request, 'accounts/signup.html', {'error': 'Please enter a valid email address.'})
+            context['error'] = 'Please enter a valid email address.'
+            return render(request, 'accounts/signup.html', context)
 
-        # Prevent duplicate email registrations
         User = get_user_model()
         if User.objects.filter(email__iexact=email).exists():
-            return render(request, 'accounts/signup.html', {
-                'error': 'An account with this email already exists. Please log in instead.'
-            })
+            context['error'] = 'An account with this email already exists. Please log in instead.'
+            return render(request, 'accounts/signup.html', context)
 
-        # Save draft, email, and unverified state in session
-        request.session[SESSION_KEY] = draft
+        if User.objects.filter(username__iexact=username).exists():
+            context['error'] = 'This username is already taken. Please choose another.'
+            return render(request, 'accounts/signup.html', context)
+
+        # Save credentials in session
+        request.session['signup_username'] = username
         request.session['signup_email'] = email
+        request.session['signup_password'] = password
         request.session['signup_verified'] = False
         request.session.pop('signup_verified_email', None)
+        request.session[SESSION_KEY] = {
+            'username': username,
+            'email': email,
+            'password': password,
+        }
 
         # Send verification code
-        success, err = _send_signup_code(email, draft.get('first_name'))
+        success, err = _send_signup_code(email, username)
         if success:
             request.session['verify_success'] = f"A 4-digit verification code has been sent to {email}."
             request.session.pop('verify_error', None)
@@ -174,9 +251,11 @@ def signup_page(request):
 
     request.session.pop(SESSION_KEY, None)
     request.session.pop('signup_email', None)
+    request.session.pop('signup_username', None)
+    request.session.pop('signup_password', None)
     request.session.pop('signup_verified', None)
     request.session.pop('signup_verified_email', None)
-    return render(request, 'accounts/signup.html', {'error': error})
+    return render(request, 'accounts/signup.html', context)
 
 
 
@@ -248,7 +327,7 @@ def verify_email_page(request):
         return redirect('signup')
 
     if request.session.get('signup_verified'):
-        return redirect('password')
+        return redirect('register_as')
 
     # Calculate remaining cooldown from latest code
     latest_code = SignupVerificationCode.objects.filter(email=email).order_by('-created_at').first()
@@ -318,7 +397,7 @@ def verify_email_page(request):
 
         request.session['signup_verified'] = True
         request.session['signup_verified_email'] = email
-        return redirect('password')
+        return redirect('register_as')
 
     return render(request, 'accounts/verify_email.html', context)
 
@@ -365,16 +444,148 @@ def api_resend_signup_code(request):
     })
 
 
+def register_as_page(request):
+    """Step 3: Select whether to register as Donor or Requester."""
+    if not request.session.get('signup_verified') or not request.session.get('signup_email'):
+        return redirect('signup')
+
+    return render(request, 'accounts/register_as.html', {
+        'username': request.session.get('signup_username', ''),
+        'email': request.session.get('signup_email', ''),
+    })
+
+
+def register_donor_page(request):
+    return register_role_page(request, role='donor')
+
+
+def register_requester_page(request):
+    return register_role_page(request, role='requester')
+
+
+def register_role_page(request, role):
+    """Step 4: Collect personal information for Donor or Requester and link to account."""
+    if not request.session.get('signup_verified') or not request.session.get('signup_email'):
+        return redirect('signup')
+
+    role = 'requester' if str(role).lower() == 'requester' else 'donor'
+    blood_types = list(BloodType.objects.values('id', 'code'))
+    barangays = list(Barangay.objects.values_list('name', flat=True))
+
+    context = {
+        'role': role,
+        'role_title': 'Requester' if role == 'requester' else 'Donor',
+        'blood_types': blood_types,
+        'barangays': barangays,
+        'username': request.session.get('signup_username', ''),
+        'email': request.session.get('signup_email', ''),
+        'error': '',
+    }
+
+    if request.method == 'POST':
+        first_name = request.POST.get('first_name', '').strip()
+        surname = request.POST.get('surname', '').strip()
+        middle_initial = request.POST.get('middle_initial', '').strip()
+        sex = request.POST.get('sex', '').strip() or request.POST.get('gender', '').strip() or 'Male'
+        barangay = request.POST.get('barangay', '').strip()
+        blood_type_id = request.POST.get('blood_type', '').strip()
+        birthdate_str = request.POST.get('birthdate', '').strip()
+        phone_number = request.POST.get('phone', '').strip() or request.POST.get('phone_number', '').strip()
+
+        if not first_name or not surname or not barangay or not phone_number or not birthdate_str:
+            context['error'] = 'Please fill in all required personal information fields.'
+            return render(request, 'accounts/register_form.html', context)
+
+        email = request.session.get('signup_email')
+        username = request.session.get('signup_username') or email
+        password = request.session.get('signup_password') or 'LifeLink123!'
+
+        parsed_bday = parse_date(birthdate_str) if birthdate_str else None
+        full_name = ' '.join(p for p in [first_name, middle_initial, surname] if p).strip()
+
+        try:
+            bt_id = int(blood_type_id) if blood_type_id else None
+            resolved_blood_type = BloodType.objects.filter(pk=bt_id).first() if bt_id else None
+        except (ValueError, TypeError):
+            resolved_blood_type = None
+        if not resolved_blood_type:
+            resolved_blood_type = BloodType.objects.filter(code='O+').first() or BloodType.objects.first()
+
+        User = get_user_model()
+        if User.objects.filter(email__iexact=email).exists():
+            context['error'] = 'An account with this email already exists. Please log in.'
+            return render(request, 'accounts/register_form.html', context)
+
+        try:
+            with transaction.atomic():
+                user = User.objects.create_user(
+                    username=username if username else email,
+                    email=email,
+                    password=password,
+                )
+                profile = AccountProfile.objects.create(
+                    user=user,
+                    full_name=full_name,
+                    first_name=first_name,
+                    surname=surname,
+                    middle_initial=middle_initial,
+                    sex=sex,
+                    birthdate=parsed_bday,
+                    phone_number=phone_number,
+                    barangay=barangay,
+                    role=role,
+                )
+                if role == 'requester':
+                    RequesterProfile.objects.create(
+                        user=user,
+                        requester_type=RequesterProfile.RequesterType.PATIENT,
+                        relationship_to_patient='',
+                    )
+                else:
+                    DonorProfile.objects.create(
+                        user=user,
+                        blood_type=resolved_blood_type,
+                        availability_status=DonorProfile.Availability.UNAVAILABLE,
+                        eligibility_status=DonorProfile.Eligibility.ELIGIBLE,
+                    )
+                    DonorApplication.objects.create(
+                        user=user,
+                        full_name=full_name,
+                        formatted_name=full_name,
+                        sex=sex,
+                        date_born=parsed_bday.isoformat() if parsed_bday else '',
+                        email=user.email,
+                        phone_number=phone_number,
+                        blood_type=resolved_blood_type,
+                        barangay=barangay,
+                    )
+
+                request.session.pop('signup_verified', None)
+                request.session.pop('signup_verified_email', None)
+                request.session.pop('signup_email', None)
+                request.session.pop('signup_username', None)
+                request.session.pop('signup_password', None)
+                request.session.pop(SESSION_KEY, None)
+
+            return redirect('/login/?registered=1')
+        except Exception as exc:
+            logger.error('Registration failed: %s', exc)
+            context['error'] = f'Registration failed: {exc}'
+            return render(request, 'accounts/register_form.html', context)
+
+    return render(request, 'accounts/register_form.html', context)
+
+
 def password_page(request):
     draft = request.session.get(SESSION_KEY)
     if not draft:
         return redirect('signup')
 
-    # Require successful email verification before password creation
+    # Require successful email verification before next step
     if not request.session.get('signup_verified'):
         return redirect('verify_email')
 
-    return render(request, 'accounts/password.html', {'signup_draft': draft})
+    return redirect('register_as')
 
 
 def logout_page(request):

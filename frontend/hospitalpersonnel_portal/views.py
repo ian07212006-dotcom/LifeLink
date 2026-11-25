@@ -15,6 +15,20 @@ TAB_STATUS = {
 }
 TAB_BY_STATUS = {status: tab for tab, status in TAB_STATUS.items()}
 
+FAILURE_REASONS = [
+    "Failed Medical Screening",
+    "Donor Did Not Arrive",
+    "Temporary Medical Deferral",
+    "Incomplete Medical Requirements",
+    "Requester Did Not Arrive",
+    "Patient's Condition Changed",
+    "Request Already Fulfilled",
+    "Blood Unit Failed Compatibility Testing",
+    "Hospital Scheduling Conflict",
+    "Equipment or Facility Issue",
+    "Donation Postponed by Hospital",
+]
+
 
 @login_required
 def hospital_dashboard(request):
@@ -107,4 +121,5 @@ def hospital_dashboard(request):
         'entries': entries,
         'active_tab': active_tab,
         'pending_count': pending_count,
+        'failure_reasons': FAILURE_REASONS,
     })
