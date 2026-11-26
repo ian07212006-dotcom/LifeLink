@@ -593,6 +593,11 @@ def logout_page(request):
     logout(request)
     return redirect('landing')
 
+def restricted_page(request):
+    """Show the "Denied" page. The backend decides when to send someone here and can
+    give a different reason with: render(request, 'accounts/restricted.html', {'message': '...'})."""
+    return render(request, 'accounts/restricted.html')
+
 
 def change_password_page(request):
     """Figma Change Password page: user enters registered email, new password, and 4-digit code."""

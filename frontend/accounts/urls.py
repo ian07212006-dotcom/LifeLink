@@ -16,4 +16,5 @@ urlpatterns = [
     path('api/send-reset-code/', views.api_send_reset_code, name='send_reset_code'),
     path('api/resend-signup-code/', views.api_resend_signup_code, name='resend_signup_code'),
     path('logout/', views.logout_page, name='logout'),
+    path('restricted/', views.restricted_page, name='restricted'),
 ]

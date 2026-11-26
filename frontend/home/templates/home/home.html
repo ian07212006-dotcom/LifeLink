@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'home/style.css' %}?v=1">
+    <link rel="stylesheet" href="{% static 'home/style.css' %}?v=2">
 </head>
 <body>
     <header class="home-nav">
@@ -46,21 +46,24 @@
         </div>
 
         <div class="home-drawer-body">
-            <!-- Connects directly to the user's role profile page -->
-            <a class="home-drawer-btn" href="{% url 'profile_redirect' %}">Account Details</a>
+    <a class="home-drawer-btn" href="{% url 'profile_redirect' %}">Account Details</a>
 
-            <p class="home-drawer-label">Push Notification:</p>
-            <button type="button" class="home-drawer-btn" id="home-notif-btn">Enabled</button>
+    <p class="home-drawer-label">Push Notification:</p>
+    {% if user.account_profile.push_notification_enabled %}
+    <button type="button" class="home-drawer-btn home-notif-btn is-enabled" id="home-notif-btn">Enabled</button>
+    {% else %}
+    <button type="button" class="home-drawer-btn home-notif-btn is-disabled" id="home-notif-btn">Disabled</button>
+    {% endif %}
 
-            <img class="home-drawer-logo" src="{% static 'home/img/LifeLink-Logo.png' %}" alt="">
-        </div>
+    <img class="home-drawer-logo" src="{% static 'home/img/LifeLink-Logo.png' %}" alt="">
+</div>
 
         <!-- Ends the session and returns to the login page. -->
         <a class="home-logout" href="{% url 'logout' %}">Logout</a>
     </aside>
 
     <!-- Opens and closes the settings drawer. -->
-    <script src="{% static 'home/drawer.js' %}?v=1"></script>
+    <script src="{% static 'home/drawer.js' %}?v=2"></script>
     <script>
     (function() {
         var notifBtn = document.getElementById('home-notif-btn');
@@ -93,6 +96,8 @@
                 notifBtn.disabled = false;
                 var enabled = Boolean(data.enabled);
                 notifBtn.textContent = enabled ? 'Enabled' : 'Disabled';
+                notifBtn.classList.toggle('is-enabled', enabled);
+                notifBtn.classList.toggle('is-disabled', !enabled);
             })
             .catch(function(err) {
                 notifBtn.disabled = false;
@@ -100,5 +105,6 @@
         });
     })();
     </script>
+    <script src="{% static 'dashboards/logout-validation.js' %}?v=2"></script>
 </body>
 </html>

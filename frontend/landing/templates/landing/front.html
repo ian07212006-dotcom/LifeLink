@@ -5,102 +5,232 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>LifeLink</title>
-  <link rel="stylesheet" href="{% static 'landing/style.css' %}">
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="stylesheet" href="{% static 'landing/style.css' %}?v=2.0">
 </head>
 <body>
 
-  <header class="nav">
-    <a class="nav-brand" href="{% url 'landing' %}">LifeLink</a>
-    <a class="nav-login" href="{% url 'login' %}">Login</a>
+  <!-- Header: logo, page links, login -->
+  <header class="nav" id="top">
+    <div class="nav-inner">
+      <a class="nav-brand" href="#top">LifeLink</a>
+
+      <nav class="nav-links" id="nav-links" aria-label="Page sections">
+        <a href="#about">About</a>
+        <a href="#how">How It Works</a>
+        <a href="#find">Find a Donor</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a class="nav-login" href="{% url 'login' %}">Login</a>
+        <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Open menu"
+                aria-expanded="false" aria-controls="nav-links">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        </button>
+      </div>
+    </div>
   </header>
 
   <main>
-    <section class="hero">
-      <img class="hero-logo" src="{% static 'landing/img/LifeLink-Logo.png' %}" alt="LifeLink logo">
-      <h1>Click, Donate, Save <span>LIVES.</span></h1>
-      <p>Connecting blood donors within Quezon City for people in need. Because every second and every drop matters.</p>
+    <!-- Top screen: logo, headline, buttons, skyline picture -->
+    <section class="hero" id="home">
+      <div class="hero-inner">
+        <img class="hero-logo" src="{% static 'landing/img/LifeLink-Logo.png' %}" alt="LifeLink logo">
+        <h1>Click, Donate, Save <span>LIVES.</span></h1>
+        <p>Connecting blood donors within Quezon City for people in need. Because every second and every drop matters.</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="{% url 'signup' %}">Get Started</a>
+          <a class="btn btn-outline" href="#how">See How It Works</a>
+        </div>
+      </div>
       <img class="hero-skyline" src="{% static 'landing/img/QcBG.png' %}" alt="">
     </section>
 
-    <section class="about">
-      <p class="about-eyebrow">What is LifeLink?</p>
-      <h2>LifeLink brings <span>requestors</span>, <span>donors</span>, <span>and hospitals</span> together, matching donors by eligibility and verifying each donation.</h2>
-      <p class="about-text">LifeLink is a free, non-profit platform that links Quezon City donors with patients in urgent need, and every donation is confirmed by a hospital.</p>
+    <!-- What is LifeLink: introduction, then six short points -->
+    <section class="about" id="about">
+      <p class="about-eyebrow" data-reveal>What is LifeLink?</p>
+      <h2 data-reveal>LifeLink brings <span>requestors</span>, <span>donors</span>, <span>and hospitals</span> together, matching donors by eligibility and verifying each donation.</h2>
+      <p class="about-text" data-reveal>LifeLink is a free, non-profit platform that links Quezon City donors with patients in urgent need, and every donation is confirmed by a hospital.</p>
 
-      <ol class="steps">
-        <li class="step">
-          <span class="step-num">1</span>
-          <img src="{% static 'landing/img/icon-communicate.jpg' %}" alt="">
-          <span class="step-label">Communicate</span>
+      <ul class="features">
+        <li class="feature" data-reveal>
+          <span class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 3s6 6.2 6 10.5A6 6 0 0 1 6 13.5C6 9.2 12 3 12 3z"/></svg>
+          </span>
+          <h3 class="feature-title">Blood type comes first</h3>
+          <p class="feature-text">A request goes only to donors whose blood is compatible. Everyone else is left alone.</p>
         </li>
-        <li class="step">
-          <span class="step-num">2</span>
-          <img src="{% static 'landing/img/icon-donate.png' %}" alt="">
-          <span class="step-label">Donate</span>
+        <li class="feature" data-reveal>
+          <span class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+          </span>
+          <h3 class="feature-title">Kept local</h3>
+          <p class="feature-text">Matching goes by barangay, so a request reaches donors in nearby parts of Quezon City instead of everyone on the list.</p>
         </li>
-        <li class="step">
-          <span class="step-num">3</span>
-          <img src="{% static 'landing/img/icon-validation.png' %}" alt="">
-          <span class="step-label">Validation</span>
+        <li class="feature" data-reveal>
+          <span class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          </span>
+          <h3 class="feature-title">Rest is built in</h3>
+          <p class="feature-text">LifeLink tracks the waiting period after each donation, so donors are only asked once they are allowed to give again.</p>
         </li>
-      </ol>
+        <li class="feature" data-reveal>
+          <span class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 20l1-4.2A8 8 0 1 1 21 12z"/></svg>
+          </span>
+          <h3 class="feature-title">Their call</h3>
+          <p class="feature-text">Donors get the details by SMS, then accept or decline for themselves.</p>
+        </li>
+        <li class="feature" data-reveal>
+          <span class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 3l7 3v5.5c0 4.2-2.9 7.6-7 9.5-4.1-1.9-7-5.3-7-9.5V6l7-3z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg>
+          </span>
+          <h3 class="feature-title">The hospital has the last word</h3>
+          <p class="feature-text">A donation counts only after hospital staff confirm it happened, so no one is credited for blood that was never given.</p>
+        </li>
+        <li class="feature" data-reveal>
+          <span class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M6 4h12v17H6z"/><path d="M9 9h6M9 13h6M9 17h3"/></svg>
+          </span>
+          <h3 class="feature-title">Nothing gets lost</h3>
+          <p class="feature-text">Confirmed donations go into the donor's history, and requestors can follow a request from sent to done.</p>
+        </li>
+      </ul>
     </section>
 
-    <section class="how">
-      <p class="about-eyebrow">How it works</p>
+    <!-- How it works: three steps on the left, a live example on the right.
+         The steps move on by themselves (see landing.js and style.css). -->
+    <section class="how" id="how">
+      <p class="about-eyebrow" data-reveal>How it works</p>
+      <h2 class="section-title" data-reveal>The Donation Process</h2>
+      <p class="section-sub" data-reveal>Three steps, and the hospital confirms the last one. Pick a step to see an example.</p>
 
-      <div class="how-grid">
-        <img class="how-map" src="{% static 'landing/img/map.png' %}" alt="Map showing a patient with donors nearby">
+      <div class="flow" id="flow" data-reveal>
+        <div class="flow-left">
+          <div class="flow-steps" role="tablist" aria-label="How LifeLink works" aria-orientation="vertical">
+            <button type="button" class="flow-step" role="tab" id="flow-tab-1" aria-selected="true" aria-controls="flow-panel-1">
+              <span class="flow-num">1</span>
+              <span class="flow-body">
+                <span class="flow-title">Submit a Blood Request</span>
+                <span class="flow-text">Choose the required blood type, select a hospital, and review the available compatible donors.</span>
+              </span>
+              <span class="flow-progress" aria-hidden="true"></span>
+            </button>
 
-        <div class="how-cards">
-          <article class="how-card">
-            <img src="{% static 'landing/img/icon-request.png' %}" alt="">
-            <h3>Post a request and get matched</h3>
-            <p>Choose the blood type, pick a hospital by ZIP code, and review a shortlist of up to 3 donors.</p>
-          </article>
+            <button type="button" class="flow-step" role="tab" id="flow-tab-2" aria-selected="false" aria-controls="flow-panel-2" tabindex="-1">
+              <span class="flow-num">2</span>
+              <span class="flow-body">
+                <span class="flow-title">Donor Responds to Request</span>
+                <span class="flow-text">The selected donor receives an SMS notification, reviews the request details, and chooses to accept or decline.</span>
+              </span>
+              <span class="flow-progress" aria-hidden="true"></span>
+            </button>
 
-          <article class="how-card">
-            <img src="{% static 'landing/img/icon-response.png' %}" alt="">
-            <h3>Choose a donor and get a response</h3>
-            <p>The chosen donor is notified by SMS, reviews the patient information, then accepts or declines.</p>
-          </article>
+            <button type="button" class="flow-step" role="tab" id="flow-tab-3" aria-selected="false" aria-controls="flow-panel-3" tabindex="-1">
+              <span class="flow-num">3</span>
+              <span class="flow-body">
+                <span class="flow-title">Hospital Confirms Donation</span>
+                <span class="flow-text">The hospital verifies that the donation has taken place, and the completed donation is recorded in the donor's history.</span>
+              </span>
+              <span class="flow-progress" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
 
-          <article class="how-card">
-            <img src="{% static 'landing/img/icon-verify.png' %}" alt="">
-            <h3>The hospital verifies the donation</h3>
-            <p>The hospital confirms the donation took place, then it is recorded in the donor's history.</p>
-          </article>
+        <div class="flow-stage">
+          <span class="flow-badge">Example</span>
+
+          <div class="stage-panel" id="flow-panel-1" role="tabpanel" aria-labelledby="flow-tab-1">
+            <div class="mock-card">
+              <div class="mock-row"><span class="mock-label">Blood type</span><span class="mock-chip">O+</span></div>
+              <div class="mock-row"><span class="mock-label">Hospital</span><span class="mock-value">Philippine Heart Center</span></div>
+              <div class="mock-row"><span class="mock-label">ZIP code</span><span class="mock-value">1100</span></div>
+            </div>
+            <p class="mock-heading">Shortlist of matching donors</p>
+            <ul class="mock-list">
+              <li><span class="mock-avatar">A</span><span class="mock-name">Donor A<small>O+ &middot; Cubao</small></span><span class="mock-pill">Send Request</span></li>
+              <li><span class="mock-avatar">B</span><span class="mock-name">Donor B<small>O+ &middot; Kamuning</small></span><span class="mock-pill">Send Request</span></li>
+              <li><span class="mock-avatar">C</span><span class="mock-name">Donor C<small>O+ &middot; Loyola Heights</small></span><span class="mock-pill">Send Request</span></li>
+            </ul>
+          </div>
+
+          <div class="stage-panel" id="flow-panel-2" role="tabpanel" aria-labelledby="flow-tab-2" hidden>
+            <div class="mock-sms">
+              <span class="mock-sms-from">LifeLink</span>
+              <p>A patient needs O+ blood at Philippine Heart Center. Open LifeLink to review the request and respond.</p>
+            </div>
+            <div class="mock-card">
+              <div class="mock-row"><span class="mock-label">Blood type needed</span><span class="mock-chip">O+</span></div>
+              <div class="mock-row"><span class="mock-label">Hospital</span><span class="mock-value">Philippine Heart Center</span></div>
+              <div class="mock-row"><span class="mock-label">Status</span><span class="mock-value mock-urgent">URGENT</span></div>
+              <div class="mock-actions">
+                <span class="mock-pill mock-pill-soft">Decline</span>
+                <span class="mock-pill">Accept</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="stage-panel" id="flow-panel-3" role="tabpanel" aria-labelledby="flow-tab-3" hidden>
+            <div class="mock-card">
+              <div class="mock-row"><span class="mock-label">Transaction</span><span class="mock-value">TXN-0001</span></div>
+              <div class="mock-row"><span class="mock-label">Donor</span><span class="mock-value">Donor A</span></div>
+              <div class="mock-row"><span class="mock-label">Requestor</span><span class="mock-value">Requestor B</span></div>
+              <div class="mock-row"><span class="mock-label">Status</span><span class="mock-value mock-status">Pending Verification</span></div>
+              <div class="mock-actions">
+                <span class="mock-pill mock-pill-soft">Failed</span>
+                <span class="mock-pill">Success</span>
+              </div>
+            </div>
+            <p class="mock-heading">After the hospital confirms</p>
+            <ul class="mock-list">
+              <li><span class="mock-check">&#10003;</span><span class="mock-name">Donation recorded<small>Added to Donor A's history</small></span></li>
+            </ul>
+          </div>
         </div>
       </div>
     </section>
 
-    <section class="find">
-      <div class="find-text">
+    <!-- Find a donor: closing message and sign-up button -->
+    <section class="find" id="find">
+      <div class="find-text" data-reveal>
         <h2>LifeLink</h2>
         <p class="find-tagline">Find a <span>Blood donor</span>, or become one</p>
         <p>LifeLink helps requestors find donors who are available, eligible, and a match for the blood type needed.</p>
         <p>Hospitals stay involved. A donation is recorded only after the hospital confirms it, so records reflect donations that actually took place.</p>
+        <a class="btn btn-primary" href="{% url 'signup' %}">Create an Account</a>
       </div>
 
-      <img class="find-art" src="{% static 'landing/img/mascot.png' %}" alt="LifeLink blood drop mascot with Matched, Accepted and Donated labels">
+      <img class="find-art" data-reveal src="{% static 'landing/img/mascot.png' %}" alt="LifeLink blood drop mascot with Matched, Accepted and Donated labels">
     </section>
   </main>
 
   <footer class="footer">
-    <div>
-      <h3>LifeLink</h3>
-      <p>&copy; All Rights Reserved | 2026</p>
-      <p>Click to know more <a href="#">About Us</a></p>
+    <div class="footer-grid" data-reveal>
+      <div>
+        <h3>LifeLink</h3>
+        <p>Connecting blood donors within Quezon City for people in need.</p>
+        <ul class="footer-links">
+          <li><a href="#about">About Us</a></li>
+          <li><a href="{% url 'login' %}">Login</a></li>
+          <li><a href="{% url 'signup' %}">Sign Up</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Mission</h3>
+        <p>To provide an accessible, reliable, and efficient web-application platform that connects individuals in need of blood with potential blood donors through organized matching, timely notifications, and community collaboration.</p>
+      </div>
+      <div>
+        <h3>Vision</h3>
+        <p>To build a compassionate community where technology brings blood donors and people in need closer together, helping save lives one connection at a time.</p>
+      </div>
     </div>
-    <div>
-      <h3>Mission</h3>
-      <p>To provide an accessible, reliable, and efficient web-application platform that connects individuals in need of blood with potential blood donors through organized matching, timely notifications, and community collaboration.</p>
-    </div>
-    <div>
-      <h3>Vision</h3>
-      <p>To build a compassionate community where technology brings blood donors and people in need closer together, helping save lives one connection at a time.</p>
-    </div>
+    <p class="footer-bottom">&copy; All Rights Reserved | 2026</p>
   </footer>
 
+  <button type="button" class="to-top" id="to-top" aria-label="Back to top" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>
+  </button>
+
+  <script src="{% static 'landing/landing.js' %}?v=3.0"></script>
 </body>
 </html>

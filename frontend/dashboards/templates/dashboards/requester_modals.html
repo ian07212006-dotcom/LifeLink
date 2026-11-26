@@ -136,10 +136,10 @@
                 </div>
             </div>
 
-            <!-- Validation errors from requester_modals.js appear here. -->
+            <!-- Validation errors from the script below appear here. -->
             <p class="rqm-form-error" id="search-error" role="alert" hidden></p>
 
-            <!-- Validates the search form and advances to the request summary. -->
+            <!-- Validates the search form and moves on to the review step. -->
             <div class="rqm-footer">
                 <button type="submit" class="rqm-btn">Done</button>
             </div>
@@ -147,13 +147,15 @@
     </div>
 </dialog>
 
-<!-- Review dialog: requester_modals.js fills each summary value before donor search. -->
+<!-- Review dialog: the script below fills each value. "Send Request" sends the request
+     to the compatible donors automatically. The requester does not pick donors. -->
 <dialog class="rqm-modal rqm-modal-summary" id="search-summary-modal">
     <button type="button" class="rqm-close" onclick="this.closest('dialog').close()" aria-label="Close">X</button>
     <div class="rqm-inner">
         <h2 class="rqm-title">Check the information below</h2>
+        <p class="rqm-sub">When you send, LifeLink alerts compatible, available donors by SMS.</p>
 
-        <!-- Summary status and request data shown before selecting donors. -->
+        <!-- Summary status and request data shown before sending. -->
         <div class="rqm-status-row">
             <span class="rqm-label">STATUS:</span>
             <div class="rqm-box rqm-status-box">
@@ -207,7 +209,7 @@
                     <div class="rqm-map-canvas"></div>
                     <p class="rqm-map-empty">Select a hospital to see its location.</p>
                 </div>
-                
+
                 <div class="rqm-field rqm-summary-notes">
                     <span class="rqm-label">Additional Notes:</span>
                     <div class="rqm-box rqm-note-box"><span class="rqm-value rqm-note-text" id="summary-note"></span></div>
@@ -215,10 +217,10 @@
             </div>
         </div>
 
-        <!-- Review step validation feedback. -->
+        <!-- Messages about finding donors or sending appear here. -->
         <p class="rqm-form-error" id="summary-error" role="alert" hidden></p>
 
-        <!-- Contact channels and navigation to donor matching. -->
+        <!-- Contact channels and the buttons to go back or send. -->
         <div class="rqm-summary-bottom">
             <div class="rqm-field rqm-summary-channels">
                 <span class="rqm-label">Communication Channels:</span>
@@ -240,36 +242,20 @@
 
             <div class="rqm-footer">
                 <button type="button" class="rqm-btn rqm-btn-back" id="summary-back-btn">Go Back</button>
-                <button type="button" class="rqm-btn" id="summary-done-btn">Done</button>
+                <button type="button" class="rqm-btn" id="summary-done-btn">Send Request</button>
             </div>
         </div>
     </div>
 </dialog>
 
-<!-- Donor matching dialog: JavaScript renders the compatible donor cards here. -->
-<dialog class="rqm-modal rqm-modal-pick" id="pick-donors-modal">
-    <button type="button" class="rqm-close" onclick="this.closest('dialog').close()" aria-label="Close">X</button>
-    <div class="rqm-inner">
-        <div class="rqm-title-area">
-            <h2 class="rqm-title">Pick Donors:</h2>
-            <p class="rqm-sub" id="pick-donors-sub"></p>
-        </div>
-
-        <!-- Search/send errors and success messages are updated by JavaScript. -->
-        <p class="rqm-form-error" id="pick-error" role="alert" hidden></p>
-        <p class="rqm-form-success" id="pick-success" role="status" hidden></p>
-
-        <!-- Dynamic donor rows are rendered into this list container. -->
-        <div class="rqm-donor-list" id="donor-list-container">
-            <p class="rqm-list-status" id="donor-list-status">Open this step to search for donors.</p>
-        </div>
-    </div>
-</dialog>
-
-<!-- Handles search form behavior, map lookups, donor matching, and request sending. -->
+<!-- Search form, hospital map, and automatic sending to matching donors. -->
 <script>
 (function () {
     'use strict';
+
+    // How many matching donors receive each request.
+    // Change this one number to send to more or fewer donors.
+    var MAX_DONORS_PER_REQUEST = 5;
 
     // Address labels supplement the hospital selector options in the search form.
     var hospitalAddresses = {
@@ -287,7 +273,6 @@
 
     var searchModal = document.getElementById('search-donor-modal');
     var summaryModal = document.getElementById('search-summary-modal');
-    var pickModal = document.getElementById('pick-donors-modal');
     var searchForm = document.getElementById('search-donor-form');
     if (!searchForm) { return; }
 
@@ -296,17 +281,19 @@
     var otherRelationshipInput = document.getElementById('other-relationship');
     var addCommBtn = document.getElementById('add-comm-channel');
     var commContainer = document.getElementById('comm-channels-container');
-    var donorListContainer = document.getElementById('donor-list-container');
-    var donorListStatus = document.getElementById('donor-list-status');
     var searchError = document.getElementById('search-error');
     var summaryError = document.getElementById('summary-error');
-    var pickError = document.getElementById('pick-error');
-    var pickSuccess = document.getElementById('pick-success');
     var summaryDoneBtn = document.getElementById('summary-done-btn');
     var summaryBackBtn = document.getElementById('summary-back-btn');
 
     var currentRequestData = null;
-    var sentCount = 0;
+
+    // Reads a server answer as { ok, status, body }, even when the body is empty
+    function readJson(response) {
+        return response.json().catch(function () { return {}; }).then(function (body) {
+            return { ok: response.ok, status: response.status, body: body };
+        });
+    }
 
     // --- Hospital map -------------------------------------------------------
     // The coordinates always come from the backend; when a hospital cannot be
@@ -346,8 +333,8 @@
             refreshMaps();
             return;
         }
-        // A different request is being prepared, so the donor pins that belonged
-        // to the previous one no longer apply.
+        // A different request is being prepared, so any donor pins from the
+        // previous one no longer apply.
         setMapDonors([]);
         if (!name) {
             hospitalLocation = null;
@@ -359,11 +346,7 @@
 
         fetch('/api/hospital-coordinates/?name=' + encodeURIComponent(name),
             { headers: { Accept: 'application/json' } })
-            .then(function (response) {
-                return response.json().catch(function () { return {}; }).then(function (body) {
-                    return { ok: response.ok, body: body };
-                });
-            })
+            .then(readJson)
             .then(function (result) {
                 if (pendingHospital !== name) { return; }
                 if (result.ok && typeof result.body.latitude === 'number' &&
@@ -441,7 +424,8 @@
         searchTrigger.addEventListener('click', function () { refreshMaps(); });
     }
 
-        var MAX_EXTRA_CHANNELS = 3;
+    // --- Extra communication channels (up to 3, each with an X to remove it) ---
+    var MAX_EXTRA_CHANNELS = 3;
 
     function extraChannelRows() {
         return commContainer.querySelectorAll('.rqm-chcomm.is-removable');
@@ -549,14 +533,19 @@
         document.getElementById('summary-deadline-date').textContent = formatDate(deadline);
         document.getElementById('summary-deadline-time').textContent = '11:59 PM';
 
-        document.getElementById('summary-channel-name').textContent = data.communication_channels[0] || '—';
-        document.getElementById('summary-channel-phone').textContent = data.communication_channels[1] || '—';
+        document.getElementById('summary-channel-name').textContent = data.communication_channels[0] || '\u2014';
+        document.getElementById('summary-channel-phone').textContent = data.communication_channels[1] || '\u2014';
 
         // Notes are optional, so an empty field is shown as a friendly
         // placeholder instead of blocking the flow.
         var summaryNote = document.getElementById('summary-note');
         summaryNote.textContent = data.note || 'No additional notes provided.';
         summaryNote.classList.toggle('rqm-muted', !data.note);
+
+        // Start the review step fresh each time it opens
+        clearError(summaryError);
+        summaryDoneBtn.disabled = false;
+        summaryDoneBtn.textContent = 'Send Request';
 
         searchModal.close();
         openModal(summaryModal);
@@ -567,134 +556,72 @@
         openModal(searchModal);
     });
 
-    // Builds the donor cards placed inside #donor-list-container.
-    function renderDonorList(donors) {
-        donorListContainer.innerHTML = '';
-        if (!donors.length) {
-            var empty = document.createElement('p');
-            empty.className = 'rqm-list-status';
-            empty.textContent = 'No compatible donors are available right now. Try again later or pick a different blood type.';
-            donorListContainer.appendChild(empty);
-            return;
+    // Finds the compatible donors, then sends the request to the first few of them.
+    // On success the page reloads and shows the notice card.
+    function sendToMatchingDonors() {
+        clearError(summaryError);
+        summaryDoneBtn.disabled = true;
+        summaryDoneBtn.textContent = 'Sending\u2026';
+
+        // Puts the button back and shows why nothing was sent
+        function stop(message) {
+            summaryDoneBtn.disabled = false;
+            summaryDoneBtn.textContent = 'Send Request';
+            showError(summaryError, message);
         }
-        donors.forEach(function (donor) {
-            var row = document.createElement('div');
-            row.className = 'rqm-donor-row';
 
-            var avatar;
-            if (donor.avatar) {
-                avatar = document.createElement('img');
-                avatar.className = 'rqm-donor-avatar';
-                avatar.src = donor.avatar;
-                avatar.alt = donor.name;
-            } else {
-                avatar = document.createElement('div');
-                avatar.className = 'rqm-donor-avatar rq-avatar-placeholder';
-                avatar.setAttribute('aria-hidden', 'true');
-            }
-
-            var info = document.createElement('div');
-            info.className = 'rqm-donor-info';
-            var name = document.createElement('span');
-            name.className = 'rqm-donor-name';
-            name.textContent = donor.name;
-            var meta = document.createElement('small');
-            meta.className = 'rqm-donor-meta';
-            meta.textContent = donor.blood_type + ' \u2022 ' + donor.barangay + ' \u2022 Last donation: ' + donor.last_donation;
-            info.appendChild(name);
-            info.appendChild(meta);
-
-            var button = document.createElement('button');
-            button.type = 'button';
-            button.className = 'rqm-donor-btn';
-            button.textContent = 'Send Request';
-            button.addEventListener('click', function () {
-                sendRequest(button, donor);
-            });
-
-            row.appendChild(avatar);
-            row.appendChild(info);
-            row.appendChild(button);
-            donorListContainer.appendChild(row);
-        });
-    }
-
-    // Sends one selected donor request and updates that donor card's button/status.
-    function sendRequest(button, donor) {
-        if (button.disabled) { return; }
-        clearError(pickError);
-        pickSuccess.hidden = true;
-
-        button.disabled = true;
-        button.textContent = 'Sending\u2026';
-
-        fetch('/api/requests/', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRFToken': getCsrfToken()
-            },
-            body: JSON.stringify(Object.assign({}, currentRequestData, { donor_ids: [donor.id] }))
-        })
-        .then(function (response) {
-            return response.json().catch(function () { return {}; }).then(function (body) {
-                return { ok: response.ok, status: response.status, body: body };
-            });
-        })
-        .then(function (result) {
-            if (result.ok) {
-                button.textContent = 'Request Sent';
-                button.classList.add('is-sent');
-                sentCount += 1;
-                pickSuccess.textContent = 'Request sent to ' + donor.name + '. The donor can now see it on their dashboard.';
-                pickSuccess.hidden = false;
+        // Runs once the request has been posted
+        function afterSend(sent) {
+            if (!sent.ok) {
+                var message = sent.body.error || 'Could not send the request.';
+                if (sent.body.fields) {
+                    message += ' (' + Object.keys(sent.body.fields).join(', ') + ')';
+                }
+                stop(message);
                 return;
             }
-            button.disabled = false;
-            button.textContent = 'Retry';
-            var message = result.body.error || 'Could not send the request.';
-            if (result.body.fields) {
-                message += ' (' + Object.keys(result.body.fields).join(', ') + ')';
+
+            // If the server says no SMS went out, say so instead of claiming it did
+            var smsFailed = typeof sent.body.sms_sent === 'number' && sent.body.sms_sent === 0;
+            if (window.LifeLinkToast) {
+                window.LifeLinkToast.showAfterReload(
+                    smsFailed
+                        ? 'Request sent, but the SMS could not be delivered.'
+                        : 'SMS notification has been sent to possible donor/s',
+                    smsFailed ? 'warning' : 'success'
+                );
             }
-            showError(pickError, message);
-        })
-        .catch(function () {
-            button.disabled = false;
-            button.textContent = 'Retry';
-            showError(pickError, 'Could not reach the server. Check your connection and try again.');
-        });
-    }
+            window.location.reload();
+        }
 
-    // Fetches eligible matches and updates both donor cards and map pins.
-    function loadDonors() {
-        clearError(pickError);
-        pickSuccess.hidden = true;
-        donorListContainer.innerHTML = '<p class="rqm-list-status">Finding compatible donors\u2026</p>';
-
-        var url = '/api/match-donors/?blood_type=' + encodeURIComponent(currentRequestData.blood_type) +
+        var matchUrl = '/api/match-donors/?blood_type=' + encodeURIComponent(currentRequestData.blood_type) +
             '&hospital=' + encodeURIComponent(currentRequestData.hospital_name);
 
-        return fetch(url, { headers: { Accept: 'application/json' } })
-            .then(function (response) {
-                return response.json().catch(function () { return {}; }).then(function (body) {
-                    return { ok: response.ok, body: body };
-                });
-            })
-            .then(function (result) {
-                if (!result.ok) {
-                    donorListContainer.innerHTML = '';
-                    setMapDonors([]);
-                    showError(pickError, result.body.error || 'Could not load matching donors.');
-                    return;
+        fetch(matchUrl, { headers: { Accept: 'application/json' } })
+            .then(readJson)
+            .then(function (found) {
+                if (!found.ok) {
+                    stop(found.body.error || 'Could not load matching donors.');
+                    return null;
                 }
-                renderDonorList(result.body.donors || []);
-                // Donor pins are drawn on the same map so the requester can see
-                // how far each match is from the hospital.
-                setMapDonors(result.body.donors || []);
+                var donors = (found.body.donors || []).slice(0, MAX_DONORS_PER_REQUEST);
+                if (!donors.length) {
+                    stop('No compatible donors are available right now. Try again later.');
+                    return null;
+                }
+                return fetch('/api/requests/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCsrfToken()
+                    },
+                    body: JSON.stringify(Object.assign({}, currentRequestData, {
+                        donor_ids: donors.map(function (donor) { return donor.id; })
+                    }))
+                }).then(readJson).then(afterSend);
             })
             .catch(function () {
-                donorListContainer.innerHTML = '';
-                showError(pickError, 'Could not reach the server while searching for donors.');
+                stop('Could not reach the server. Check your connection and try again.');
             });
     }
 
@@ -703,19 +630,7 @@
             showError(summaryError, 'Please fill up the donor search form first.');
             return;
         }
-        clearError(summaryError);
-        document.getElementById('pick-donors-sub').textContent =
-            currentRequestData.blood_type + ' needed at ' + currentRequestData.hospital_name;
-        summaryModal.close();
-        pickModal.showModal();
-        loadDonors();
-    });
-
-    // Keep already-sent donors marked if the requester clicks Send again.
-    pickModal.addEventListener('close', function () {
-        if (sentCount > 0) {
-            window.location.reload();
-        }
+        sendToMatchingDonors();
     });
 })();
 </script>

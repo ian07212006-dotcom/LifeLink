@@ -562,3 +562,8 @@ select.hp-reason {
         min-width: 0;
     }
 }
+/* Drawer replacement */
+.adm-drawer .adm-drawer-bar {
+    justify-content: flex-start;
+    padding: 0 clamp(16px, 2vw, 24px);
+}

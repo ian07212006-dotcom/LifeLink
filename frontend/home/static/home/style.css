@@ -321,3 +321,102 @@ body {
         transition: none;
     }
 }
+/* Settings drawer: same values as the profile drawer (.settings-drawer-*) */
+.home-drawer {
+    width: min(100%, 340px);
+    background: #ffffff;
+}
+
+/* Top strip + close burger */
+.home-drawer .home-drawer-bar {
+    height: clamp(62px, 8vh, 92px);
+    padding: 0 clamp(16px, 2vw, 24px);
+    box-shadow: none;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.home-drawer .home-burger {
+    width: 44px;
+    height: 38px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.home-drawer .home-burger svg {
+    width: 24px;
+    height: 24px;
+}
+
+/* Body */
+.home-drawer .home-drawer-body {
+    gap: 0;
+    padding: clamp(20px, 3vh, 32px) clamp(16px, 2vw, 24px);
+}
+
+.home-drawer .home-drawer-btn {
+    width: 100%;
+    min-height: 46px;
+    padding: 0;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 700;
+    transition: transform 0.2s, background-color 0.2s, filter 0.2s;
+}
+
+.home-drawer .home-drawer-label {
+    margin: 16px 0 8px;
+    font-size: 15px;
+    font-weight: 600;
+    text-align: center;
+    color: #535353;
+}
+
+/* Enabled = pink, Disabled = grey */
+.home-drawer .home-notif-btn.is-enabled {
+    background: var(--home-pink);
+    color: #ffffff;
+}
+
+.home-drawer .home-notif-btn.is-disabled {
+    background: #b0b0b0;
+    color: #f5f5f5;
+}
+
+.home-drawer .home-notif-btn:disabled {
+    cursor: wait;
+    opacity: 0.7;
+}
+
+/* Hover animation (lift + slight brighten) */
+.home-drawer .home-drawer-btn:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.05);
+}
+
+.home-drawer .home-drawer-logo {
+    width: 70%;
+    max-width: 200px;
+    margin-top: clamp(20px, 4vh, 40px);
+    opacity: 0.28;
+    user-select: none;
+    pointer-events: none;
+}
+
+/* Logout */
+.home-drawer .home-logout {
+    margin-bottom: clamp(20px, 4vh, 36px);
+    padding: 10px 36px;
+    border-radius: 14px;
+    font-size: 15px;
+    cursor: pointer;
+    transition: transform 0.2s, background-color 0.2s;
+}
+
+.home-drawer .home-logout:hover {
+    transform: translateY(-2px);
+    background: #fce7c5;
+}
+
+/* Slight blur behind the drawer, like the profile page */
+.home-scrim {
+    backdrop-filter: blur(2px);
+}

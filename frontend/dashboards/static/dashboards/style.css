@@ -109,6 +109,9 @@ textarea {
 .menu-wrap {
     position: relative;
     justify-self: end;
+    display: flex;
+    align-items: center;
+    gap: clamp(10px, 1vw, 16px);
 }
 
 .menu {
@@ -1590,4 +1593,300 @@ div.rqm-avatar {
 
 .rqm-chcomm-remove:hover {
     background: #b83d5f;
+}
+/* ==========================================================================
+   NOTICE CARDS (the small message that appears after an action)
+   What the person sees:
+     - A white card with an icon and a short message, top-right under the header.
+     - A thin bar along its bottom edge fills over 3 seconds, then the card
+       fades away (toast.js removes it).
+   Errors use red, warnings use amber, everything else is pink.
+   ========================================================================== */
+.flash-stack {
+    position: fixed;
+    top: calc(clamp(62px, 8vh, 92px) + 12px);
+    right: clamp(12px, 2vw, 26px);
+    bottom: auto;
+    z-index: 90;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: min(380px, 90vw);
+}
+
+.flash {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    overflow: hidden;
+    margin: 0;
+    padding: 18px 22px 20px;
+    background: #ffffff;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: 14px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+    color: var(--fig-pink);
+    font: 600 var(--fs-lg) / 1.35 var(--font-title);
+    animation: flash-in 0.25s ease-out;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.flash-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 38px;
+    height: 38px;
+    color: #3a3a3a;
+}
+
+.flash-icon svg {
+    width: 28px;
+    height: 28px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.flash-icon img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.flash-text {
+    flex: 1;
+    text-align: center;
+}
+
+.flash-error { color: #c62d49; }
+.flash-error .flash-icon { color: #c62d49; }
+.flash-warning { color: #a15c00; }
+.flash-warning .flash-icon { color: #a15c00; }
+
+/* The progress bar along the bottom of the card */
+.flash::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 0;
+    height: 5px;
+    background: var(--fig-pink);
+    animation: flash-fill 3s linear forwards;
+}
+
+.flash-error::after { background: #c62d49; }
+.flash-warning::after { background: #d98a00; }
+
+/* Added by toast.js when the 3 seconds are over */
+.flash.is-leaving {
+    opacity: 0;
+    transform: translateY(-8px);
+}
+
+@keyframes flash-in {
+    from { opacity: 0; transform: translateY(-8px); }
+    to   { opacity: 1; transform: none; }
+}
+
+@keyframes flash-fill {
+    to { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .flash { animation: none; transition: none; }
+}
+/* Notification bell: white with a black bell, peach with a pink bell while open.
+   .bell-wrap has no rule on purpose: the panel anchors to .menu-wrap, so its right
+   edge lines up with the burger. */
+.bell {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: clamp(41px, 3.5vw, 59px);
+    height: clamp(38px, 3.2vw, 54px);
+    padding: 0;
+    background: #ffffff;
+    border: 2px solid #797979;
+    border-radius: 50%;
+    box-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.bell svg {
+    width: 50%;
+    fill: #111111;
+    transition: fill 0.2s;
+}
+
+.bell.is-active { background: #feecce; }
+.bell.is-active svg { fill: var(--fig-pink); }
+
+/* Red dot while there are unread notifications */
+.bell-dot {
+    position: absolute;
+    top: 1px;
+    right: 3px;
+    width: 14px;
+    height: 14px;
+    background: var(--fig-red);
+    border: 2px solid #ffffff;
+    border-radius: 50%;
+}
+
+/* Dropdown: 3 cards fit, then a sliver of the next one peeks out */
+.bell-panel {
+    --card-h: clamp(62px, 5vw, 84px);
+    --card-gap: 10px;
+    position: absolute;
+    top: calc(100% + 12px);
+    right: 0;
+    z-index: 70;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(10px, 1vw, 16px);
+    width: min(460px, 92vw);
+    padding: clamp(12px, 1.2vw, 18px);
+    background: var(--peach);
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+}
+
+.bell-panel[hidden],
+.bell-footer[hidden] { display: none; }
+
+.bell-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--card-gap);
+    max-height: calc(var(--card-h) * 3 + var(--card-gap) * 3 + 16px);
+    margin: 0;
+    padding: 2px 4px 2px 2px;
+    overflow-y: auto;
+    list-style: none;
+    scrollbar-width: thin;
+    scrollbar-color: var(--fig-pink) transparent;
+}
+
+.bell-card {
+    display: flex;
+    align-items: center;
+    gap: clamp(10px, 1vw, 16px);
+    width: 100%;
+    min-height: var(--card-h);
+    padding: 8px clamp(12px, 1.2vw, 20px);
+    background: #fafafa;
+    border: 1px solid rgba(0, 0, 0, 0.18);
+    border-radius: 16px;
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.2);
+    color: var(--fig-pink);
+    font: 400 var(--fs-xl) / 1.3 var(--font-title);
+    text-align: center;
+    cursor: pointer;
+}
+
+.bell-card:hover { background: #ffffff; }
+
+.bell-card img {
+    flex: 0 0 auto;
+    width: clamp(34px, 2.8vw, 46px);
+    height: clamp(34px, 2.8vw, 46px);
+    object-fit: contain;
+}
+
+.bell-card span { flex: 1; }
+
+/* Chevron arrow drawn with borders */
+.bell-card::after {
+    content: '';
+    flex: 0 0 auto;
+    width: 11px;
+    height: 11px;
+    margin: 0 6px 0 2px;
+    border-top: 3px solid var(--fig-pink);
+    border-right: 3px solid var(--fig-pink);
+    transform: rotate(45deg);
+}
+
+.bell-empty {
+    margin: 0;
+    padding: 18px 0;
+    color: var(--fig-muted);
+    font: 400 var(--fs-xl) / 1.4 var(--font-body);
+    text-align: center;
+}
+
+.bell-footer {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.bell-close {
+    min-width: clamp(84px, 7vw, 110px);
+    padding: 7px 16px;
+    background: var(--fig-pink);
+    border: none;
+    border-radius: 50px;
+    box-shadow: var(--fig-btn-shadow);
+    color: #ffffff;
+    font: 700 var(--fs-xl) / 1 var(--font-title);
+    cursor: pointer;
+}
+
+.bell-clear {
+    position: absolute;
+    right: 0;
+    background: none;
+    border: none;
+    color: var(--fig-pink);
+    font: 400 var(--fs-lg) / 1.2 var(--font-title);
+    cursor: pointer;
+}
+
+.bell-clear:hover { text-decoration: underline; }
+
+/* "Clear your notification list?" Yes / No question */
+.bell-confirm {
+    color: var(--fig-sub);
+    font: 600 var(--fs-xl) / 1.3 var(--font-title);
+    text-align: center;
+}
+
+.bell-confirm p { margin: 0 0 10px; }
+
+.bell-confirm div {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+}
+
+.bell-yes,
+.bell-no {
+    min-width: 84px;
+    padding: 8px 18px;
+    border-radius: 50px;
+    font: 700 var(--fs-lg) / 1 var(--font-title);
+    cursor: pointer;
+}
+
+.bell-yes {
+    background: var(--fig-pink);
+    border: none;
+    box-shadow: var(--fig-btn-shadow);
+    color: #ffffff;
+}
+
+.bell-no {
+    background: #ffffff;
+    border: 1px solid var(--fig-pink);
+    color: var(--fig-pink);
 }

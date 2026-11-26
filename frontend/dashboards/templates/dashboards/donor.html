@@ -44,7 +44,7 @@
 
     <!-- Main content area -->
     <main class="rq-main">
-        <h2 class="rq-greeting" data-greeting>Good Morning, <span>{{ profile.name }}!</span>
+        <h2 class="rq-greeting" data-greeting>Good Morning, <span>{{ profile.name }}!</span></h2>
         <p class="rq-sub">What are you up to today?</p>
 
         <div class="rq-panel" id="donor-panel-container">
@@ -242,4 +242,6 @@
         integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script src="{% static 'dashboards/hospital-map.js' %}?v=3.9"></script>
 <script src="{% static 'dashboards/detail-modal-map.js' %}?v=3.9"></script>
+<script src="{% static 'dashboards/logout-validation.js' %}?v=2"></script>
+
 {% endblock %}

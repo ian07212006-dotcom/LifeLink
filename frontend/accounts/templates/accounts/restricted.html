@@ -1,0 +1,29 @@
+{% extends 'accounts/base.html' %}
+{% load static %}
+
+{% block title %}Access Denied | LifeLink{% endblock %}
+
+{% block card %}
+<link rel="stylesheet" href="{% static 'accounts/restricted.css' %}?v=3">
+
+<section class="restrict-card" aria-labelledby="restrict-title">
+
+    <!-- Decorative picture (empty alt on purpose, the title says it all) -->
+    <img class="restrict-icon"
+         src="{% static 'accounts/img/restringsign.png' %}"
+         alt=""
+         width="584" height="584">
+
+    <div class="restrict-body">
+        <h1 class="restrict-title" id="restrict-title">DENIED</h1>
+
+        <p class="restrict-text">
+            {{ message|default:"You can’t change your role yet, you have a pending process on your current role." }}
+        </p>
+
+        <!-- href="#" is a placeholder for the backend to replace -->
+        <a class="restrict-btn" href="#">Back to Homepage</a>
+    </div>
+
+</section>
+{% endblock %}
