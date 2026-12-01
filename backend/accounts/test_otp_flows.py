@@ -170,6 +170,7 @@ class EmailOTPWorkflowTests(TestCase):
             'barangay': 'Batasan Hills',
             'role': 'donor',
             'blood_type_id': str(self.blood_type.id),
+            'birthdate': '2000-01-01',
             'password': 'SecurePassword123!',
         }, content_type='application/json')
         self.assertEqual(valid_reg.status_code, 201)
@@ -214,10 +215,11 @@ class EmailOTPWorkflowTests(TestCase):
             role=AccountProfile.Role.DONOR,
         )
 
-        # Step A: Request OTP for non-existent account -> generic success, no code in DB
+        # Step A: Request OTP for non-existent account -> 404 error, no email sent, no code in DB
         ghost_resp = self.client.post('/api/send-reset-code/', {'email': 'ghost@example.com'})
-        self.assertEqual(ghost_resp.status_code, 200)
-        self.assertTrue(ghost_resp.json().get('success'))
+        self.assertEqual(ghost_resp.status_code, 404)
+        self.assertFalse(ghost_resp.json().get('success'))
+        self.assertEqual(ghost_resp.json().get('error'), 'No account was found with this email address.')
         self.assertFalse(PasswordResetCode.objects.filter(email='ghost@example.com').exists())
 
         # Step B: Request OTP for existing account
@@ -460,3 +462,35 @@ class EmailOTPWorkflowTests(TestCase):
         self.assertEqual(req_user.requester_profile.requester_type, 'patient')
 
         print("PASS: Revised Requester Registration Flow verified.")
+
+    def test_middle_initial_is_optional_for_donor_and_requester(self):
+        for role in ('donor', 'requester'):
+            email = f'optional-mi-{role}@example.com'
+            username = f'optional-mi-{role}'
+            session = self.client.session
+            session.update({
+                'signup_verified': True,
+                'signup_email': email,
+                'signup_username': username,
+                'signup_password': 'SecurePassword456!',
+            })
+            session.save()
+
+            form_response = self.client.get(f'/register/{role}/')
+            self.assertContains(form_response, 'M.I:')
+            self.assertNotContains(form_response, 'M.I. (Optional):')
+
+            response = self.client.post(f'/register/{role}/', {
+                'first_name': 'Alex',
+                'surname': 'Sample',
+                'sex': 'Male',
+                'barangay': 'Batasan Hills',
+                'blood_type': str(self.blood_type.id),
+                'birthdate': '1998-04-20',
+                'phone': '09179998877',
+            })
+
+            self.assertEqual(response.status_code, 302)
+            profile = AccountProfile.objects.get(user__email=email)
+            self.assertEqual(profile.middle_initial, '')
+            self.assertEqual(profile.full_name, 'Alex Sample')

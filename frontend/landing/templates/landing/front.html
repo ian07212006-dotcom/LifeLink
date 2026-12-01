@@ -6,11 +6,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>LifeLink</title>
   <script>document.documentElement.classList.add('js');</script>
-  <link rel="stylesheet" href="{% static 'landing/style.css' %}?v=2.0">
+  <link rel="stylesheet" href="{% static 'landing/style.css' %}?v=4.0">
 </head>
 <body>
 
-  <!-- Header: logo, page links, login -->
+  <!-- Header: site links and account actions -->
   <header class="nav" id="top">
     <div class="nav-inner">
       <a class="nav-brand" href="#top">LifeLink</a>
@@ -18,11 +18,23 @@
       <nav class="nav-links" id="nav-links" aria-label="Page sections">
         <a href="#about">About</a>
         <a href="#how">How It Works</a>
+        <a href="#roles">Roles</a>
         <a href="#find">Find a Donor</a>
+        {% if is_lifelink_home %}
+        <button type="button" class="nav-pref" id="home-notif-btn"
+                data-enabled="{{ notifications_enabled|yesno:'true,false' }}">
+          Push notifications: {% if notifications_enabled %}On{% else %}Off{% endif %}
+        </button>
+        {% endif %}
       </nav>
 
       <div class="nav-actions">
+        {% if user.is_authenticated %}
+        <a class="nav-login" href="{% url 'profile_redirect' %}">Account</a>
+        <a class="nav-login" href="{% url 'logout' %}">Logout</a>
+        {% else %}
         <a class="nav-login" href="{% url 'login' %}">Login</a>
+        {% endif %}
         <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Open menu"
                 aria-expanded="false" aria-controls="nav-links">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
@@ -30,6 +42,14 @@
       </div>
     </div>
   </header>
+
+  {% if messages %}
+  <div class="landing-alerts" id="lifelink-notifications" role="status" aria-live="polite">
+    {% for message in messages %}
+    <div class="landing-alert" data-autohide-notification>{{ message }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
 
   <main>
     <!-- Top screen: logo, headline, buttons, skyline picture -->
@@ -39,8 +59,21 @@
         <h1>Click, Donate, Save <span>LIVES.</span></h1>
         <p>Connecting blood donors within Quezon City for people in need. Because every second and every drop matters.</p>
         <div class="hero-cta">
+          {% if user.is_authenticated %}
+            {% if can_request %}
+            <a class="btn btn-primary" href="{% url 'requester_dashboard' %}">Request Blood</a>
+            {% else %}
+            <button class="btn btn-primary" type="button" disabled title="{{ request_lock_message }}">Request Blood (finish active donation first)</button>
+            {% endif %}
+            {% if can_donate %}
+            <a class="btn btn-outline" href="{% url 'donor_dashboard' %}">Donate Blood</a>
+            {% else %}
+            <button class="btn btn-outline" type="button" disabled title="{{ donate_lock_message }}">Donate Blood (finish active request first)</button>
+            {% endif %}
+          {% else %}
           <a class="btn btn-primary" href="{% url 'signup' %}">Get Started</a>
           <a class="btn btn-outline" href="#how">See How It Works</a>
+          {% endif %}
         </div>
       </div>
       <img class="hero-skyline" src="{% static 'landing/img/QcBG.png' %}" alt="">
@@ -190,6 +223,64 @@
       </div>
     </section>
 
+    <section class="roles" id="roles">
+      <p class="about-eyebrow" data-reveal>Roles</p>
+      <h2 class="section-title" data-reveal>Roles and Responsibilities</h2>
+      <p class="section-sub" data-reveal>Here is what each role does on LifeLink.</p>
+
+      <div class="role-tabs" role="tablist" aria-label="LifeLink roles" data-reveal>
+        <button type="button" role="tab" id="tab-requestor" aria-selected="true" aria-controls="panel-requestor">Requestor</button>
+        <button type="button" role="tab" id="tab-donor" aria-selected="false" aria-controls="panel-donor" tabindex="-1">Donor</button>
+        <button type="button" role="tab" id="tab-hospital" aria-selected="false" aria-controls="panel-hospital" tabindex="-1">Hospital</button>
+      </div>
+
+      <div class="role-panels" data-reveal>
+        <div class="role-panel" id="panel-requestor" role="tabpanel" aria-labelledby="tab-requestor">
+          <div class="role-intro">
+            <span class="role-label">Requestor</span>
+            <h3>Find a donor for your patient</h3>
+            <p>For patients and people requesting blood on their behalf.</p>
+            <span class="role-note">Sign up with your email</span>
+          </div>
+          <ul class="role-list">
+            <li>Post a request with the blood type, hospital, schedule, and deadline.</li>
+            <li>Review compatible donors who are available and eligible.</li>
+            <li>Share contact channels so your chosen donor can reach you.</li>
+            <li>Follow each request from your dashboard.</li>
+          </ul>
+        </div>
+
+        <div class="role-panel" id="panel-donor" role="tabpanel" aria-labelledby="tab-donor" hidden>
+          <div class="role-intro">
+            <span class="role-label">Donor</span>
+            <h3>Help someone in need</h3>
+            <p>For people who are ready to donate when a patient needs blood.</p>
+            <span class="role-note">Sign up with your email</span>
+          </div>
+          <ul class="role-list">
+            <li>Receive an SMS when a patient needs a compatible blood type.</li>
+            <li>Review request details, then accept or decline.</li>
+            <li>Change your availability when you need to.</li>
+            <li>See hospital-confirmed donations in your history.</li>
+          </ul>
+        </div>
+
+        <div class="role-panel" id="panel-hospital" role="tabpanel" aria-labelledby="tab-hospital" hidden>
+          <div class="role-intro">
+            <span class="role-label">Hospital</span>
+            <h3>Verify each donation</h3>
+            <p>For hospital personnel who confirm that a donation took place.</p>
+            <span class="role-note">Created by an administrator</span>
+          </div>
+          <ul class="role-list">
+            <li>See donations accepted for your hospital.</li>
+            <li>Confirm whether each donation happened and record a reason if it did not.</li>
+            <li>A donation enters the donor history only after hospital confirmation.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
     <!-- Find a donor: closing message and sign-up button -->
     <section class="find" id="find">
       <div class="find-text" data-reveal>
@@ -197,7 +288,11 @@
         <p class="find-tagline">Find a <span>Blood donor</span>, or become one</p>
         <p>LifeLink helps requestors find donors who are available, eligible, and a match for the blood type needed.</p>
         <p>Hospitals stay involved. A donation is recorded only after the hospital confirms it, so records reflect donations that actually took place.</p>
+        {% if user.is_authenticated %}
+        <a class="btn btn-primary" href="{% url 'profile_redirect' %}">View Your Account</a>
+        {% else %}
         <a class="btn btn-primary" href="{% url 'signup' %}">Create an Account</a>
+        {% endif %}
       </div>
 
       <img class="find-art" data-reveal src="{% static 'landing/img/mascot.png' %}" alt="LifeLink blood drop mascot with Matched, Accepted and Donated labels">
@@ -211,8 +306,13 @@
         <p>Connecting blood donors within Quezon City for people in need.</p>
         <ul class="footer-links">
           <li><a href="#about">About Us</a></li>
+          {% if user.is_authenticated %}
+          <li><a href="{% url 'profile_redirect' %}">Account</a></li>
+          <li><a href="{% url 'logout' %}">Logout</a></li>
+          {% else %}
           <li><a href="{% url 'login' %}">Login</a></li>
           <li><a href="{% url 'signup' %}">Sign Up</a></li>
+          {% endif %}
         </ul>
       </div>
       <div>
@@ -231,6 +331,36 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>
   </button>
 
-  <script src="{% static 'landing/landing.js' %}?v=3.0"></script>
+  <script src="{% static 'landing/landing.js' %}?v=4.0"></script>
+  {% if is_lifelink_home %}
+  <form id="home-csrf-token" hidden>{% csrf_token %}</form>
+  <script src="{% static 'dashboards/flash-notifications.js' %}?v=1"></script>
+  <script>
+    (function() {
+      var button = document.getElementById('home-notif-btn');
+      if (!button) return;
+      button.addEventListener('click', function() {
+        var csrf = (document.querySelector('#home-csrf-token [name="csrfmiddlewaretoken"]') || {}).value || '';
+        button.disabled = true;
+        fetch('/profile/toggle-notification/', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json', 'X-CSRFToken': csrf, 'X-Requested-With': 'XMLHttpRequest'},
+          body: JSON.stringify({})
+        }).then(function(response) {
+          if (!response.ok) throw new Error('Request failed');
+          return response.json();
+        }).then(function(data) {
+          button.disabled = false;
+          button.dataset.enabled = String(Boolean(data.enabled));
+          button.textContent = 'Push notifications: ' + (data.enabled ? 'On' : 'Off');
+          if (window.LifeLinkNotify) window.LifeLinkNotify('Push notifications ' + (data.enabled ? 'enabled.' : 'disabled.'), 'success');
+        }).catch(function() {
+          button.disabled = false;
+          if (window.LifeLinkNotify) window.LifeLinkNotify('Could not update notification settings. Please try again.', 'error');
+        });
+      });
+    })();
+  </script>
+  {% endif %}
 </body>
 </html>

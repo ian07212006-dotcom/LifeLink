@@ -28,6 +28,10 @@
                             <option value="Lung Center of the Philippines">Lung Center of the Philippines</option>
                             <option value="Philippine Children&rsquo;s Medical Center">Philippine Children&rsquo;s Medical Center</option>
                             <option value="Veterans Memorial Medical Center">Veterans Memorial Medical Center</option>
+                            <option value="St. Luke's Medical Center - Quezon City">St. Luke's Medical Center - Quezon City</option>
+                            <option value="Capitol Medical Center">Capitol Medical Center</option>
+                            <option value="World Citi Medical Center">World Citi Medical Center</option>
+                            <option value="Healthway FEU-NRMF Medical Center">Healthway FEU-NRMF Medical Center</option>
                         </select>
                     </div>
 
@@ -268,7 +272,11 @@
         'Philippine Heart Center': 'East Avenue, Diliman, Quezon City',
         'Lung Center of the Philippines': 'Quezon Avenue, Barangay Central, Diliman, Quezon City',
         'Philippine Children\u2019s Medical Center': 'Quezon Avenue, Quezon City',
-        'Veterans Memorial Medical Center': 'North Avenue, Diliman, Quezon City'
+        'Veterans Memorial Medical Center': 'North Avenue, Diliman, Quezon City',
+        "St. Luke's Medical Center - Quezon City": '279 E. Rodriguez Sr. Boulevard, Quezon City 1112',
+        'Capitol Medical Center': 'Quezon Avenue corner Scout Magbanua Street, Quezon City 1103',
+        'World Citi Medical Center': '960 Aurora Boulevard, Quezon City',
+        'Healthway FEU-NRMF Medical Center': 'Regalado Avenue corner Dahlia Street, West Fairview, Quezon City 1118'
     };
 
     var searchModal = document.getElementById('search-donor-modal');
@@ -285,8 +293,47 @@
     var summaryError = document.getElementById('summary-error');
     var summaryDoneBtn = document.getElementById('summary-done-btn');
     var summaryBackBtn = document.getElementById('summary-back-btn');
+    var donationTimeInput = document.getElementById('search-donation-time');
+    var deadlineInput = document.getElementById('search-deadline');
 
     var currentRequestData = null;
+
+    function localDateString(date) {
+        var pad = function (value) { return String(value).padStart(2, '0'); };
+        return date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate());
+    }
+
+    function localDateTimeString(date) {
+        var local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+        return local.toISOString().slice(0, 16);
+    }
+
+    function updateDeadlineMinimum() {
+        var minDeadline = localDateString(new Date());
+        var donationDate = donationTimeInput.value.slice(0, 10);
+        if (donationDate > minDeadline) minDeadline = donationDate;
+        deadlineInput.min = minDeadline;
+        if (deadlineInput.value && deadlineInput.value < minDeadline) {
+            deadlineInput.value = '';
+        }
+    }
+
+    function updateRequestDateMinimums() {
+        var now = new Date();
+        var minDonation = new Date(now.getTime());
+        if (minDonation.getSeconds() || minDonation.getMilliseconds()) {
+            minDonation.setMinutes(minDonation.getMinutes() + 1);
+        }
+        minDonation.setSeconds(0, 0);
+        donationTimeInput.min = localDateTimeString(minDonation);
+        if (donationTimeInput.value && donationTimeInput.value < donationTimeInput.min) {
+            donationTimeInput.value = '';
+        }
+        updateDeadlineMinimum();
+    }
+
+    updateRequestDateMinimums();
+    donationTimeInput.addEventListener('change', updateDeadlineMinimum);
 
     // Reads a server answer as { ok, status, body }, even when the body is empty
     function readJson(response) {
@@ -371,6 +418,7 @@
 
     function openModal(dialog) {
         if (!dialog) { return; }
+        if (dialog === searchModal) updateRequestDateMinimums();
         dialog.showModal();
         // Dialogs have no size while hidden, so Leaflet is re-measured once the
         // map is actually on screen.
@@ -507,6 +555,14 @@
         }
         if (data.deadline < data.donation_time.slice(0, 10)) {
             showError(searchError, 'The deadline cannot be earlier than the donation date.');
+            return;
+        }
+        if (new Date(data.donation_time).getTime() < Date.now()) {
+            showError(searchError, 'Choose a donation date and time that is now or in the future.');
+            return;
+        }
+        if (data.deadline < localDateString(new Date())) {
+            showError(searchError, 'The deadline cannot be in the past.');
             return;
         }
         if (!data.communication_channels.length) {

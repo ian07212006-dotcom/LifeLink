@@ -7,6 +7,7 @@ from datetime import date, timedelta
 from django.contrib import admin
 from django.shortcuts import render
 from django.urls import include, path
+from frontend.landing.views import front_page
 
 
 BLOOD_TYPES = ['O-', 'O+', 'A-', 'A+', 'B-', 'B+', 'AB-', 'AB+']
@@ -197,9 +198,9 @@ urlpatterns = [
     path('', include('frontend.accounts.urls')),
     # Post-login pages: /donor/ and /requester/.
     path('', include('frontend.dashboards.urls')),
-    path('', map_test, name='home'),
+    # Public LifeLink homepage. Keep the standalone map demo at /map-test/.
+    path('', front_page, name='home'),
     path('map-test/', map_test, name='map_test'),
-    # Public front page: /landing/ (preview route, "/" still serves the map demo).
     path('', include('frontend.landing.urls')),
      # Post-login home page: /home/ (preview route until login redirects here).
     path('', include('frontend.home.urls')),

@@ -561,11 +561,16 @@ textarea {
 .rqm-modal-pick { width: min(94vw, 800px); }
 .rqm-modal-narrow { width: min(94vw, 620px); }
 
+.rqm-modal-history {
+    max-height: calc(100vh - 24px);
+    overflow: hidden;
+}
+
 .rqm-inner {
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: clamp(8px, 1.2vw, 16px);
+    gap: clamp(4px, 0.8vw, 10px);
     width: 100%;
     max-height: 84vh;
     overflow-x: hidden;
@@ -1129,6 +1134,11 @@ textarea {
     padding: clamp(12px, 1.4vw, 22px) clamp(14px, 1.8vw, 28px);
 }
 
+.rqm-modal-history .rqm-inner {
+    gap: clamp(6px, 0.8vw, 10px);
+    max-height: calc(100vh - 110px);
+}
+
 .rqm-modal-detail .rqm-label,
 .rqm-modal-detail .rqm-value {
     font-size: clamp(13px, 0.6vw + 7.5px, 21px);
@@ -1163,7 +1173,7 @@ textarea {
 .rqm-detail-main {
     display: flex;
     flex-direction: column;
-    gap: clamp(8px, 1vw, 14px);
+    gap: clamp(4px, 0.6vw, 10px);
     min-width: 0;
 }
 
@@ -1191,6 +1201,12 @@ textarea {
     gap: clamp(6px, 0.8vw, 10px);
 }
 
+.rqm-modal-history .rqm-info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px clamp(10px, 1.2vw, 16px);
+}
+
 .rqm-info-item {
     display: flex;
     flex-direction: column;
@@ -1202,6 +1218,15 @@ textarea {
     height: auto;
     min-height: clamp(190px, 26vh, 240px);
     padding: clamp(5px, 0.6vw, 8px);
+}
+
+.rqm-modal-history .rqm-map-frame {
+    height: clamp(210px, 24vh, 260px);
+    min-height: 0;
+}
+
+.rqm-modal-history .rqm-detail-header {
+    align-items: center;
 }
 
 .rqm-modal-detail .rqm-map-empty {
@@ -1351,6 +1376,393 @@ textarea {
     background: #f9b0c3;
 }
 
+.rqm-btn-accept {
+    background: #218838;
+    color: #ffffff;
+    min-width: 92px;
+    padding: 8px 18px;
+}
+
+.rqm-btn-accept:hover {
+    background: #176b2c;
+}
+
+.rqm-btn-reject {
+    background: #d64545;
+    color: #ffffff;
+    min-width: 92px;
+    padding: 8px 18px;
+}
+
+.rqm-btn-reject:hover {
+    background: #bd3535;
+}
+
+/* Reschedule request status badge */
+.rqm-reschedule-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: auto;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.3;
+    text-transform: capitalize;
+    white-space: nowrap;
+    color: #555555;
+}
+
+.rqm-reschedule-status--pending {
+    background: #fff4cc;
+    color: #8a6d00;
+}
+
+.rqm-reschedule-status--accepted {
+    background: #d6f0d6;
+    color: #1f7a34;
+}
+
+.rqm-reschedule-status--rejected {
+    background: #f9d6d6;
+    color: #b3261e;
+}
+
+/* Final reschedule decision card shown below the Date & Time of Donation field. */
+.rqm-reschedule-card {
+    margin-top: 14px;
+    padding: 14px 16px;
+    border-radius: 14px;
+    border: 1px solid transparent;
+    box-shadow: var(--fig-btn-shadow);
+    background: #ffffff;
+}
+
+.rqm-reschedule-card--accepted {
+    border-color: rgba(52, 199, 89, 0.35);
+    background: linear-gradient(180deg, #f0fbf3 0%, #ffffff 100%);
+}
+
+.rqm-reschedule-card--rejected {
+    border-color: rgba(255, 56, 60, 0.35);
+    background: linear-gradient(180deg, #fff1f1 0%, #ffffff 100%);
+}
+
+.rqm-reschedule-card-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.rqm-reschedule-card-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+}
+
+.rqm-reschedule-card--accepted .rqm-reschedule-card-icon {
+    color: var(--fig-green);
+}
+
+.rqm-reschedule-card--rejected .rqm-reschedule-card-icon {
+    color: var(--fig-red);
+}
+
+.rqm-reschedule-card-icon svg {
+    width: 16px;
+    height: 16px;
+}
+
+.rqm-reschedule-card-title {
+    margin: 0;
+    font: 700 var(--fs-lg) / 1.2 var(--font-body);
+}
+
+.rqm-reschedule-card--accepted .rqm-reschedule-card-title {
+    color: #1f7a34;
+}
+
+.rqm-reschedule-card--rejected .rqm-reschedule-card-title {
+    color: #b3261e;
+}
+
+.rqm-reschedule-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.rqm-reschedule-card-row {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.rqm-reschedule-card-label {
+    font: 600 var(--fs-sm) / 1.3 var(--font-body);
+    color: var(--fig-sub);
+    min-width: 120px;
+}
+
+.rqm-reschedule-card-value {
+    font: 500 var(--fs-lg) / 1.3 var(--font-body);
+    color: var(--fig-ink, #1c1c1e);
+}
+
+/* --------------------------------------------------------------------------
+   Requester Dashboard — Integrated Reschedule UI
+   -------------------------------------------------------------------------- */
+
+/* Reschedule status badge on Blood Request row */
+.rq-reschedule-badge-wrap {
+    margin-top: 6px;
+    display: flex;
+    align-items: center;
+}
+
+.rq-reschedule-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-family: var(--font-body, 'Kantumruy Pro', sans-serif);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.3;
+    white-space: nowrap;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    transition: all 0.2s ease;
+}
+
+.rq-badge-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+/* 🟡 Pending Reschedule */
+.rq-reschedule-badge.rq-reschedule-pending {
+    background: #fff8e6;
+    border: 1px solid #fcd34d;
+    color: #b45309;
+}
+.rq-reschedule-badge.rq-reschedule-pending .rq-badge-dot {
+    background-color: #f59e0b;
+    box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.25);
+}
+
+/* 🟢 Reschedule Accepted */
+.rq-reschedule-badge.rq-reschedule-accepted {
+    background: #eaf7ed;
+    border: 1px solid #86efac;
+    color: #14532d;
+}
+.rq-reschedule-badge.rq-reschedule-accepted .rq-badge-dot {
+    background-color: #16a34a;
+    box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.25);
+}
+
+/* 🔴 Reschedule Rejected */
+.rq-reschedule-badge.rq-reschedule-rejected {
+    background: #fef2f2;
+    border: 1px solid #fca5a5;
+    color: #991b1b;
+}
+.rq-reschedule-badge.rq-reschedule-rejected .rq-badge-dot {
+    background-color: #dc2626;
+    box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.25);
+}
+
+/* Action button container on request rows */
+.rq-row-actions {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* View Request Button beside See Details */
+.rq-row-btn-resched-view {
+    background: #fff0f3;
+    color: var(--fig-pink, #d14d72);
+    border: 1.5px solid var(--fig-pink, #d14d72);
+    min-width: clamp(96px, 9vw, 136px);
+    box-shadow: 0 2px 4px rgba(209, 77, 114, 0.12);
+}
+
+.rq-row-btn-resched-view:hover {
+    background: var(--fig-pink, #d14d72);
+    color: #ffffff;
+    box-shadow: 0 4px 8px rgba(209, 77, 114, 0.25);
+}
+
+/* Reschedule Modal Specific Styling */
+.rqm-modal-reschedule {
+    max-width: 580px;
+    width: 95%;
+}
+
+.rqm-resched-modal-body {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 10px;
+}
+
+.rqm-resched-donor-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 16px;
+    background: #ffffff;
+    border: 1px solid var(--fig-line, #e2e8f0);
+    border-radius: 14px;
+    box-shadow: var(--fig-box-shadow);
+}
+
+.rqm-resched-donor-card .rqm-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.rqm-resched-donor-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.rqm-resched-donor-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--fig-muted, #8e8e93);
+    letter-spacing: 0.04em;
+}
+
+.rqm-resched-donor-name {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--fig-sub, #2c3e50);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.rqm-resched-status-wrap {
+    flex-shrink: 0;
+    text-align: right;
+}
+
+/* Compare Grid */
+.rqm-resched-compare-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.rqm-resched-box {
+    padding: 12px 14px;
+    background: var(--fig-box, #fdf6ec);
+    border: 1px solid var(--fig-line, #f7d9bf);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.rqm-resched-box-prop {
+    background: #fff5f7;
+    border-color: #fbc7d4;
+}
+
+.rqm-resched-schedule-val {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.rqm-value.is-pink {
+    color: var(--fig-pink, #d14d72);
+}
+
+.rqm-resched-reason-section {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.rqm-resched-reason-box {
+    background: #ffffff;
+    border: 1px solid var(--fig-line, #e2e8f0);
+    border-radius: 12px;
+    padding: 12px 14px;
+    max-height: 140px;
+    overflow-y: auto;
+}
+
+.rqm-resched-note-divider {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--fig-line, #e2e8f0);
+}
+
+.rqm-resched-meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    background: var(--fig-map, #f4eee2);
+    border-radius: 10px;
+    font-size: 13px;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.rqm-resched-meta-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.rqm-resched-form-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    width: 100%;
+}
+
+.rqm-resched-resolved-note {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13.5px;
+    color: #4a5568;
+    background: #f7fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 10px 14px;
+    flex: 1;
+}
+
+.rqm-resched-icon-done {
+    font-size: 16px;
+    font-weight: 700;
+}
+
 .rqm-modal-detail .rqm-footer {
     margin-top: 0;
 }
@@ -1441,6 +1853,15 @@ textarea {
     .rqm-modal-detail .rqm-map-frame {
         min-height: 200px;
     }
+
+    .rqm-modal-history .rqm-map-frame {
+        height: 200px;
+        min-height: 0;
+    }
+
+    .rqm-modal-history .rqm-detail-header {
+        align-items: stretch;
+    }
 }
 
 @media (max-width: 860px) {
@@ -1466,6 +1887,29 @@ textarea {
     .rq-row-btn {
         width: 100%;
         min-width: 0;
+    }
+
+    .rq-row-actions {
+        width: 100%;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .rqm-resched-compare-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .rqm-resched-form-actions {
+        flex-direction: column-reverse;
+        width: 100%;
+    }
+
+    .rqm-resched-form-actions .rqm-btn {
+        width: 100%;
+    }
+
+    .rqm-resched-donor-card {
+        flex-wrap: wrap;
     }
 
     .rqm-donor-row {

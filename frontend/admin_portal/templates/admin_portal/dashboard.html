@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'admin_portal/style.css' %}?v=20261106_2">
+    <link rel="stylesheet" href="{% static 'admin_portal/style.css' %}?v=20261130_10">
 </head>
 
 <body>
@@ -45,7 +45,7 @@
         {% if messages %}
         <div class="adm-alerts">
             {% for msg in messages %}
-            <div class="adm-alert adm-alert-{{ msg.tags }}" role="alert">
+            <div class="adm-alert adm-alert-{{ msg.level_tag }} {% if 'inactive-toast' in msg.tags %}adm-alert-toast{% endif %}" role="alert">
                 <span>{{ msg }}</span>
             </div>
             {% endfor %}
@@ -55,18 +55,19 @@
         <!-- Navigation Tabs (Below Greeting) -->
         <nav class="adm-tabs" aria-label="Admin Sections">
             <a href="?tab=applications" class="adm-tab-link {% if active_tab == 'applications' %}is-active{% endif %}">
-                Donor Applications
+                Role Applications
                 {% if pending_applications.count > 0 %}
                 <span class="adm-badge">{{ pending_applications.count }}</span>
                 {% endif %}
             </a>
+                        </a>
             <a href="?tab=personnel" class="adm-tab-link {% if active_tab == 'personnel' %}is-active{% endif %}">
                 Register Personnel
             </a>
-            <a href="?tab=inactive" class="adm-tab-link {% if active_tab == 'inactive' %}is-active{% endif %}">
-                Inactive Accounts
-                {% if inactive_accounts.count > 0 %}
-                <span class="adm-badge">{{ inactive_accounts.count }}</span>
+            <a href="?tab=donor_status" class="adm-tab-link {% if active_tab == 'donor_status' or active_tab == 'inactive' %}is-active{% endif %}">
+                Donor Account Status
+                {% if filter_counts.inactive > 0 %}
+                <span class="adm-badge">{{ filter_counts.inactive }}</span>
                 {% endif %}
             </a>
             <a href="?tab=records" class="adm-tab-link {% if active_tab == 'records' %}is-active{% endif %}">
@@ -77,64 +78,146 @@
         <!-- Large Light Peach Content Box -->
         <section class="adm-content-box">
 
-            <!-- TAB 1: DONOR APPLICATIONS (Screenshot Frame 1) -->
+            <!-- TAB 1: ROLE APPLICATIONS -->
             {% if active_tab == 'applications' %}
             <div class="adm-section-header">
-                <h2 class="adm-section-title">Donor Applications</h2>
+                <h2 class="adm-section-title">Role Applications</h2>
             </div>
 
-            <div class="adm-card-list">
-                {% for app in pending_applications %}
-                <article class="adm-record-card">
-                    <div class="adm-card-left">
-                        <div class="adm-avatar" style="overflow: hidden; padding: 0;">
-                            <img src="{% static 'admin_portal/img/donor-avatar.svg' %}" alt="Avatar"
-                                style="width: 100%; height: 100%; object-fit: cover;">
-                        </div>
-                        <div class="adm-card-info">
-                            <span class="adm-record-name">{{ app.full_name }}</span>
-                            <span class="adm-record-meta">Blood Type: {{ app.blood_type.code|default:"O"|slice:":1"
-                                }}</span>
-                        </div>
-                    </div>
-                    <button type="button" class="adm-btn-pill js-app-details" data-app-id="{{ app.id }}">
-                        See Details &rarr;
-                    </button>
-                </article>
-                {% empty %}
-                <div class="adm-empty-state">
-                    <p>No pending donor applications at this time.</p>
-                </div>
-                {% endfor %}
-
-                <!-- Display Approved / History sub-list if present -->
-                {% if approved_applications %}
-                <div style="margin-top: 24px; padding-top: 16px; border-top: 1px dashed rgba(209, 77, 114, 0.3);">
-                    <h3 style="font-size: 15px; color: #666; margin: 0 0 12px;">Recently Approved Applications:</h3>
-                    {% for app in approved_applications %}
-                    <article class="adm-record-card" style="opacity: 0.9; margin-bottom: 8px;">
-                        <div class="adm-card-left">
-                            <div class="adm-avatar adm-avatar-blue">
-                                <svg viewBox="0 0 24 24">
-                                    <path
-                                        d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
-                                </svg>
-                            </div>
-                            <div class="adm-card-info">
-                                <span class="adm-record-name">{{ app.full_name }}</span>
-                                <span class="adm-record-meta">Blood Type: {{ app.blood_type.code|default:"N/A" }}</span>
-                                <span class="adm-record-tag adm-tag-approved">APPROVED</span>
-                            </div>
-                        </div>
-                        <button type="button" class="adm-btn-pill js-app-details" data-app-id="{{ app.id }}"
-                            style="background: #28a745;">
-                            View
-                        </button>
-                    </article>
-                    {% endfor %}
-                </div>
-                {% endif %}
+            <!-- Filter bar -->
+            <div class="ra-filter-bar">
+                <a href="?tab=applications&filter=all"
+                   class="ra-filter-btn {% if application_filter == 'all' %}is-active{% endif %}">
+                   All <span class="ra-filter-count">({{ all_applications.count }})</span>
+                </a>
+                <a href="?tab=applications&filter=pending"
+                   class="ra-filter-btn {% if application_filter == 'pending' %}is-active{% endif %}">
+                   Pending <span class="ra-filter-count">({{ pending_applications.count }})</span>
+                </a>
+                <a href="?tab=applications&filter=approved"
+                   class="ra-filter-btn {% if application_filter == 'approved' %}is-active{% endif %}">
+                   Approved <span class="ra-filter-count">({{ approved_applications.count }})</span>
+                </a>
+                <a href="?tab=applications&filter=rejected"
+                   class="ra-filter-btn {% if application_filter == 'rejected' %}is-active{% endif %}">
+                   Rejected <span class="ra-filter-count">({{ rejected_applications.count }})</span>
+                </a>
             </div>
+
+            <!-- Applications Table -->
+            <div class="ra-table-wrap">
+                <table class="ra-table">
+                    <thead>
+                        <tr>
+                            <th>Applicant</th>
+                            <th>Role</th>
+                            <th>Submitted Date</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for app in visible_applications %}
+                        <tr class="ra-row ra-row--{{ app.status }}">
+                            <td>
+                                <div class="ra-applicant">
+                                    <div class="ra-applicant-avatar" aria-hidden="true">
+                                        <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                                    </div>
+                                    <div class="ra-applicant-info">
+                                        <span class="ra-applicant-name">{{ app.full_name }}</span>
+                                        <span class="ra-applicant-email">{{ app.email|default:"—" }}</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="ra-role-badge ra-role-badge--{{ app.application_role|default:'donor' }}">
+                                    {% if app.application_role == 'requester' %}
+                                    <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M18 10c0 4.418-3.582 8-8 8s-8-3.582-8-8 3.582-8 8-8 8 3.582 8 8zm-8-3a3 3 0 100 6 3 3 0 000-6zM4.93 16.44A7.964 7.964 0 0010 18c1.84 0 3.54-.62 4.9-1.65A6.978 6.978 0 0010 14a6.978 6.978 0 00-5.07 2.44z" clip-rule="evenodd"/></svg>
+                                    Requester
+                                    {% else %}
+                                    <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"/></svg>
+                                    Donor
+                                    {% endif %}
+                                </span>
+                            </td>
+                            <td class="ra-date">{{ app.created_at|date:"M j, Y" }}</td>
+                            <td>
+                                <span class="ra-status-badge ra-status--{{ app.status }}">
+                                    {% if app.status == 'approved' %}
+                                    ✔ Approved
+                                    {% elif app.status == 'rejected' %}
+                                    ✕ Rejected
+                                    {% else %}
+                                    ⏳ Pending
+                                    {% endif %}
+                                </span>
+                            </td>
+                            <td class="ra-actions">
+                                <button type="button" class="ra-btn ra-btn--view js-app-details"
+                                        data-app-id="{{ app.id }}"
+                                        title="View details">
+                                    View
+                                </button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        {% if not visible_applications %}
+                        <tr><td colspan="5" class="ra-empty">No applications found.</td></tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Reject Application Modal (dropdown + optional details) -->
+            <dialog id="ra-reject-modal" class="ra-modal" aria-labelledby="ra-reject-title">
+                <div class="ra-modal-inner">
+                    <h3 class="ra-modal-title" id="ra-reject-title">Reject Application</h3>
+                    <p class="ra-modal-desc">
+                        Select a reason for rejecting <strong id="ra-reject-name"></strong>'s application.
+                        This will be included in the notification email sent to the applicant.
+                    </p>
+                    <form id="ra-reject-form" method="POST" action="{% url 'admin_dashboard' %}?tab=applications" novalidate>
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="reject_application">
+                        <input type="hidden" name="application_id" id="ra-reject-app-id" value="">
+
+                        <!-- Reason dropdown -->
+                        <div class="ra-modal-field">
+                            <label for="ra-reject-reason-select" class="ra-modal-label">
+                                Reason <span class="ra-modal-required" aria-hidden="true">*</span>
+                            </label>
+                            <select id="ra-reject-reason-select" name="rejection_reason_choice" class="ra-modal-select">
+                                <option value="" disabled selected>Select a reason…</option>
+                                <option value="Incomplete or missing registration information">Incomplete or missing registration information</option>
+                                <option value="Submitted information could not be verified">Submitted information could not be verified</option>
+                                <option value="Applicant does not meet eligibility requirements">Applicant does not meet eligibility requirements</option>
+                                <option value="Duplicate or existing account detected">Duplicate or existing account detected</option>
+                                <option value="Suspicious or fraudulent registration activity">Suspicious or fraudulent registration activity</option>
+                                <option value="Other">Other (please specify below)</option>
+                            </select>
+                            <p class="ra-modal-error" id="ra-reject-reason-error" hidden>Please select a rejection reason.</p>
+                        </div>
+
+                        <!-- Details textarea (always visible; required when "Other" is chosen) -->
+                        <div class="ra-modal-field" id="ra-reject-details-group">
+                            <label for="ra-reject-details" class="ra-modal-label">
+                                Reason Details
+                                <span class="ra-modal-required" id="ra-details-required-mark" aria-hidden="true" hidden>*</span>
+                                <span class="ra-modal-optional" id="ra-details-optional-mark">(optional)</span>
+                            </label>
+                            <textarea id="ra-reject-details" name="rejection_reason_details" class="ra-modal-textarea"
+                                      rows="3" placeholder="Add any additional details…"></textarea>
+                            <p class="ra-modal-error" id="ra-reject-details-error" hidden>Please provide details when selecting "Other".</p>
+                        </div>
+
+                        <div class="ra-modal-actions">
+                            <button type="button" class="ra-modal-btn ra-modal-btn--cancel" id="ra-reject-cancel">Cancel</button>
+                            <button type="submit" class="ra-modal-btn ra-modal-btn--confirm-reject" id="ra-reject-submit">Confirm Rejection</button>
+                        </div>
+                    </form>
+                </div>
+            </dialog>
 
             <!-- TAB 2: REGISTER PERSONNEL (Screenshot Frame 2) -->
             {% elif active_tab == 'personnel' %}
@@ -566,39 +649,94 @@
                 </div>
             </div>
 
-            {% elif active_tab == 'inactive' %}
-            <div class="adm-section-header">
-                <h2 class="adm-section-title">Inactive Accounts</h2>
+            {% elif active_tab == 'donor_status' or active_tab == 'inactive' %}
+            <div class="adm-section-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; margin-bottom:18px;">
+                <h2 class="adm-section-title" style="margin-bottom:0;">Donor Account Status</h2>
+                <!-- Filter Tabs: [ All ] [ Available ] [ Offline ] [ Inactive ] -->
+                <div class="donor-status-filters" role="tablist">
+                    <a href="?tab=donor_status&filter=all" class="donor-filter-btn {% if donor_filter == 'all' %}is-active{% endif %}">
+                        All <span class="filter-count">({{ filter_counts.all }})</span>
+                    </a>
+                    <a href="?tab=donor_status&filter=available" class="donor-filter-btn {% if donor_filter == 'available' %}is-active{% endif %}">
+                        Available (Online) <span class="filter-count">({{ filter_counts.available }})</span>
+                    </a>
+                    <a href="?tab=donor_status&filter=offline" class="donor-filter-btn {% if donor_filter == 'offline' %}is-active{% endif %}">
+                        Offline <span class="filter-count">({{ filter_counts.offline }})</span>
+                    </a>
+                    <a href="?tab=donor_status&filter=inactive" class="donor-filter-btn {% if donor_filter == 'inactive' %}is-active{% endif %}">
+                        Inactive <span class="filter-count">({{ filter_counts.inactive }})</span>
+                    </a>
+                </div>
             </div>
 
             <div class="adm-card-list">
-                {% for acc in inactive_accounts %}
-                <article class="adm-record-card">
-                    <div class="adm-card-left">
-                        <div class="adm-avatar adm-avatar-blue" aria-hidden="true">
+                {% for donor in filtered_donors %}
+                <article class="adm-record-card donor-status-card" data-donor-id="{{ donor.user_id }}">
+                    <div class="donor-status-main">
+                        {% if donor.avatar %}
+                        <img class="donor-status-avatar" src="{{ donor.avatar }}" alt="{{ donor.full_name }}">
+                        {% else %}
+                        <div class="adm-avatar adm-avatar-blue donor-status-avatar" aria-hidden="true">
                             <svg viewBox="0 0 24 24">
-                                <path
-                                    d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
+                                <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
                             </svg>
                         </div>
-                        <div class="adm-card-info">
-                            <span class="adm-record-name">{{ acc.full_name }}</span>
-                            <span class="adm-record-meta">City Coord: {{ acc.barangay|default:"Libis" }} Q.C.</span>
-                            <span class="adm-record-tag adm-tag-inactive">INACTIVE</span>
+                        {% endif %}
+                        <div class="donor-status-content">
+                            <div class="donor-status-topline">
+                                <span class="donor-status-name">{{ donor.full_name }}</span>
+                                <span class="donor-status-blood">{{ donor.blood_type }}</span>
+                                <span class="donor-status-contact">@{{ donor.username }} <span aria-hidden="true">·</span> {{ donor.email }}</span>
+                            </div>
+                            <div class="donor-badge-row">
+                                {% if donor.is_online %}
+                                <span class="donor-badge badge-online">🟢 Online</span>
+                                {% else %}
+                                <span class="donor-badge badge-offline">⚫ Offline</span>
+                                {% endif %}
+                                {% if donor.is_active %}
+                                <span class="donor-badge badge-active">🟢 Active</span>
+                                {% else %}
+                                <span class="donor-badge badge-inactive">🔴 Inactive</span>
+                                {% endif %}
+                            </div>
+                            <div class="donor-status-meta">
+                                <span><strong>Last Active:</strong> {{ donor.last_active_display }}</span>
+                                <span><strong>Email Reminder:</strong> {{ donor.email_status }}</span>
+                                {% if not donor.is_active and donor.inactive_reason_display %}
+                                <span class="donor-inactive-reason"><strong>Inactivation Reason:</strong> {{ donor.inactive_reason_display }}</span>
+                                {% endif %}
+                            </div>
                         </div>
                     </div>
-                    <form method="POST" action="{% url 'admin_dashboard' %}">
-                        {% csrf_token %}
-                        <input type="hidden" name="action" value="reactivate_account">
-                        <input type="hidden" name="profile_id" value="{{ acc.id }}">
-                        <button type="submit" class="adm-btn-pill">
-                            Reactivate
+
+                    <div class="donor-status-actions">
+                        <button type="button" class="adm-btn-pill js-view-donor donor-action-view" data-donor-id="{{ donor.user_id }}">
+                            View
                         </button>
-                    </form>
+                        {% if donor.is_active %}
+                        <button type="button" class="adm-btn-pill donor-action-inactive js-open-inactive-modal"
+                                data-profile-id="{{ donor.profile_id }}"
+                                data-donor-name="{{ donor.full_name }}"
+                                data-filter="{{ donor_filter }}">
+                            Mark as Inactive
+                        </button>
+                        {% else %}
+                        <form method="POST" action="{% url 'admin_dashboard' %}?tab=donor_status&filter={{ donor_filter }}">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="reactivate_account">
+                            <input type="hidden" name="profile_id" value="{{ donor.profile_id }}">
+                            <input type="hidden" name="filter" value="{{ donor_filter }}">
+                            <button type="submit" class="adm-btn-pill donor-action-reactivate">
+                                Reactivate
+                            </button>
+                        </form>
+                        {% endif %}
+                    </div>
                 </article>
                 {% empty %}
                 <div class="adm-empty-state">
-                    <p>No inactive donor accounts currently flagged.</p>
+                    <p>No donor accounts found under {{ donor_filter|capfirst }} filter.</p>
                 </div>
                 {% endfor %}
             </div>
@@ -692,8 +830,522 @@
         </div>
     </div>
 
+    <dialog class="adm-inactive-dialog" id="adm-inactive-dialog" aria-labelledby="adm-inactive-title">
+        <div class="adm-inactive-frame">
+            <div class="adm-inactive-panel">
+                <header class="adm-inactive-header">
+                    <h2 id="adm-inactive-title">Mark as Inactive</h2>
+                    <button type="button" class="adm-inactive-close" id="adm-inactive-close" aria-label="Close">&times;</button>
+                </header>
+
+                <div class="adm-inactive-body">
+                    <p class="adm-inactive-eyebrow">DONOR ACCOUNT STATUS</p>
+                    <p class="adm-inactive-description">Confirm the reason for changing <strong id="adm-inactive-donor-name"></strong>'s status.</p>
+                    <form id="adm-inactive-form" method="POST" action="{% url 'admin_dashboard' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="deactivate_account">
+                        <input type="hidden" name="profile_id" id="adm-inactive-profile-id" value="">
+                        <input type="hidden" name="filter" id="adm-inactive-filter" value="all">
+
+                        <div class="adm-inactive-field">
+                            <label for="adm-inactive-reason">Reason <span aria-hidden="true">*</span></label>
+                            <select id="adm-inactive-reason" name="inactive_reason" required>
+                                <option value="" selected disabled>Select a reason</option>
+                                <option value="inactive_7_days">Inactive for 7 consecutive days</option>
+                                <option value="no_response">No response after reminder</option>
+                                <option value="requested_by_donor">Requested by donor</option>
+                                <option value="account_violation">Account violation</option>
+                                <option value="other">Other</option>
+                            </select>
+                            <p class="adm-inactive-field-error" id="adm-inactive-reason-error" hidden>Select a reason to continue.</p>
+                        </div>
+
+                        <div class="adm-inactive-field" id="adm-inactive-other-field" hidden>
+                            <label for="adm-inactive-reason-other">Custom reason <span aria-hidden="true">*</span></label>
+                            <textarea id="adm-inactive-reason-other" name="inactive_reason_other" rows="3" maxlength="500" placeholder="Enter the reason for inactivation"></textarea>
+                            <p class="adm-inactive-field-error" id="adm-inactive-other-error" hidden>Enter a custom reason to continue.</p>
+                        </div>
+
+                        <div class="adm-inactive-actions">
+                            <button type="button" class="adm-inactive-cancel" id="adm-inactive-cancel">Cancel</button>
+                            <button type="submit" class="adm-inactive-submit">Mark as Inactive</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- View Donor Details Modal -->
+    <dialog class="adm-doc-dialog" id="adm-donor-modal">
+        <div class="adm-doc-modal-inner" style="max-width:540px; width:94vw;">
+            <div class="adm-doc-modal-header">
+                <h3 style="margin:0; font-size:16px; font-weight:700; color:#d14d72;" id="donor-modal-title">Donor Account Details</h3>
+                <button type="button" class="adm-doc-close-btn" id="adm-donor-close" aria-label="Close">&times;</button>
+            </div>
+            <div class="adm-doc-modal-body" style="padding:20px; font-family:'Kantumruy Pro', Arial, sans-serif; max-height:80vh; overflow-y:auto;">
+                <div style="display:flex; align-items:center; gap:16px; margin-bottom:18px;">
+                    <img id="donor-detail-avatar" src="" alt="Avatar" style="width:64px; height:64px; border-radius:50%; object-fit:cover; border:2px solid #d14d72; display:none;">
+                    <div id="donor-detail-placeholder" class="adm-avatar adm-avatar-blue" style="width:64px; height:64px; display:flex;">
+                        <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                    </div>
+                    <div>
+                        <h4 id="donor-detail-name" style="margin:0 0 4px; font-size:18px; font-weight:700; color:#2b2b2b;"></h4>
+                        <p id="donor-detail-username" style="margin:0; font-size:13px; color:#666;"></p>
+                    </div>
+                </div>
+
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; font-size:13px; background:#fef8f0; padding:16px; border-radius:10px; border:1px solid #fae8d2; margin-bottom:16px;">
+                    <div><strong>Blood Type:</strong> <span id="donor-detail-blood" style="color:#d14d72; font-weight:700;"></span></div>
+                    <div><strong>Last Donation:</strong> <span id="donor-detail-last-donation"></span></div>
+                    <div><strong>Barangay:</strong> <span id="donor-detail-barangay"></span></div>
+                    <div><strong>Phone:</strong> <span id="donor-detail-phone"></span></div>
+                    <div style="grid-column:1 / -1;"><strong>Email:</strong> <span id="donor-detail-email"></span></div>
+                </div>
+
+                <div style="display:flex; flex-direction:column; gap:8px; font-size:13px; background:#ffffff; border:1px solid #eee; padding:14px; border-radius:10px; margin-bottom:16px;">
+                    <div><strong>Account Status:</strong> <span id="donor-detail-account-status"></span></div>
+                    <div><strong>Availability:</strong> <span id="donor-detail-availability"></span></div>
+                    <div><strong>Last Active:</strong> <span id="donor-detail-last-active"></span></div>
+                    <div><strong>Inactivity Warning:</strong> <span id="donor-detail-warning"></span></div>
+                </div>
+
+                <div style="display:flex; justify-content:flex-end;">
+                    <button type="button" class="adm-btn-pill" id="adm-donor-close-btn" style="background:#d14d72; color:#fff; border:none; padding:8px 24px; cursor:pointer;">Close</button>
+                </div>
+            </div>
+        </div>
+    </dialog>
+
+    <style>
+        .adm-doc-dialog {
+            border: none;
+            border-radius: 14px;
+            padding: 0;
+            background: #ffffff;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            max-width: 90vw;
+            overflow: hidden;
+        }
+        .adm-doc-dialog::backdrop {
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(2px);
+        }
+        .adm-doc-modal-inner {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+        }
+        .adm-doc-modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 20px;
+            background: #fdeed4;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+        }
+        .adm-doc-close-btn {
+            background: none;
+            border: none;
+            font-size: 26px;
+            line-height: 1;
+            cursor: pointer;
+            color: #555;
+            padding: 0 4px;
+        }
+        .adm-doc-close-btn:hover {
+            color: #d14d72;
+        }
+
+        /* Donor Status Filter Tabs */
+        .donor-status-filters {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .donor-filter-btn {
+            padding: 6px 14px;
+            border-radius: 20px;
+            background: #ffffff;
+            border: 1px solid #d4c4b5;
+            color: #555555;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .donor-filter-btn:hover {
+            background: #fdeed4;
+            color: #d14d72;
+            border-color: #d14d72;
+        }
+        .donor-filter-btn.is-active {
+            background: #d14d72;
+            color: #ffffff;
+            border-color: #d14d72;
+            box-shadow: 0 2px 6px rgba(209, 77, 114, 0.3);
+        }
+        .donor-filter-btn .filter-count {
+            font-size: 11px;
+            opacity: 0.9;
+        }
+        .donor-status-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+            padding: 20px 18px;
+        }
+        .donor-status-main {
+            display: flex;
+            align-items: flex-start;
+            flex: 1 1 540px;
+            gap: 14px;
+            min-width: 0;
+        }
+        .donor-status-avatar {
+            width: 48px;
+            height: 48px;
+            flex: 0 0 48px;
+            border: 2px solid #d14d72;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        .donor-status-content {
+            display: flex;
+            flex: 1;
+            flex-direction: column;
+            gap: 6px;
+            min-width: 0;
+        }
+        .donor-status-topline {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 7px 10px;
+            min-width: 0;
+        }
+        .donor-status-name {
+            color: #292929;
+            font-size: 16px;
+            font-weight: 700;
+        }
+        .donor-status-blood {
+            padding: 2px 8px;
+            border-radius: 10px;
+            background: #d14d72;
+            color: #fff;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .donor-status-contact {
+            color: #666;
+            font-size: 12px;
+            overflow-wrap: anywhere;
+        }
+        .donor-badge-row {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .donor-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 8px;
+            border: 1px solid transparent;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            line-height: 1.35;
+            white-space: nowrap;
+        }
+        .donor-status-card .badge-online,
+        .donor-status-card .badge-active {
+            border-color: #a5d6a7;
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+        .donor-status-card .badge-inactive {
+            border-color: #ef9a9a;
+            background: #ffebee;
+            color: #c62828;
+        }
+        .donor-status-card .badge-offline {
+            border-color: #d6d6d6;
+            background: #f5f5f5;
+            color: #555;
+        }
+        .donor-status-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px 18px;
+            color: #555;
+            font-size: 12px;
+        }
+        .donor-inactive-reason {
+            flex: 1 1 100%;
+            overflow-wrap: anywhere;
+        }
+        .donor-status-actions {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            flex: 0 0 auto;
+            flex-wrap: wrap;
+            gap: 8px;
+            max-width: 100%;
+        }
+        .donor-status-actions form {
+            margin: 0;
+        }
+        .donor-status-actions .donor-action-view {
+            border: 1px solid #d14d72;
+            background: #fdeed4;
+            color: #d14d72;
+        }
+        .donor-status-actions .donor-action-inactive {
+            background: #f44336;
+            color: #fff;
+        }
+        .donor-status-actions .donor-action-reactivate {
+            background: #2e7d32;
+            color: #fff;
+        }
+        @media (max-width: 860px) {
+            .donor-status-card {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .donor-status-main {
+                width: 100%;
+                flex-basis: auto;
+            }
+            .donor-status-actions {
+                justify-content: flex-start;
+            }
+        }
+        @media (max-width: 640px) {
+            .donor-status-filters {
+                width: 100%;
+            }
+            .donor-filter-btn {
+                flex: 1 1 auto;
+                justify-content: center;
+                padding: 7px 9px;
+            }
+            .donor-status-card {
+                padding: 14px;
+            }
+            .donor-status-main {
+                width: 100%;
+            }
+            .donor-status-avatar {
+                width: 42px;
+                height: 42px;
+                flex-basis: 42px;
+            }
+            .donor-status-meta {
+                flex-direction: column;
+                gap: 3px;
+            }
+            .donor-status-actions {
+                width: 100%;
+            }
+            .donor-status-actions form,
+            .donor-status-actions > button {
+                flex: 1 1 auto;
+            }
+            .donor-status-actions .adm-btn-pill {
+                width: 100%;
+            }
+        }
+    </style>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('.adm-alert-toast').forEach(function (toast) {
+                window.setTimeout(function () {
+                    toast.classList.add('is-dismissing');
+                    window.setTimeout(function () { toast.remove(); }, 300);
+                }, 5000);
+            });
+
+            var inactiveDialog = document.getElementById('adm-inactive-dialog');
+            var inactiveForm = document.getElementById('adm-inactive-form');
+            var inactiveName = document.getElementById('adm-inactive-donor-name');
+            var inactiveProfileId = document.getElementById('adm-inactive-profile-id');
+            var inactiveFilter = document.getElementById('adm-inactive-filter');
+            var inactiveReason = document.getElementById('adm-inactive-reason');
+            var inactiveReasonError = document.getElementById('adm-inactive-reason-error');
+            var inactiveOtherField = document.getElementById('adm-inactive-other-field');
+            var inactiveOtherReason = document.getElementById('adm-inactive-reason-other');
+            var inactiveOtherError = document.getElementById('adm-inactive-other-error');
+            var inactiveClose = document.getElementById('adm-inactive-close');
+            var inactiveCancel = document.getElementById('adm-inactive-cancel');
+            var inactiveModalOpener = null;
+
+            function validateInactiveOtherReason() {
+                if (!inactiveOtherReason) return true;
+                var isOther = inactiveReason && inactiveReason.value === 'other';
+                var isInvalid = isOther && !inactiveOtherReason.value.trim();
+                inactiveOtherReason.setCustomValidity(isInvalid ? 'Enter a custom reason to continue.' : '');
+                if (inactiveOtherError && isOther) inactiveOtherError.hidden = !isInvalid;
+                return !isInvalid;
+            }
+
+            function closeInactiveDialog() {
+                if (inactiveDialog && inactiveDialog.open) inactiveDialog.close();
+            }
+
+            document.querySelectorAll('.js-open-inactive-modal').forEach(function (button) {
+                button.addEventListener('click', function () {
+                    if (!inactiveDialog || !inactiveForm) return;
+                    inactiveModalOpener = button;
+                    inactiveForm.reset();
+                    if (inactiveOtherField) inactiveOtherField.hidden = true;
+                    if (inactiveOtherReason) {
+                        inactiveOtherReason.required = false;
+                        inactiveOtherReason.setCustomValidity('');
+                    }
+                    if (inactiveReasonError) inactiveReasonError.hidden = true;
+                    if (inactiveOtherError) inactiveOtherError.hidden = true;
+                    if (inactiveName) inactiveName.textContent = button.getAttribute('data-donor-name') || 'this donor';
+                    if (inactiveProfileId) inactiveProfileId.value = button.getAttribute('data-profile-id') || '';
+                    if (inactiveFilter) inactiveFilter.value = button.getAttribute('data-filter') || 'all';
+                    inactiveDialog.showModal();
+                    if (inactiveReason) inactiveReason.focus();
+                });
+            });
+
+            if (inactiveReason) {
+                inactiveReason.addEventListener('change', function () {
+                    var isOther = inactiveReason.value === 'other';
+                    if (inactiveOtherField) inactiveOtherField.hidden = !isOther;
+                    if (inactiveOtherReason) {
+                        inactiveOtherReason.required = isOther;
+                        if (!isOther) {
+                            inactiveOtherReason.value = '';
+                            inactiveOtherReason.setCustomValidity('');
+                        }
+                    }
+                    if (inactiveReasonError) inactiveReasonError.hidden = Boolean(inactiveReason.value);
+                    if (isOther && inactiveOtherReason) inactiveOtherReason.focus();
+                    validateInactiveOtherReason();
+                });
+                inactiveReason.addEventListener('invalid', function () {
+                    if (inactiveReasonError) inactiveReasonError.hidden = false;
+                });
+            }
+            if (inactiveOtherReason) {
+                inactiveOtherReason.addEventListener('input', validateInactiveOtherReason);
+                inactiveOtherReason.addEventListener('invalid', function () {
+                    if (inactiveOtherError) inactiveOtherError.hidden = false;
+                });
+            }
+            if (inactiveForm) {
+                inactiveForm.addEventListener('submit', function (event) {
+                    var hasReason = inactiveReason && Boolean(inactiveReason.value);
+                    var hasCustomReason = validateInactiveOtherReason();
+                    if (inactiveReasonError) inactiveReasonError.hidden = hasReason;
+                    if (!hasCustomReason && inactiveOtherReason) inactiveOtherReason.focus();
+                    if (!hasReason || !hasCustomReason) event.preventDefault();
+                });
+            }
+            if (inactiveClose) inactiveClose.addEventListener('click', closeInactiveDialog);
+            if (inactiveCancel) inactiveCancel.addEventListener('click', closeInactiveDialog);
+            if (inactiveDialog) {
+                inactiveDialog.addEventListener('click', function (event) {
+                    if (event.target === inactiveDialog) closeInactiveDialog();
+                });
+                inactiveDialog.addEventListener('close', function () {
+                    if (inactiveModalOpener) inactiveModalOpener.focus();
+                    inactiveModalOpener = null;
+                });
+            }
+
+            // Donor Details View Modal
+            var donorModal = document.getElementById('adm-donor-modal');
+            var donorClose = document.getElementById('adm-donor-close');
+            var donorCloseBtn = document.getElementById('adm-donor-close-btn');
+
+            document.querySelectorAll('.js-view-donor').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var donorId = btn.getAttribute('data-donor-id');
+                    fetch('/admin-portal/api/donors/' + donorId + '/')
+                        .then(function (res) {
+                            if (!res.ok) throw new Error('Failed to fetch donor details');
+                            return res.json();
+                        })
+                        .then(function (data) {
+                            var avatarImg = document.getElementById('donor-detail-avatar');
+                            var placeholder = document.getElementById('donor-detail-placeholder');
+                            if (data.avatar) {
+                                avatarImg.src = data.avatar;
+                                avatarImg.style.display = 'block';
+                                placeholder.style.display = 'none';
+                            } else {
+                                avatarImg.style.display = 'none';
+                                placeholder.style.display = 'flex';
+                            }
+
+                            document.getElementById('donor-detail-name').textContent = data.full_name;
+                            document.getElementById('donor-detail-username').textContent = '@' + data.username;
+                            document.getElementById('donor-detail-blood').textContent = data.blood_type;
+                            document.getElementById('donor-detail-last-donation').textContent = data.last_donation;
+                            document.getElementById('donor-detail-barangay').textContent = data.barangay;
+                            document.getElementById('donor-detail-phone').textContent = data.phone_number;
+                            document.getElementById('donor-detail-email').textContent = data.email;
+
+                            document.getElementById('donor-detail-account-status').innerHTML = data.is_active ?
+                                '<span style="color:#2e7d32; font-weight:700;">🟢 Active</span>' :
+                                '<span style="color:#d32f2f; font-weight:700;">🔴 Inactive</span>';
+
+                            document.getElementById('donor-detail-availability').innerHTML = data.is_online ?
+                                '<span style="color:#1b5e20; font-weight:700;">🟢 Online (Available)</span>' :
+                                '<span style="color:#555; font-weight:700;">⚫ Offline</span>';
+
+                            document.getElementById('donor-detail-last-active').textContent = data.last_active;
+                            document.getElementById('donor-detail-warning').textContent = data.inactivity_warning_sent ?
+                                ('⚠ Warning sent on ' + data.inactivity_warning_at) : 'None';
+
+                            if (donorModal) donorModal.showModal();
+                        })
+                        .catch(function (err) {
+                            console.error(err);
+                            alert('Unable to load donor details.');
+                        });
+                });
+            });
+
+            if (donorClose && donorModal) {
+                donorClose.addEventListener('click', function () {
+                    donorModal.close();
+                });
+            }
+            if (donorCloseBtn && donorModal) {
+                donorCloseBtn.addEventListener('click', function () {
+                    donorModal.close();
+                });
+            }
+            if (donorModal) {
+                donorModal.addEventListener('click', function (e) {
+                    if (e.target === donorModal) {
+                        donorModal.close();
+                    }
+                });
+            }
+        });
+    </script>
+
     <!-- 5. Scripts -->
-    <script src="{% static 'admin_portal/admin.js' %}?v=20261106_2"></script>
+    <script src="{% static 'admin_portal/admin.js' %}?v=20261130_1"></script>
     <script src="{% static 'dashboards/logout-validation.js' %}?v=2"></script>
 </body>
 

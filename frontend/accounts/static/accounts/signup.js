@@ -96,7 +96,8 @@
                 })
                 .then(function (result) {
                     if (result.status === 201) {
-                        window.location.href = '/login/?registered=1';
+                        window.location.href = result.body.redirect_url ||
+                            (payload.role === 'donor' ? '/donor/' : '/requester/');
                         return;
                     }
                     showError(describeError(result.body));

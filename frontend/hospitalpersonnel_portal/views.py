@@ -6,6 +6,7 @@ from django.shortcuts import redirect, render
 from django.utils import timezone
 
 from accounts.models import AccountProfile, BloodRequest
+from accounts.notifications import create_in_app_notification
 
 # Each tab shows requests with one status; the tab name doubles as the badge class.
 TAB_STATUS = {
@@ -71,6 +72,18 @@ def hospital_dashboard(request):
                 if donor_profile:
                     donor_profile.last_donation_date = timezone.localdate()
                     donor_profile.save(update_fields=['last_donation_date'])
+                create_in_app_notification(
+                    blood_request.donor,
+                    'complete',
+                    f'The hospital confirmed your donation at {blood_request.hospital_name}.',
+                    blood_request,
+                )
+                create_in_app_notification(
+                    blood_request.requester,
+                    'complete',
+                    f'The hospital confirmed the donation for your request at {blood_request.hospital_name}.',
+                    blood_request,
+                )
             messages.success(request, 'Donation verified as successful.')
         elif action == 'failed':
             reason = request.POST.get('reason', '').strip()
@@ -80,6 +93,18 @@ def hospital_dashboard(request):
                 blood_request.status = Status.FAILED
                 blood_request.failure_reason = reason
                 blood_request.save(update_fields=['status', 'failure_reason', 'updated_at'])
+                create_in_app_notification(
+                    blood_request.donor,
+                    'declined',
+                    f'The hospital could not confirm the donation at {blood_request.hospital_name}.',
+                    blood_request,
+                )
+                create_in_app_notification(
+                    blood_request.requester,
+                    'declined',
+                    f'The hospital could not confirm the donation for your request at {blood_request.hospital_name}.',
+                    blood_request,
+                )
                 messages.success(request, 'Donation marked as failed.')
         else:
             messages.error(request, 'Unknown action.')

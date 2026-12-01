@@ -1,0 +1,15 @@
+<div class="rq-row">
+    {% if history_avatar_url %}
+    <img class="rq-row-avatar" src="{{ history_avatar_url }}" alt="{{ history_name }}">
+    {% else %}
+    <div class="rq-row-avatar rq-avatar-placeholder" aria-hidden="true"></div>
+    {% endif %}
+    <div class="rq-row-info">
+        <strong>{{ history_name }}</strong>
+        <small>{% if history_transaction_id %}{{ history_transaction_id }} &middot; {% endif %}{{ history_date }}</small>
+    </div>
+    <span class="rq-badge-status {{ history_class }}">{{ history_status }}</span>
+    <button type="button" class="rq-row-btn"
+            onclick="document.getElementById('modal-{{ r.id }}').showModal()">See Details &rarr;</button>
+    {% include 'dashboards/modal.html' %}
+</div>

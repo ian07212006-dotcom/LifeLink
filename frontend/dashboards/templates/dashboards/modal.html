@@ -1,6 +1,6 @@
 {% load static %}
 <!-- Shared details dialog included beside each requester/donor history row. -->
-<dialog class="rqm-modal rqm-modal-detail" id="modal-{{ r.id }}">
+<dialog class="rqm-modal rqm-modal-detail{% if history_transaction_id %} rqm-modal-history{% endif %}" id="modal-{{ r.id }}">
     <button type="button" class="rqm-close" onclick="this.closest('dialog').close()" aria-label="Close">X</button>
     <div class="rqm-inner">
         <h2 class="rqm-title rqm-title-detail">Blood Request Details</h2>
@@ -16,29 +16,36 @@
                     {% endif %}
                     <strong class="rqm-profile-name">{{ r.name }}</strong>
                     <span class="rqm-profile-sub">{{ r.relationship }}</span>
+                    {% if profile.role == 'Requester' and r.donor_username %}
+                    <span class="rqm-profile-sub">@{{ r.donor_username }}{% if r.donor_email %} &middot; {{ r.donor_email }}{% endif %}</span>
+                    {% endif %}
                 </div>
 
                 <div class="rqm-field rqm-detail-notes">
                     <span class="rqm-label">{% if profile.role == 'Requester' %}Notes:{% else %}Additional Notes:{% endif %}</span>
                     <div class="rqm-box rqm-note-box">
-                        {% if profile.role == 'Requester' and r.reschedule_date %}
+                        {% if r.note and not r.has_reschedule %}
+                        <span class="rqm-note-text">{{ r.note }}</span>
+                        {% endif %}
+                        {% if r.has_reschedule and r.reschedule_status == 'pending' and r.reschedule_date %}
                         <div class="rqm-reschedule-item">
-                            <strong class="rqm-reschedule-label">Rescheduled Date &amp; Time</strong>
+                            <strong class="rqm-reschedule-label">Proposed Date &amp; Time</strong>
                             <span class="rqm-note-text">{{ r.reschedule_date }} at {{ r.reschedule_time }}</span>
                         </div>
+                        {% endif %}
+                        {% if r.has_reschedule and r.reschedule_reason %}
                         <div class="rqm-reschedule-item">
                             <strong class="rqm-reschedule-label">Reschedule Reason</strong>
                             <span class="rqm-note-text">{{ r.reschedule_reason }}</span>
                         </div>
-                        {% if r.reschedule_note %}
+                        {% endif %}
+                        {% if r.has_reschedule and r.reschedule_note %}
                         <div class="rqm-reschedule-item">
                             <strong class="rqm-reschedule-label">Additional Note</strong>
                             <span class="rqm-note-text">{{ r.reschedule_note }}</span>
                         </div>
                         {% endif %}
-                        {% elif r.note %}
-                        <span class="rqm-note-text">{{ r.note }}</span>
-                        {% else %}
+                        {% if not r.note and not r.reschedule_reason and not r.reschedule_note and not r.reschedule_date %}
                         <span class="rqm-muted">No additional notes provided.</span>
                         {% endif %}
                     </div>
@@ -77,6 +84,26 @@
                                 <span class="rqm-label">Relationship:</span>
                                 <span class="rqm-value">{{ r.relationship }}</span>
                             </div>
+                            {% if profile.role == 'Requester' %}
+                            <div class="rqm-info-item">
+                                <span class="rqm-label">Transaction ID:</span>
+                                <span class="rqm-value">{{ r.transaction_id }}</span>
+                            </div>
+                            <div class="rqm-info-item">
+                                <span class="rqm-label">Donors Needed:</span>
+                                <span class="rqm-value">{{ r.num_donors_needed }}</span>
+                            </div>
+                            <div class="rqm-info-item">
+                                <span class="rqm-label">Request Priority:</span>
+                                <span class="rqm-value">{{ r.urgency }}</span>
+                            </div>
+                            {% if r.failure_reason %}
+                            <div class="rqm-info-item">
+                                <span class="rqm-label">Hospital Outcome:</span>
+                                <span class="rqm-value">{{ r.failure_reason }}</span>
+                            </div>
+                            {% endif %}
+                            {% endif %}
                         </div>
                     </div>
 
@@ -133,12 +160,47 @@
                     </div>
                 </div>
 
+                {% if r.reschedule_status == 'accepted' or r.reschedule_status == 'rejected' %}
+                <!-- Final reschedule decision card; only rendered once the requester has acted. -->
+                <div class="rqm-reschedule-card rqm-reschedule-card--{{ r.reschedule_status }}">
+                    <div class="rqm-reschedule-card-header">
+                        <span class="rqm-reschedule-card-icon" aria-hidden="true">
+                            {% if r.reschedule_status == 'accepted' %}
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+                            {% else %}
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                            {% endif %}
+                        </span>
+                        <h4 class="rqm-reschedule-card-title">Reschedule {{ r.reschedule_status|capfirst }}</h4>
+                    </div>
+                    <div class="rqm-reschedule-card-body">
+                        {% if r.reschedule_status == 'accepted' %}
+                        <div class="rqm-reschedule-card-row">
+                            <span class="rqm-reschedule-card-label">New Confirmed Schedule:</span>
+                            <span class="rqm-reschedule-card-value">{{ r.date }} at {{ r.at }}</span>
+                        </div>
+                        {% else %}
+                        <div class="rqm-reschedule-card-row">
+                            <span class="rqm-reschedule-card-label">Proposed Schedule</span>
+                            <span class="rqm-reschedule-card-value">{{ r.reschedule_date }} at {{ r.reschedule_time }}</span>
+                        </div>
+                        <div class="rqm-reschedule-card-row">
+                            <span class="rqm-reschedule-card-label">Confirmed Schedule (unchanged)</span>
+                            <span class="rqm-reschedule-card-value">{{ r.date }} at {{ r.at }}</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+
                 <!-- Role/status-aware action buttons for request management. -->
                 <div class="rqm-footer">
                     {% if profile.role == 'Donor' %}
                         {% if r.status_slug == 'pending' %}
+                            {% if r.can_reschedule %}
                             <button type="button" class="rqm-btn rqm-btn-resched"
                                     onclick="document.getElementById('modal-{{ r.id }}').close(); document.getElementById('resched-form-{{ r.id }}').showModal();">Resched</button>
+                            {% endif %}
                             <form method="post" class="rqm-action-form">
                                 {% csrf_token %}
                                 <input type="hidden" name="request_id" value="{{ r.id }}">
@@ -171,7 +233,7 @@
     </div>
 </dialog>
 
-{% if profile.role == 'Donor' and r.can_respond %}
+{% if profile.role == 'Donor' and r.can_reschedule %}
 <!-- Donor reschedule form; fields are saved as the proposal for this request. -->
 <dialog class="rqm-modal rqm-modal-narrow" id="resched-form-{{ r.id }}">
     <div class="rqm-inner">

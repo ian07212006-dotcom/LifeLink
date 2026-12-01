@@ -151,7 +151,13 @@
         }
     }
 
-    // 7. Six points: the soft glow follows the cursor inside each point
+    // 7. Role details use the same accessible tab behavior as the How It Works tour.
+    var roleTabs = Array.prototype.slice.call(document.querySelectorAll('.role-tabs [role="tab"]'));
+    if (roleTabs.length) {
+        setupTabs(roleTabs);
+    }
+
+    // 8. Six points: the soft glow follows the cursor inside each point
     document.querySelectorAll('.feature').forEach(function (point) {
         point.addEventListener('pointermove', function (event) {
             var box = point.getBoundingClientRect();

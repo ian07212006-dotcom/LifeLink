@@ -4,7 +4,7 @@
 {% block title %}Register As | LifeLink{% endblock %}
 
 {% block card %}
-<!-- Register As: Step 3 of revised registration flow -->
+<!-- New accounts choose a role to register; existing accounts use this screen to reopen a dashboard. -->
 <section class="card register-as-card">
     <style>
         .card.register-as-card {
@@ -37,6 +37,20 @@
             font-weight: 800 !important;
             color: #535353 !important;
             letter-spacing: 1.5px !important;
+        }
+        .register-as-card .role-selection-notices {
+            margin: 0 0 20px !important;
+        }
+        .register-as-card .role-selection-notice {
+            margin: 0 0 8px !important;
+            padding: 12px 16px !important;
+            border: 1px solid #f0c6a4 !important;
+            border-radius: 12px !important;
+            background: #fff4e8 !important;
+            color: #85501f !important;
+            font-size: 15px !important;
+            line-height: 1.45 !important;
+            text-align: left !important;
         }
         .register-as-card .role-selection-grid {
             display: grid !important;
@@ -115,6 +129,11 @@
             border: 1px solid #ebd3b4 !important;
             box-shadow: none !important;
         }
+        .register-as-card .role-card.is-disabled {
+            opacity: .55 !important;
+            cursor: not-allowed !important;
+            filter: grayscale(.25) !important;
+        }
         .register-as-card .btn-cancel-logout {
             display: inline-block !important;
             padding: 8px 32px !important;
@@ -145,27 +164,35 @@
         <img src="{% static 'accounts/img/LifeLink-Logo.png' %}" alt="LifeLink Logo" class="brand-logo-img">
     </div>
 
+    {% if messages %}
+    <div class="role-selection-notices" role="status" aria-live="polite">
+        {% for message in messages %}
+        <p class="role-selection-notice">{{ message }}</p>
+        {% endfor %}
+    </div>
+    {% endif %}
+
     <h2 class="register-as-title">REGISTER AS:</h2>
 
     <!-- Two large selection cards for Requester and Donor -->
-    <div class="role-selection-grid">
+    <div class="role-selection-grid" data-current-role="{{ current_role|default:'requester' }}">
         <!-- Requester Option Card -->
-        <a href="{% url 'register_requester' %}" class="role-card requester-card" id="select-requester-card" aria-label="Register as Requester">
+        <a href="{% if not can_request %}#{% elif is_existing_account and requester_registered %}{% url 'register_role' 'requester' %}{% else %}{% url 'register_requester' %}{% endif %}" class="role-card requester-card{% if not can_request %} is-disabled{% endif %}" id="select-requester-card" aria-disabled="{% if can_request %}false{% else %}true{% endif %}" title="{% if not can_request %}{{ request_lock_message }}{% endif %}" aria-label="{% if is_existing_account and requester_registered %}Open Requester dashboard{% else %}Register as Requester{% endif %}">
             <div class="role-illustration-wrap">
                 <img src="{% static 'accounts/img/requester-drop.png' %}" alt="Requester Blood Drop" class="role-illustration-img">
             </div>
             <div class="role-card-footer" style="width:100%;">
-                <span class="role-badge requester-badge">Requester</span>
+                <span class="role-badge requester-badge">{% if is_existing_account and requester_registered %}Requester dashboard{% elif is_existing_account %}Register as Requester{% else %}Requester{% endif %}</span>
             </div>
         </a>
 
         <!-- Donor Option Card -->
-        <a href="{% url 'register_donor' %}" class="role-card donor-card" id="select-donor-card" aria-label="Register as Donor">
+        <a href="{% if not can_donate %}#{% elif is_existing_account and donor_registered %}{% url 'register_role' 'donor' %}{% else %}{% url 'register_donor' %}{% endif %}" class="role-card donor-card{% if not can_donate %} is-disabled{% endif %}" id="select-donor-card" aria-disabled="{% if can_donate %}false{% else %}true{% endif %}" title="{% if not can_donate %}{{ donate_lock_message }}{% endif %}" aria-label="{% if is_existing_account and donor_registered %}Open Donor dashboard{% else %}Register as Donor{% endif %}">
             <div class="role-illustration-wrap">
                 <img src="{% static 'accounts/img/donor-arm.png' %}" alt="Donor Arm" class="role-illustration-img">
             </div>
             <div class="role-card-footer" style="width:100%;">
-                <span class="role-badge donor-badge">Donor</span>
+                <span class="role-badge donor-badge">{% if is_existing_account and donor_registered %}Donor dashboard{% elif is_existing_account %}Register as Donor{% else %}Donor{% endif %}</span>
             </div>
         </a>
     </div>
@@ -186,8 +213,9 @@
     var grid = document.querySelector('.role-selection-grid');
     if (!requesterCard || !donorCard) return;
 
-    // Default selected option
-    var currentSelected = requesterCard;
+    // Highlight the existing role for signed-in users; new signups default to Requester.
+    var currentRole = grid.getAttribute('data-current-role');
+    var currentSelected = currentRole === 'donor' ? donorCard : requesterCard;
 
     function applyHoverState(activeCard) {
         if (activeCard === requesterCard) {
@@ -233,6 +261,10 @@
 
     [requesterCard, donorCard].forEach(function (card) {
         card.addEventListener('click', function (e) {
+            if (card.getAttribute('aria-disabled') === 'true') {
+                e.preventDefault();
+                return;
+            }
             e.preventDefault();
             currentSelected = card;
             restoreSelection();

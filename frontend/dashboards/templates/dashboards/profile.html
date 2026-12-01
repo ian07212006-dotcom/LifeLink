@@ -8,13 +8,13 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;600;700&family=Lohit+Devanagari&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'dashboards/style.css' %}?v=4.2">
-    <link rel="stylesheet" href="{% static 'dashboards/profile.css' %}?v=1.5">
+    <link rel="stylesheet" href="{% static 'dashboards/style.css' %}?v=4.11">
+    <link rel="stylesheet" href="{% static 'dashboards/profile.css' %}?v=4.4">
 </head>
 <body class="{% if is_donor %}is-donor{% else %}is-requester{% endif %}">
     <!-- Top Navigation Bar matching dashboard -->
     <header class="navbar">
-        <a href="{% if is_donor %}{% url 'donor_dashboard' %}{% else %}{% url 'requester_dashboard' %}{% endif %}" style="text-decoration:none;">
+        <a href="{% url 'register_as' %}" style="text-decoration:none;">
             <h1>LifeLink</h1>
         </a>
         <img class="logo" src="{% static 'dashboards/img/LifeLink-Logo.png' %}" alt="LifeLink logo">
@@ -29,7 +29,7 @@
     {% if messages %}
     <div class="flash-stack" role="status" aria-live="polite">
         {% for message in messages %}
-        <p class="flash flash-{{ message.tags|default:'info' }}">{{ message }}</p>
+        <p class="flash flash-{{ message.tags|default:'info' }}" data-autohide-notification>{{ message }}</p>
         {% endfor %}
     </div>
     {% endif %}
@@ -67,14 +67,20 @@
                           new registration page is finished and connected.
                      These boxes are for viewing only and cannot be edited here. -->
                 <div class="pf-meta-group">
-                    <p class="pf-label">Last Donation:</p>
-                    <div class="pf-pill">{{ profile.last_donation|default:"No Data Yet" }}</div>
+                    <div class="pf-meta-field">
+                        <p class="pf-label">Last Donation:</p>
+                        <div class="pf-pill">{{ profile.last_donation|default:"No Data Yet" }}</div>
+                    </div>
 
-                    <p class="pf-label">Role:</p>
-                    <div class="pf-pill">{{ profile.role }}</div>
+                    <div class="pf-meta-field">
+                        <p class="pf-label">Role:</p>
+                        <div class="pf-pill">{{ profile.role }}</div>
+                    </div>
 
-                    <p class="pf-label">Username:</p>
-                    <div class="pf-pill">{{ profile.username|default:"Not set" }}</div>
+                    <div class="pf-meta-field">
+                        <p class="pf-label">Username:</p>
+                        <div class="pf-pill">{{ profile.username|default:"Not set" }}</div>
+                    </div>
                 </div>
             </aside>
 
@@ -204,9 +210,10 @@
     {% include 'dashboards/settings_drawer.html' %}
 
     <!-- Scripts: settings drawer, profile page actions, and the "Log out?" confirmation card -->
-    <script src="{% static 'dashboards/settings-drawer.js' %}?v=1.1"></script>
-    <script src="{% static 'dashboards/profile.js' %}?v=1.0"></script>
+    <script src="{% static 'dashboards/settings-drawer.js' %}?v=2.1"></script>
+    <script src="{% static 'dashboards/profile.js' %}?v=3.0"></script>
     <script src="{% static 'dashboards/toast.js' %}?v=1"></script>
+    <script src="{% static 'dashboards/flash-notifications.js' %}?v=1"></script>
     <script src="{% static 'dashboards/logout-validation.js' %}?v=2"></script>
 </body>
 </html>

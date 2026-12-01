@@ -36,7 +36,7 @@
         {% if messages %}
         <div class="adm-alerts">
             {% for msg in messages %}
-            <div class="adm-alert adm-alert-{{ msg.tags }}" role="alert">
+            <div class="adm-alert adm-alert-{{ msg.tags }}" role="alert" data-autohide-notification>
                 <span>{{ msg }}</span>
             </div>
             {% endfor %}
@@ -210,6 +210,7 @@
     <script src="{% static 'admin_portal/admin.js' %}?v={% now 'U' %}"></script>
     <script src="{% static 'hospitalpersonnel_portal/hospital.js' %}?v={% now 'U' %}"></script>
     <script src="{% static 'dashboards/logout-validation.js' %}?v=2"></script>
+    <script src="{% static 'dashboards/flash-notifications.js' %}?v=1"></script>
 </body>
 
 </html>

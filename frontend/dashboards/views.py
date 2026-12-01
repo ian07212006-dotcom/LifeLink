@@ -1,3 +1,4 @@
+import json
 from datetime import datetime
 
 from django.contrib import messages
@@ -7,9 +8,25 @@ from django.http import JsonResponse
 from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.utils.dateparse import parse_date
+from django.views.decorators.http import require_POST
 
-from accounts.models import AccountProfile, BloodRequest, BloodType, DonorProfile, RequesterProfile
-from accounts.notifications import email_requester_on_acceptance
+from accounts.models import (
+    AccountProfile,
+    AppNotification,
+    BloodRequest,
+    BloodType,
+    DonorApplication,
+    DonorProfile,
+    RequesterProfile,
+)
+from accounts.notifications import (
+    create_in_app_notification,
+    email_donor_on_reschedule_accepted,
+    email_donor_on_reschedule_rejected,
+    email_requester_on_acceptance,
+    email_requester_on_reschedule,
+)
+from accounts.services import has_approved_role, record_donor_activity
 
 
 def _expire_stale_requests():
@@ -39,7 +56,7 @@ def _profile(request, active_role=None):
     if account and account.profile_picture_data:
         _avatar = account.profile_picture_data
 
-    donor = getattr(request.user, 'donor_profile', None)
+    donor = DonorProfile.objects.filter(user=request.user).first()
     profile = {
         'name': account.full_name if account else request.user.get_username(),
         'role': active_role or (account.get_role_display() if account else 'Account'),
@@ -55,9 +72,10 @@ def _profile(request, active_role=None):
         ),
     }
     if donor is not None:
-        profile['available'] = donor.availability_status == 'available'
+        profile['is_donor'] = True
+        profile['available'] = donor.is_online
         profile['availability_label'] = (
-            'AVAILABLE' if donor.availability_status == 'available' else 'UNAVAILABLE'
+            'AVAILABLE' if donor.is_online else 'UNAVAILABLE'
         )
         profile['eligibility'] = donor.get_eligibility_status_display()
     return profile
@@ -66,7 +84,7 @@ def _profile(request, active_role=None):
 def _get_profile_context(request):
     """Detailed profile data for the Settings and Profile page."""
     account = AccountProfile.objects.filter(user=request.user).first()
-    donor = getattr(request.user, 'donor_profile', None)
+    donor = DonorProfile.objects.filter(user=request.user).first()
     
     first_name = account.first_name if account else ''
     surname = account.surname if account else ''
@@ -108,6 +126,7 @@ def _get_profile_context(request):
 
     return {
         'name': account.full_name if account else request.user.get_username(),
+        'username': request.user.username,
         'first_name': first_name,
         'surname': surname,
         'middle_initial': mi,
@@ -122,7 +141,7 @@ def _get_profile_context(request):
         'profile_picture_data': account.profile_picture_data if account else '',
         'avatar_url': avatar_url,
         'last_donation': last_donation,
-        'is_donor': is_donor,
+        'available': donor.is_online if donor else False,
     }
 
 
@@ -133,31 +152,63 @@ def _channel(blood_request, index, default='N/A'):
     return default
 
 
+def _local_datetime_text(value, date_format):
+    """Format a stored datetime in the project's local timezone."""
+    if timezone.is_naive(value):
+        value = timezone.make_aware(value, timezone.get_current_timezone())
+    return timezone.localtime(value).strftime(date_format)
+
+
 def _request_context(blood_request):
     """Shared row/modal context for both dashboards."""
     return {
         'id': blood_request.id,
+        'transaction_id': f'TXN-{blood_request.id:04d}',
         'hospital': blood_request.hospital_name,
         'address': blood_request.hospital_address,
         'relationship': blood_request.relationship,
         'blood_type': blood_request.blood_type.code,
+        'num_donors_needed': blood_request.num_donors_needed,
         'urgency': blood_request.urgency,
         'urgent': blood_request.urgency == 'Urgent',
-        'date': blood_request.donation_time.strftime('%b %d, %Y'),
-        'at': blood_request.donation_time.strftime('%I:%M %p'),
+        'date': _local_datetime_text(blood_request.donation_time, '%b %d, %Y'),
+        'at': _local_datetime_text(blood_request.donation_time, '%I:%M %p'),
         'expires_date': blood_request.deadline.strftime('%b %d, %Y'),
         'expires_at': '11:59 PM',
         'note': blood_request.note,
         'reschedule_date': (
-            blood_request.reschedule_date_time.strftime('%b %d, %Y')
+            _local_datetime_text(blood_request.reschedule_date_time, '%b %d, %Y')
             if blood_request.reschedule_date_time else ''
         ),
         'reschedule_time': (
-            blood_request.reschedule_date_time.strftime('%I:%M %p')
+            _local_datetime_text(blood_request.reschedule_date_time, '%I:%M %p')
             if blood_request.reschedule_date_time else ''
         ),
         'reschedule_reason': blood_request.reschedule_reason,
         'reschedule_note': blood_request.reschedule_note,
+        'reschedule_status': blood_request.reschedule_status,
+        'reschedule_status_label': blood_request.get_reschedule_status_display() if blood_request.reschedule_status else '',
+        'has_reschedule': bool(blood_request.reschedule_status),
+        'can_respond_reschedule': (
+            blood_request.reschedule_status == BloodRequest.RescheduleStatus.PENDING
+        ),
+        'reschedule_badge_label': {
+            'pending': 'Pending Reschedule',
+            'accepted': 'Reschedule Accepted',
+            'rejected': 'Reschedule Rejected',
+        }.get(blood_request.reschedule_status or '', ''),
+        'original_date': (
+            _local_datetime_text(
+                blood_request.original_donation_time or blood_request.donation_time,
+                '%b %d, %Y',
+            )
+        ),
+        'original_time': (
+            _local_datetime_text(
+                blood_request.original_donation_time or blood_request.donation_time,
+                '%I:%M %p',
+            )
+        ),
         'hospital_latitude': blood_request.hospital_latitude,
         'hospital_longitude': blood_request.hospital_longitude,
         'facebook': _channel(blood_request, 0, '#'),
@@ -181,27 +232,42 @@ def donor(request):
         messages.error(request, 'Your account has been deactivated.')
         return redirect('login')
 
+    # Block users who have not completed registration verification
+    if account and account.role in ('donor', 'requester'):
+        reg = account.registration_status
+        if reg == AccountProfile.RegistrationStatus.PENDING:
+            return redirect('pending_verification')
+        if reg == AccountProfile.RegistrationStatus.REJECTED:
+            return redirect('registration_rejected')
+        if reg == AccountProfile.RegistrationStatus.APPROVED and account.show_approval_page:
+            return redirect('registration_approved')
+
+    if not has_approved_role(request.user, AccountProfile.Role.DONOR):
+        messages.warning(request, 'Your donor registration is awaiting admin approval.')
+        return redirect(
+            'requester_dashboard'
+            if account and account.role == AccountProfile.Role.REQUESTER
+            else 'home_page'
+        )
+
     _expire_stale_requests()
 
-    # Auto-create DonorProfile if a requester switches to the donor dashboard
-    if not hasattr(request.user, 'donor_profile') or request.user.donor_profile is None:
-        try:
-            request.user.donor_profile
-        except DonorProfile.DoesNotExist:
-            default_bt = BloodType.objects.filter(code='O+').first() or BloodType.objects.first()
-            DonorProfile.objects.create(
-                user=request.user,
-                blood_type=default_bt,
-                availability_status=DonorProfile.Availability.AVAILABLE,
-                eligibility_status=DonorProfile.Eligibility.ELIGIBLE,
-            )
-            # Refresh the cached relation
-            request.user.refresh_from_db()
+    if not DonorProfile.objects.filter(user=request.user).exists():
+        return redirect('register_donor')
+    if account and account.role == AccountProfile.Role.REQUESTER and BloodRequest.objects.filter(
+        requester=request.user,
+        status__in=[BloodRequest.RequestStatus.PENDING, BloodRequest.RequestStatus.ACCEPTED],
+    ).exists():
+        messages.warning(request, 'Finish or cancel your active blood request before switching to Donor.')
+        return redirect('home_page')
 
     if request.method == 'POST':
         action = request.POST.get('action')
 
         if action == 'toggle_availability':
+            if not account or account.role != AccountProfile.Role.DONOR:
+                messages.error(request, 'Only Donor accounts can change availability.')
+                return redirect('profile_redirect')
             donor_profile = getattr(request.user, 'donor_profile', None)
             if donor_profile:
                 if donor_profile.availability_status == 'available':
@@ -233,6 +299,12 @@ def donor(request):
         elif action == 'accept':
             blood_request.status = BloodRequest.RequestStatus.ACCEPTED
             blood_request.save(update_fields=['status', 'updated_at'])
+            create_in_app_notification(
+                blood_request.requester,
+                AppNotification.Kind.SUCCESS,
+                f'{account.full_name if account else request.user.get_username()} accepted your {blood_request.blood_type.code} blood request.',
+                blood_request,
+            )
             if email_requester_on_acceptance(blood_request):
                 messages.success(request, 'Request accepted. We emailed the requester.')
             else:
@@ -240,33 +312,58 @@ def donor(request):
         elif action == 'decline':
             blood_request.status = BloodRequest.RequestStatus.DECLINED
             blood_request.save(update_fields=['status', 'updated_at'])
+            create_in_app_notification(
+                blood_request.requester,
+                AppNotification.Kind.DECLINED,
+                f'Your {blood_request.blood_type.code} blood request was declined by the donor.',
+                blood_request,
+            )
             messages.success(request, 'Donation request declined.')
         elif action == 'reschedule':
-            proposed_date = request.POST.get('resched_date', '').strip()
-            proposed_time = request.POST.get('resched_time', '').strip()
-            reason = request.POST.get('resched_reason', '').strip()
-            note = request.POST.get('resched_note', '').strip()
-            try:
-                if not proposed_date or not proposed_time or not reason:
-                    raise ValueError
-                proposed = datetime.fromisoformat(f'{proposed_date}T{proposed_time}')
-            except ValueError:
-                proposed = None
-            if proposed is None:
-                messages.error(request, 'Enter a valid new date, time, and reason.')
+            if blood_request.urgency == 'Urgent':
+                messages.error(request, 'Urgent requests cannot be rescheduled.')
+            elif blood_request.reschedule_status:
+                messages.error(request, 'A reschedule request has already been submitted for this transaction.')
             else:
-                if timezone.is_naive(proposed):
-                    proposed = timezone.make_aware(proposed, timezone.get_current_timezone())
-                blood_request.reschedule_date_time = proposed
-                blood_request.reschedule_reason = reason
-                blood_request.reschedule_note = note
-                blood_request.save(update_fields=[
-                    'reschedule_date_time',
-                    'reschedule_reason',
-                    'reschedule_note',
-                    'updated_at',
-                ])
-                messages.success(request, 'Your new schedule was sent to the requester.')
+                proposed_date = request.POST.get('resched_date', '').strip()
+                proposed_time = request.POST.get('resched_time', '').strip()
+                reason = request.POST.get('resched_reason', '').strip()
+                note = request.POST.get('resched_note', '').strip()
+                try:
+                    if not proposed_date or not proposed_time or not reason:
+                        raise ValueError
+                    proposed = datetime.fromisoformat(f'{proposed_date}T{proposed_time}')
+                except ValueError:
+                    proposed = None
+                if proposed is None:
+                    messages.error(request, 'Enter a valid new date, time, and reason.')
+                else:
+                    if timezone.is_naive(proposed):
+                        proposed = timezone.make_aware(proposed, timezone.get_current_timezone())
+                    if not blood_request.original_donation_time:
+                        blood_request.original_donation_time = blood_request.donation_time
+                    blood_request.reschedule_date_time = proposed
+                    blood_request.reschedule_reason = reason
+                    blood_request.reschedule_note = note
+                    blood_request.reschedule_status = BloodRequest.RescheduleStatus.PENDING
+                    blood_request.save(update_fields=[
+                        'original_donation_time',
+                        'reschedule_date_time',
+                        'reschedule_reason',
+                        'reschedule_note',
+                        'reschedule_status',
+                        'updated_at',
+                    ])
+                    create_in_app_notification(
+                        blood_request.requester,
+                        AppNotification.Kind.INFO,
+                        f'The donor proposed a new time for your {blood_request.blood_type.code} blood request.',
+                        blood_request,
+                    )
+                    if email_requester_on_reschedule(blood_request):
+                        messages.success(request, 'Your new schedule was sent to the requester.')
+                    else:
+                        messages.success(request, 'Your new schedule was sent to the requester.')
         else:
             messages.error(request, 'Unknown action.')
 
@@ -285,6 +382,11 @@ def donor(request):
         entry['avatar_url'] = account.profile_picture_data if (account and account.profile_picture_data) else ''
         entry['time'] = _time_ago(blood_request.created_at)
         entry['can_respond'] = blood_request.status == BloodRequest.RequestStatus.PENDING
+        entry['can_reschedule'] = (
+            entry['can_respond']
+            and blood_request.urgency != 'Urgent'
+            and not blood_request.reschedule_status
+        )
 
         # Urgency status for Blood Requests: ONLY "URGENT!" or "NOT URGENT"
         is_urgent = (blood_request.urgency == 'Urgent')
@@ -313,6 +415,9 @@ def donor(request):
         # Keep backwards compatibility for any template referencing 'requests'
         'requests': blood_requests,
         'current_dashboard': 'donor',
+        'can_manage_availability': bool(
+            account and account.role == AccountProfile.Role.DONOR
+        ),
     })
 
 
@@ -325,23 +430,38 @@ def requester(request):
         return redirect('admin_dashboard')
     
     account = getattr(request.user, 'account_profile', None)
+    # Block users who have not completed registration verification
+    if account and account.role in ('donor', 'requester'):
+        reg = account.registration_status
+        if reg == AccountProfile.RegistrationStatus.PENDING:
+            return redirect('pending_verification')
+        if reg == AccountProfile.RegistrationStatus.REJECTED:
+            return redirect('registration_rejected')
+        if reg == AccountProfile.RegistrationStatus.APPROVED and account.show_approval_page:
+            return redirect('registration_approved')
     if account and account.account_status == AccountProfile.Status.INACTIVE:
         logout(request)
         messages.error(request, 'Your account has been deactivated.')
         return redirect('login')
 
+    if not has_approved_role(request.user, AccountProfile.Role.REQUESTER):
+        messages.warning(request, 'Your requester registration is awaiting admin approval.')
+        return redirect(
+            'donor_dashboard'
+            if account and account.role == AccountProfile.Role.DONOR
+            else 'home_page'
+        )
+
     _expire_stale_requests()
 
-    # Auto-create RequesterProfile if a donor switches to the requester dashboard
-    if not hasattr(request.user, 'requester_profile') or request.user.requester_profile is None:
-        try:
-            request.user.requester_profile
-        except RequesterProfile.DoesNotExist:
-            RequesterProfile.objects.create(
-                user=request.user,
-                requester_type=RequesterProfile.RequesterType.PATIENT,
-            )
-            request.user.refresh_from_db()
+    if not RequesterProfile.objects.filter(user=request.user).exists():
+        return redirect('register_requester')
+    if account and account.role == AccountProfile.Role.DONOR and BloodRequest.objects.filter(
+        donor=request.user,
+        status__in=[BloodRequest.RequestStatus.PENDING, BloodRequest.RequestStatus.ACCEPTED],
+    ).exists():
+        messages.warning(request, 'Finish or cancel your active donor request before switching to Requester.')
+        return redirect('home_page')
 
     if request.method == 'POST':
         action = request.POST.get('action')
@@ -351,35 +471,118 @@ def requester(request):
 
         if blood_request is None:
             messages.error(request, 'That request could not be found.')
-        elif action != 'cancel':
-            messages.error(request, 'Unknown action.')
-        elif blood_request.status != BloodRequest.RequestStatus.PENDING:
-            messages.error(
-                request,
-                f'This request was already {blood_request.get_status_display().lower()}.',
-            )
+        elif action == 'cancel':
+            if blood_request.status != BloodRequest.RequestStatus.PENDING:
+                messages.error(
+                    request,
+                    f'This request was already {blood_request.get_status_display().lower()}.',
+                )
+            else:
+                create_in_app_notification(
+                    blood_request.donor,
+                    AppNotification.Kind.INFO,
+                    f'The requester cancelled the {blood_request.blood_type.code} blood donation request for {blood_request.hospital_name}.',
+                    blood_request,
+                )
+                blood_request.delete()
+                messages.success(request, 'Request cancelled.')
+        elif action == 'accept_reschedule':
+            if blood_request.reschedule_status != BloodRequest.RescheduleStatus.PENDING:
+                messages.error(request, 'This reschedule request is no longer pending.')
+            elif not blood_request.reschedule_date_time:
+                messages.error(request, 'No reschedule proposal was found.')
+            else:
+                if not blood_request.original_donation_time:
+                    blood_request.original_donation_time = blood_request.donation_time
+                blood_request.donation_time = blood_request.reschedule_date_time
+                blood_request.reschedule_status = BloodRequest.RescheduleStatus.ACCEPTED
+                blood_request.save(update_fields=[
+                    'donation_time',
+                    'original_donation_time',
+                    'reschedule_status',
+                    'updated_at',
+                ])
+                create_in_app_notification(
+                    blood_request.donor,
+                    AppNotification.Kind.SUCCESS,
+                    f'The requester accepted your new schedule for the {blood_request.blood_type.code} donation.',
+                    blood_request,
+                )
+                if email_donor_on_reschedule_accepted(blood_request):
+                    messages.success(request, 'Reschedule accepted. The donor was notified.')
+                else:
+                    messages.success(request, 'Reschedule accepted.')
+        elif action == 'reject_reschedule':
+            if blood_request.reschedule_status != BloodRequest.RescheduleStatus.PENDING:
+                messages.error(request, 'This reschedule request is no longer pending.')
+            else:
+                blood_request.reschedule_status = BloodRequest.RescheduleStatus.REJECTED
+                blood_request.save(update_fields=['reschedule_status', 'updated_at'])
+                create_in_app_notification(
+                    blood_request.donor,
+                    AppNotification.Kind.DECLINED,
+                    f'The requester rejected your new schedule for the {blood_request.blood_type.code} donation.',
+                    blood_request,
+                )
+                if email_donor_on_reschedule_rejected(blood_request):
+                    messages.success(request, 'Reschedule rejected. The donor was notified.')
+                else:
+                    messages.success(request, 'Reschedule rejected.')
         else:
-            blood_request.delete()
-            messages.success(request, 'Request cancelled.')
+            messages.error(request, 'Unknown action.')
 
         return redirect(request.get_full_path())
 
-    sent_requests = BloodRequest.objects.filter(requester=request.user).order_by('-created_at')
+    is_history_view = request.GET.get('view') == 'history'
+    history_statuses = (
+        BloodRequest.RequestStatus.COMPLETED,
+        BloodRequest.RequestStatus.FAILED,
+        BloodRequest.RequestStatus.EXPIRED,
+    )
+    sent_requests = BloodRequest.objects.filter(
+        requester=request.user,
+    ).select_related(
+        'donor__account_profile',
+        'blood_type',
+    ).order_by('-created_at')
+    if is_history_view:
+        sent_requests = sent_requests.filter(status__in=history_statuses)
+    else:
+        sent_requests = sent_requests.exclude(status__in=history_statuses)
 
     formatted_statuses = []
+    history_records = []
     for blood_request in sent_requests:
         entry = _request_context(blood_request)
         account = getattr(blood_request.donor, 'account_profile', None)
         entry['name'] = account.full_name if account else blood_request.donor.get_username()
         entry['party_barangay'] = account.barangay if account else ''
         entry['avatar_url'] = account.profile_picture_data if (account and account.profile_picture_data) else ''
-        entry['time'] = f'Request sent {_time_ago(blood_request.created_at)}'
+        entry['donor_username'] = blood_request.donor.get_username()
+        entry['donor_email'] = blood_request.donor.email
         entry['can_cancel'] = blood_request.status == BloodRequest.RequestStatus.PENDING
-        formatted_statuses.append(entry)
+        if is_history_view:
+            entry['record_date_time'] = timezone.localtime(
+                blood_request.donation_time
+            ).strftime('%b %d, %Y • %I:%M %p')
+            entry['donor_name'] = entry['name']
+            entry['failure_reason'] = blood_request.failure_reason
+            entry['history_class'] = (
+                'is-complete'
+                if blood_request.status == BloodRequest.RequestStatus.COMPLETED
+                else 'is-incomplete'
+            )
+            history_records.append(entry)
+        else:
+            entry['time'] = f'Request sent {_time_ago(blood_request.created_at)}'
+            formatted_statuses.append(entry)
 
+    # Reschedule info is embedded directly in each Blood Request row.
     return render(request, 'dashboards/requester.html', {
         'profile': _profile(request, active_role='Requester'),
         'statuses': formatted_statuses,
+        'history_records': history_records,
+        'is_history_view': is_history_view,
         'current_dashboard': 'requester',
     })
 
@@ -402,13 +605,15 @@ def donor_profile(request):
         messages.error(request, 'Your account has been deactivated.')
         return redirect('login')
     
+    profile_ctx = _get_profile_context(request)
+    account = getattr(request.user, 'account_profile', None)
     return render(request, 'dashboards/profile.html', {
-        'profile': _get_profile_context(request),
+        'profile': profile_ctx,
         'is_donor': True,
         'is_profile_page': True,
         'current_dashboard': 'donor',
+        'can_manage_availability': bool(account and account.role == AccountProfile.Role.DONOR),
     })
-
 
 @login_required
 def requester_profile(request):
@@ -502,7 +707,7 @@ def profile_edit(request):
                 DonorProfile.objects.create(
                     user=request.user,
                     blood_type=bt,
-                    availability_status=DonorProfile.Availability.AVAILABLE,
+                    availability_status=DonorProfile.Availability.UNAVAILABLE,
                     eligibility_status=DonorProfile.Eligibility.ELIGIBLE,
                 )
     
@@ -584,3 +789,86 @@ def toggle_notification(request):
     account.push_notification_enabled = not account.push_notification_enabled
     account.save(update_fields=['push_notification_enabled'])
     return JsonResponse({'success': True, 'enabled': account.push_notification_enabled})
+
+
+@login_required
+def notification_feed(request):
+    """Return this user's saved dashboard alerts and unread state."""
+    if request.method != 'GET':
+        return JsonResponse({'error': 'GET required.'}, status=405)
+
+    if request.GET.get('mark_read') == '1':
+        AppNotification.objects.filter(
+            user=request.user,
+            read_at__isnull=True,
+        ).update(read_at=timezone.now())
+
+    items = list(AppNotification.objects.filter(user=request.user)[:50])
+    has_unread = AppNotification.objects.filter(
+        user=request.user,
+        read_at__isnull=True,
+    ).exists()
+    payload = [
+        {
+            'id': item.pk,
+            'kind': item.kind,
+            'text': item.message,
+            'created_at': item.created_at.isoformat(),
+        }
+        for item in items
+    ]
+    return JsonResponse({'notifications': payload, 'has_unread': has_unread})
+
+
+@login_required
+@require_POST
+def clear_notifications(request):
+    """Clear only the signed-in user's saved dashboard alerts."""
+    AppNotification.objects.filter(user=request.user).delete()
+    return JsonResponse({'success': True})
+
+
+@login_required
+@require_POST
+def toggle_availability(request):
+    """Toggle donor availability between Online (available) and Offline (unavailable)."""
+    account = AccountProfile.objects.filter(user=request.user).first()
+    if not account or account.role != AccountProfile.Role.DONOR:
+        return JsonResponse({'success': False, 'error': 'Only donor accounts can change availability.'}, status=403)
+
+    donor = DonorProfile.objects.filter(user=request.user).first()
+    if not donor:
+        return JsonResponse({'success': False, 'error': 'Donor profile not found.'}, status=404)
+
+    status_param = request.POST.get('status')
+    if status_param is None and request.body:
+        try:
+            body_data = json.loads(request.body.decode('utf-8'))
+            if isinstance(body_data, dict):
+                status_param = body_data.get('status')
+                if status_param is None and 'is_available' in body_data:
+                    status_param = 'available' if body_data['is_available'] else 'unavailable'
+        except (ValueError, UnicodeDecodeError):
+            pass
+
+    if isinstance(status_param, bool):
+        status_param = 'available' if status_param else 'unavailable'
+
+    if status_param in ('available', 'online', 'true', 'True', '1'):
+        donor.availability_status = DonorProfile.Availability.AVAILABLE
+    elif status_param in ('unavailable', 'offline', 'false', 'False', '0'):
+        donor.availability_status = DonorProfile.Availability.UNAVAILABLE
+    else:
+        return JsonResponse({'success': False, 'error': 'Choose Online or Offline availability.'}, status=400)
+
+    donor.save(update_fields=['availability_status'])
+    record_donor_activity(request.user)
+
+    is_online = donor.is_online
+    return JsonResponse({
+        'success': True,
+        'is_online': is_online,
+        'is_available': is_online,
+        'availability_status': donor.availability_status,
+        'status_text': '🟢 Online' if is_online else '⚫ Offline',
+    })

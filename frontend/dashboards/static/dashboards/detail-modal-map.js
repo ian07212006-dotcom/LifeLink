@@ -40,6 +40,12 @@
     }
 
     function showDetailMap(modal) {
+        var content = modal && modal.querySelector('.rqm-inner');
+        if (content) {
+            content.scrollTop = 0;
+            window.requestAnimationFrame(function () { content.scrollTop = 0; });
+        }
+
         var frame = modal && modal.querySelector('.detail-map');
         if (!frame || !window.LifeLinkHospitalMap) { return; }
 

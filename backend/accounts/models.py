@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.db import models
+from django.utils import timezone
 
 
 class AccountProfile(models.Model):
@@ -15,6 +16,18 @@ class AccountProfile(models.Model):
         ACTIVE = 'active', 'Active'
         INACTIVE = 'inactive', 'Inactive'
 
+    class RegistrationStatus(models.TextChoices):
+        PENDING = 'pending', 'Pending Verification'
+        APPROVED = 'approved', 'Approved'
+        REJECTED = 'rejected', 'Rejected'
+
+    class InactivationReason(models.TextChoices):
+        SEVEN_DAYS = 'inactive_7_days', 'Inactive for 7 consecutive days'
+        NO_RESPONSE = 'no_response', 'No response after reminder'
+        DONOR_REQUEST = 'requested_by_donor', 'Requested by donor'
+        ACCOUNT_VIOLATION = 'account_violation', 'Account violation'
+        OTHER = 'other', 'Other'
+
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
@@ -29,6 +42,15 @@ class AccountProfile(models.Model):
         choices=Status.choices,
         default=Status.ACTIVE,
     )
+    registration_status = models.CharField(
+        max_length=20,
+        choices=RegistrationStatus.choices,
+        default=RegistrationStatus.PENDING,
+    )
+    # Shown once on the user's first login after admin approval, then cleared.
+    show_approval_page = models.BooleanField(default=False)
+    # Stored on rejection so the rejected page can display it without a join.
+    registration_rejection_reason = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     # Profile page fields (added for Settings/Profile feature)
@@ -39,6 +61,20 @@ class AccountProfile(models.Model):
     birthdate = models.DateField(null=True, blank=True)
     push_notification_enabled = models.BooleanField(default=True)
     profile_picture_data = models.TextField(blank=True)  # base64 data URL
+
+    # Inactivity and activity tracking
+    last_activity = models.DateTimeField(null=True, blank=True, default=timezone.now)
+    inactivity_email_sent = models.BooleanField(default=False)
+    inactivity_email_sent_at = models.DateTimeField(null=True, blank=True)
+    inactive_email_sent = models.BooleanField(default=False)
+    inactive_since = models.DateTimeField(null=True, blank=True)
+    inactive_reason = models.CharField(
+        max_length=32,
+        choices=InactivationReason.choices,
+        blank=True,
+    )
+    inactive_reason_other = models.TextField(blank=True)
+    reactivated_at = models.DateTimeField(null=True, blank=True)
 
     def __str__(self):
         return f'{self.full_name} ({self.role})'
@@ -122,6 +158,21 @@ class DonorProfile(models.Model):
     latitude = models.FloatField(null=True, blank=True)
     longitude = models.FloatField(null=True, blank=True)
 
+    @property
+    def is_online(self):
+        return self.availability_status in (self.Availability.AVAILABLE, 'available', 'Online', 'online')
+
+    @property
+    def is_active(self):
+        try:
+            return self.user.account_profile.account_status == AccountProfile.Status.ACTIVE
+        except (AttributeError, AccountProfile.DoesNotExist):
+            return False
+
+    @property
+    def availability_display(self):
+        return 'Online' if self.is_online else 'Offline'
+
     def __str__(self):
         return f'Donor profile for user {self.user_id}'
 
@@ -136,6 +187,11 @@ class BloodRequest(models.Model):
         COMPLETED = 'completed', 'Completed'
         FAILED = 'failed', 'Failed'
         EXPIRED = 'expired', 'Expired'
+
+    class RescheduleStatus(models.TextChoices):
+        PENDING = 'pending', 'Pending'
+        ACCEPTED = 'accepted', 'Accepted'
+        REJECTED = 'rejected', 'Rejected'
 
     requester = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -166,6 +222,15 @@ class BloodRequest(models.Model):
     reschedule_date_time = models.DateTimeField(null=True, blank=True)
     reschedule_reason = models.TextField(blank=True)
     reschedule_note = models.TextField(blank=True)
+    # Snapshot of the confirmed schedule before the donor proposed a change,
+    # so the original can still be displayed after an accepted reschedule.
+    original_donation_time = models.DateTimeField(null=True, blank=True)
+    # Lifecycle of the donor's reschedule proposal. Blank means no proposal.
+    reschedule_status = models.CharField(
+        max_length=20,
+        choices=RescheduleStatus.choices,
+        blank=True,
+    )
     # Reason entered by hospital personnel when a donation fails verification.
     failure_reason = models.TextField(blank=True)
     status = models.CharField(
@@ -186,12 +251,16 @@ class BloodRequest(models.Model):
         return f'Request from {self.requester.username} to {self.donor.username} - {self.status}'
 
 class DonorApplication(models.Model):
-    """Donor registration application awaiting admin review/approval."""
+    """Role registration application (Donor or Requester) awaiting admin review/approval."""
 
     class ApplicationStatus(models.TextChoices):
         PENDING = 'pending', 'Pending'
         APPROVED = 'approved', 'Approved'
         REJECTED = 'rejected', 'Rejected'
+
+    class ApplicationRole(models.TextChoices):
+        DONOR = 'donor', 'Donor'
+        REQUESTER = 'requester', 'Requester'
 
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -199,6 +268,12 @@ class DonorApplication(models.Model):
         null=True,
         blank=True,
         related_name='donor_applications',
+    )
+    # Role this application is for (donor or requester)
+    application_role = models.CharField(
+        max_length=20,
+        choices=ApplicationRole.choices,
+        default=ApplicationRole.DONOR,
     )
     full_name = models.CharField(max_length=150)
     formatted_name = models.CharField(max_length=150, blank=True)
@@ -222,6 +297,7 @@ class DonorApplication(models.Model):
         default=ApplicationStatus.PENDING,
     )
     notes = models.TextField(blank=True)
+    rejection_reason = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     updated_at = models.DateTimeField(auto_now=True)
@@ -230,8 +306,9 @@ class DonorApplication(models.Model):
         ordering = ['-created_at']
 
     def __str__(self):
-        bt = self.blood_type.code if self.blood_type else 'Unknown'
-        return f'{self.full_name} ({bt}) - {self.status}'
+        bt = self.blood_type.code if self.blood_type else 'N/A'
+        role = self.application_role or 'donor'
+        return f'{self.full_name} ({role}/{bt}) - {self.status}'
 
 
 class HospitalPersonnel(models.Model):
@@ -294,3 +371,37 @@ class SignupVerificationCode(models.Model):
     def __str__(self):
         status = 'used' if self.is_used else 'active'
         return f'Signup code for {self.email} ({status})'
+
+
+class AppNotification(models.Model):
+    """A saved notification shown in the signed-in user's dashboard bell."""
+
+    class Kind(models.TextChoices):
+        INFO = 'info', 'Information'
+        REQUEST = 'request', 'Blood request'
+        SUCCESS = 'success', 'Accepted'
+        DECLINED = 'declined', 'Declined'
+        COMPLETE = 'complete', 'Donation result'
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='lifelink_notifications',
+    )
+    kind = models.CharField(max_length=20, choices=Kind.choices, default=Kind.INFO)
+    message = models.TextField()
+    blood_request = models.ForeignKey(
+        BloodRequest,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='notifications',
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    read_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f'{self.user} — {self.kind}'

@@ -252,42 +252,46 @@
 
     <!-- Error alert banner -->
     <p class="error error-banner" id="form-error" role="alert" {% if not error %}hidden{% endif %}>{{ error }}</p>
+    {% if not is_existing_account and email %}
+    <p class="verified-email-note">Verified email: <strong>{{ email }}</strong></p>
+    {% endif %}
 
-    <form id="role-registration-form" method="post" action="{% url 'register_role' role %}">
+    <form id="role-registration-form" method="post" action="{% url 'register_role' role %}" data-existing-account="{% if is_existing_account %}true{% else %}false{% endif %}">
         {% csrf_token %}
         <input type="hidden" name="role" id="role-input" value="{{ role }}">
+        {% if not is_existing_account %}<input type="hidden" id="verified-email" value="{{ email }}">{% endif %}
 
         <div class="role-card-grid">
             <!-- Left Side: Personal Information Fields -->
             <div class="personal-info-column">
                 <div class="form-group">
                     <label for="id_first_name">First Name:</label>
-                    <input class="box form-input" type="text" id="id_first_name" name="first_name" maxlength="50" pattern="[A-Za-zÑñ .'\-]+" placeholder="Enter first name" required>
+                    <input class="box form-input" type="text" id="id_first_name" name="first_name" maxlength="50" pattern="[A-Za-zÑñ .'\-]+" placeholder="Enter first name" value="{{ initial.first_name }}" required>
                 </div>
 
                 <!-- Surname and MI on the same row -->
                 <div class="form-row surname-mi-row">
                     <div class="form-group flex-grow-3">
                         <label for="id_surname">Surname:</label>
-                        <input class="box form-input" type="text" id="id_surname" name="surname" maxlength="50" pattern="[A-Za-zÑñ .'\-]+" placeholder="Enter surname" required>
+                        <input class="box form-input" type="text" id="id_surname" name="surname" maxlength="50" pattern="[A-Za-zÑñ .'\-]+" placeholder="Enter surname" value="{{ initial.surname }}" required>
                     </div>
                     <div class="form-group flex-grow-1">
                         <label for="id_middle_initial">M.I:</label>
-                        <input class="box form-input" type="text" id="id_middle_initial" name="middle_initial" maxlength="2" pattern="[A-Za-z]" placeholder="M" title="One or two letters">
+                        <input class="box form-input" type="text" id="id_middle_initial" name="middle_initial" maxlength="2" pattern="[A-Za-z]" placeholder="M" title="One or two letters" value="{{ initial.middle_initial }}">
                     </div>
                 </div>
 
                 <div class="form-group">
                     <label for="id_gender">Sex:</label>
                     <select class="box form-input" id="id_gender" name="sex" required>
-                        <option value="Male" selected>Male</option>
-                        <option value="Female">Female</option>
+                        <option value="Male" {% if initial.sex == 'Male' %}selected{% endif %}>Male</option>
+                        <option value="Female" {% if initial.sex == 'Female' %}selected{% endif %}>Female</option>
                     </select>
                 </div>
 
                 <div class="form-group">
-                    <label for="id_barangay">Baranggay Area:</label>
-                    <input class="box form-input" type="text" id="id_barangay" name="barangay" list="barangay-datalist" maxlength="100" placeholder="e.g. Batasan Hills" required>
+                    <label for="id_barangay">Barangay Area:</label>
+                    <input class="box form-input" type="text" id="id_barangay" name="barangay" list="barangay-datalist" maxlength="100" placeholder="e.g. Batasan Hills" value="{{ initial.barangay }}" required>
                     <datalist id="barangay-datalist">
                         {% for b in barangays %}
                         <option value="{{ b }}">
@@ -302,19 +306,19 @@
                         <select class="box form-input" id="id_blood_type" name="blood_type" required>
                             <option value="">Select</option>
                             {% for bt in blood_types %}
-                            <option value="{{ bt.id }}">{{ bt.code }}</option>
+                            <option value="{{ bt.id }}" {% if initial.blood_type_id == bt.id %}selected{% endif %}>{{ bt.code }}</option>
                             {% endfor %}
                         </select>
                     </div>
                     <div class="form-group flex-grow-1">
                         <label for="id_birthdate">Birthdate:</label>
-                        <input class="box form-input" type="date" id="id_birthdate" name="birthdate" min="1900-01-01" max="2026-12-31" required>
+                        <input class="box form-input" type="date" id="id_birthdate" name="birthdate" min="1900-01-01" max="2026-12-31" value="{{ initial.birthdate }}" required>
                     </div>
                 </div>
 
                 <div class="form-group">
                     <label for="id_phone">Phone Number:</label>
-                    <input class="box form-input" type="tel" id="id_phone" name="phone" maxlength="11" pattern="[0-9]{11}" placeholder="09123456789" required>
+                    <input class="box form-input" type="tel" id="id_phone" name="phone" maxlength="11" pattern="[0-9]{11}" placeholder="09123456789" value="{{ initial.phone }}" required>
                 </div>
             </div>
 
@@ -386,6 +390,8 @@
     }
 
     form.addEventListener('submit', function(e) {
+        // Existing users post to this view to add the missing role to their account.
+        if (form.dataset.existingAccount === 'true') return;
         e.preventDefault();
 
         var firstName = document.getElementById('id_first_name').value.trim();
@@ -407,6 +413,7 @@
         submitBtn.textContent = 'Registering…';
 
         var payload = {
+            email: document.getElementById('verified-email').value.trim(),
             first_name: firstName,
             surname: surname,
             middle_initial: mi,

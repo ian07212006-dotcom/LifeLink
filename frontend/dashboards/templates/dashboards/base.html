@@ -5,12 +5,13 @@
     <!-- Shared dashboard metadata, typography, and styles for both roles. -->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token }}">
     <title>{% block title %}LifeLink V2{% endblock %}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;600;700&family=Lohit+Devanagari&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'dashboards/style.css' %}?v=4.5">
-    <link rel="stylesheet" href="{% static 'dashboards/profile.css' %}?v=1.0">
+    <link rel="stylesheet" href="{% static 'dashboards/style.css' %}?v=4.11">
+    <link rel="stylesheet" href="{% static 'dashboards/profile.css' %}?v=4.4">
     {% block styles %}{% endblock %}
 </head>
 <body>
@@ -23,7 +24,7 @@
       <div class="menu-wrap">
             <!-- Notification bell and its dropdown list (cards are filled by notifications.js) -->
             <div class="bell-wrap">
-                <button type="button" class="bell" id="bell-toggle" aria-label="Notifications" aria-controls="bell-panel" aria-expanded="false">
+                <button type="button" class="bell" id="bell-toggle" aria-label="Notifications" aria-controls="bell-panel" aria-expanded="false" data-feed-url="{% url 'notification_feed' %}" data-clear-url="{% url 'clear_notifications' %}">
                     <svg viewBox="16 8 39 43" aria-hidden="true"><path d="M19.1665 43.2077V39.291H23.2498V25.5827C23.2498 22.8737 24.1005 20.4747 25.8019 18.3858C27.5033 16.2643 29.7151 14.8771 32.4373 14.2243V12.8535C32.4373 12.0375 32.7266 11.3521 33.305 10.7973C33.9175 10.2098 34.6491 9.91602 35.4998 9.91602C36.3505 9.91602 37.0651 10.2098 37.6436 10.7973C38.2561 11.3521 38.5623 12.0375 38.5623 12.8535V14.2243C41.2846 14.8771 43.4964 16.2643 45.1978 18.3858C46.8991 20.4747 47.7498 22.8737 47.7498 25.5827V39.291H51.8332V43.2077H19.1665ZM35.4998 49.0827C34.3769 49.0827 33.4071 48.7073 32.5905 47.9566C31.8078 47.1733 31.4165 46.2431 31.4165 45.166H39.5832C39.5832 46.2431 39.1748 47.1733 38.3582 47.9566C37.5755 48.7073 36.6228 49.0827 35.4998 49.0827ZM27.3332 39.291H43.6665V25.5827C43.6665 23.4285 42.8669 21.5844 41.2675 20.0504C39.6682 18.5164 37.7457 17.7493 35.4998 17.7493C33.254 17.7493 31.3314 18.5164 29.7321 20.0504C28.1328 21.5844 27.3332 23.4285 27.3332 25.5827V39.291Z"/></svg>
                     <span class="bell-dot" id="bell-dot" hidden></span>
                 </button>
@@ -70,7 +71,7 @@
     <!-- Settings Sidebar Drawer & Overlay for both Donor and Requester -->
     {% include 'dashboards/settings_drawer.html' %}
 
-    <script src="{% static 'dashboards/settings-drawer.js' %}?v=1.0"></script>
+    <script src="{% static 'dashboards/settings-drawer.js' %}?v=2.1"></script>
     <script src="{% static 'dashboards/greeting.js' %}?v=1"></script>
     <script src="{% static 'dashboards/toast.js' %}?v=2.2"></script>
     <script src="{% static 'dashboards/notifications.js' %}?v=1.1"></script>

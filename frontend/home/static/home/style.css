@@ -420,3 +420,37 @@ body {
 .home-scrim {
     backdrop-filter: blur(2px);
 }
+
+.home-btn:disabled {
+    opacity: 0.62;
+    cursor: not-allowed;
+    transform: none;
+    filter: none;
+}
+
+.home-alerts {
+    position: fixed;
+    z-index: 2000;
+    top: 84px;
+    right: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: min(360px, 88vw);
+}
+
+.home-alert {
+    padding: 14px 18px;
+    border: 1px solid #b7e4c7;
+    border-radius: 12px;
+    background: #e9f8ee;
+    color: #17663a;
+    box-shadow: 0 8px 24px rgba(40, 50, 45, 0.16);
+}
+
+.home-alert-error,
+.home-alert-warning {
+    border-color: #f3b4b4;
+    background: #fff0f0;
+    color: #9e2929;
+}

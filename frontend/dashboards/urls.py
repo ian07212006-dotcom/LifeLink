@@ -11,4 +11,7 @@ urlpatterns = [
     path('profile/change-password/', views.change_password, name='change_password'),
     path('profile/deactivate/', views.deactivate_account, name='deactivate_account'),
     path('profile/toggle-notification/', views.toggle_notification, name='toggle_notification'),
+    path('profile/toggle-availability/', views.toggle_availability, name='toggle_availability'),
+    path('notifications/', views.notification_feed, name='notification_feed'),
+    path('notifications/clear/', views.clear_notifications, name='clear_notifications'),
 ]

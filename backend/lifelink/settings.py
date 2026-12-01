@@ -16,6 +16,8 @@ from pathlib import Path
 
 import dj_database_url
 from dotenv import load_dotenv
+from django.core.exceptions import ImproperlyConfigured
+from django.core.management.utils import get_random_secret_key
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -35,13 +37,32 @@ load_dotenv(BASE_DIR / '.env', override=True)
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-%3u1m=dgc1$+!0b@m7wglos3_kyl1j$p(iyyrtq7*2&a!8dne8'
+# Keep DEBUG enabled by default for local development. Set DJANGO_DEBUG=false
+# in hosted environments.
+DEBUG = os.getenv('DJANGO_DEBUG', 'true').strip().lower() in {'1', 'true', 'yes', 'on'}
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+# Production must provide its own persistent secret. A throwaway key is fine
+# locally and avoids shipping a reusable secret in source control.
+SECRET_KEY = os.getenv('DJANGO_SECRET_KEY') or os.getenv('SECRET_KEY')
+if not SECRET_KEY:
+    if not DEBUG:
+        raise ImproperlyConfigured('Set DJANGO_SECRET_KEY when DJANGO_DEBUG is false.')
+    SECRET_KEY = get_random_secret_key()
 
-ALLOWED_HOSTS = ['localhost', '127.0.0.1', 'testserver', '*']
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.getenv('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1,testserver').split(',')
+    if host.strip()
+]
+
+# Hosted services terminate TLS before forwarding requests to Django.
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+SECURE_SSL_REDIRECT = os.getenv(
+    'DJANGO_SECURE_SSL_REDIRECT', 'false' if DEBUG else 'true',
+).strip().lower() in {'1', 'true', 'yes', 'on'}
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG
+SECURE_HSTS_SECONDS = int(os.getenv('DJANGO_SECURE_HSTS_SECONDS', '0' if DEBUG else '31536000'))
 
 # The account pages live at /login/ and are handled by frontend.accounts,
 # which is not an installed app, so @login_required needs the URL spelled out.
@@ -68,6 +89,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'accounts.middleware.DonorActivityMiddleware',
 ]
 
 ROOT_URLCONF = 'lifelink.urls'
@@ -106,13 +128,17 @@ if DATABASE_URL:
     DATABASES = {
         'default': dj_database_url.parse(
             DATABASE_URL,
-            conn_max_age=600,
+            # Supabase's session pool is small; close request connections so
+            # multiple local runserver copies do not hold slots for 10 minutes.
+            conn_max_age=0,
             conn_health_checks=True,
             ssl_require=True,
         )
     }
 else:
     # Temporary local fallback until the Supabase connection URL is added to .env.
+    if not DEBUG:
+        raise ImproperlyConfigured('Set DATABASE_URL for hosted environments; SQLite is local-only.')
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.sqlite3',
@@ -145,7 +171,8 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LANGUAGE_CODE = 'en-us'
 
-TIME_ZONE = 'UTC'
+# LifeLink's hospitals and appointment times are in Quezon City, Philippines.
+TIME_ZONE = 'Asia/Manila'
 
 USE_I18N = True
 
@@ -218,3 +245,9 @@ PHILSMS_SENDER_ID = os.getenv('PHILSMS_SENDER_ID', '').strip()
 # Media files
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+
+# Profile photos are currently posted as base64 data URLs inside the profile
+# form, which makes the request larger than the original image. The browser
+# limits selected photos to 5 MB, so allow room for base64 expansion and form
+# fields while keeping the request bounded.
+DATA_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024

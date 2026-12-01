@@ -1,0 +1,160 @@
+@import url('https://fonts.googleapis.com/css2?family=Albert+Sans:wght@700;800&family=Kantumruy+Pro:wght@400;600;700&display=swap');
+
+/* --------------------------------------------------------------------------
+   PENDING VERIFICATION CARD
+   Matches the reference image: cream card, left illustration, right text,
+   pink "PENDING" title, dark subtitle, muted body text, pink pill button.
+   -------------------------------------------------------------------------- */
+
+.pending-card {
+    /* Tokens */
+    --pending-pink:       #d14d72;
+    --pending-pink-dark:  #b83d5f;
+    --pending-cream:      rgba(254, 236, 206, 0.92);
+    --pending-title:      #d14d72;
+    --pending-subtitle:   #2b2b2b;
+    --pending-text:       #535353;
+    --pending-focus:      #5b5bd6;
+
+    /* Fluid geometry */
+    --pending-radius:  clamp(24px, 3vw, 40px);
+    --pending-pad-y:   clamp(28px, 4.5vw, 68px);
+    --pending-pad-x:   clamp(24px, 3.5vw, 56px);
+    --pending-gap:     clamp(16px, 2.5vw, 36px);
+
+    display: grid;
+    grid-template-columns: minmax(0, 0.75fr) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--pending-gap);
+
+    box-sizing: border-box;
+    width: min(90vw, 1060px);
+    min-height: clamp(0px, 36vw, 500px);
+    margin: clamp(32px, 5vw, 80px) auto clamp(32px, 4vw, 56px);
+    padding: var(--pending-pad-y) var(--pending-pad-x);
+
+    background: var(--pending-cream);
+    border-radius: var(--pending-radius);
+    box-shadow: 0 14px 12px rgba(0, 0, 0, 0.22);
+    animation: pending-in 0.5s ease-out;
+}
+
+/* Illustration column */
+.pending-illustration {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.pending-svg {
+    display: block;
+    width: min(100%, 400px);
+    height: auto;
+}
+
+/* Text column */
+.pending-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    max-width: 540px;
+    margin-inline: auto;
+}
+
+/* "PENDING" heading */
+.pending-title {
+    margin: 0 0 clamp(10px, 1.4vw, 20px);
+    font-family: 'Albert Sans', Arial, sans-serif;
+    font-size: clamp(48px, 5.5vw, 80px);
+    font-weight: 800;
+    line-height: 1;
+    color: var(--pending-title);
+    letter-spacing: 0.02em;
+}
+
+/* Bold subtitle line */
+.pending-subtitle {
+    margin: 0 0 clamp(10px, 1.2vw, 18px);
+    font-family: 'Albert Sans', Arial, sans-serif;
+    font-size: clamp(18px, 2.2vw, 32px);
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--pending-subtitle);
+    text-wrap: balance;
+}
+
+/* Body copy */
+.pending-text {
+    margin: 0 0 clamp(22px, 3vw, 44px);
+    font-family: 'Kantumruy Pro', Arial, sans-serif;
+    font-size: clamp(14px, 1.5vw, 20px);
+    font-weight: 400;
+    line-height: 1.55;
+    color: var(--pending-text);
+    text-wrap: balance;
+    max-width: 420px;
+}
+
+/* Button */
+.pending-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-width: clamp(200px, 22vw, 310px);
+    height: clamp(46px, 4vw, 60px);
+    padding: 0 clamp(24px, 3vw, 40px);
+
+    background: var(--pending-pink);
+    border-radius: 50px;
+    box-shadow: 0 6px 6px rgba(0, 0, 0, 0.22);
+
+    font-family: 'Kantumruy Pro', Arial, sans-serif;
+    font-size: clamp(15px, 1.4vw, 20px);
+    font-weight: 700;
+    color: #ffffff;
+    text-decoration: none;
+    white-space: nowrap;
+
+    transition: background-color 0.2s, transform 0.2s;
+}
+
+.pending-btn:hover {
+    background: var(--pending-pink-dark);
+    transform: translateY(-2px);
+}
+
+.pending-btn:focus-visible {
+    outline: 3px solid var(--pending-focus);
+    outline-offset: 3px;
+}
+
+/* --------------------------------------------------------------------------
+   RESPONSIVE — single column on small screens
+   -------------------------------------------------------------------------- */
+@media (max-width: 720px) {
+    .pending-card {
+        grid-template-columns: minmax(0, 1fr);
+        min-height: 0;
+        padding: 28px 20px 36px;
+        text-align: center;
+    }
+
+    .pending-svg {
+        width: min(55vw, 220px);
+    }
+}
+
+/* --------------------------------------------------------------------------
+   MOTION
+   -------------------------------------------------------------------------- */
+@keyframes pending-in {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pending-card { animation: none; }
+    .pending-btn  { transition: none; }
+}

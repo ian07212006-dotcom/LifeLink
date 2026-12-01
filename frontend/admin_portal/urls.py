@@ -11,5 +11,6 @@ urlpatterns = [
     # Async JSON modal endpoints
     path('api/applications/<int:app_id>/', views.application_details_json, name='admin_api_application_details'),
     path('api/records/<int:record_id>/', views.record_details_json, name='admin_api_record_details'),
+    path('api/donors/<int:user_id>/', views.donor_details_json, name='admin_api_donor_details'),
 ]
 

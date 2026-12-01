@@ -1,0 +1,110 @@
+{% load static %}
+<!-- Reschedule Request Modal for Requester -->
+<dialog class="rqm-modal rqm-modal-reschedule" id="resched-modal-{{ r.id }}" aria-labelledby="resched-title-{{ r.id }}">
+    <button type="button" class="rqm-close" onclick="this.closest('dialog').close()" aria-label="Close">X</button>
+    <div class="rqm-inner">
+        <h2 class="rqm-title" id="resched-title-{{ r.id }}">Reschedule Request</h2>
+        <p class="rqm-sub">Review the donor's proposed schedule change for transaction <strong>{{ r.transaction_id }}</strong>.</p>
+
+        <div class="rqm-resched-modal-body">
+            <!-- Donor Information & Current Status -->
+            <div class="rqm-resched-donor-card">
+                {% if r.avatar_url %}
+                <img class="rqm-avatar" src="{{ r.avatar_url }}" alt="{{ r.name }}">
+                {% else %}
+                <div class="rqm-avatar rq-avatar-placeholder" aria-hidden="true"></div>
+                {% endif %}
+                <div class="rqm-resched-donor-info">
+                    <span class="rqm-resched-donor-label">Donor Name</span>
+                    <strong class="rqm-resched-donor-name">{{ r.name }}</strong>
+                    {% if r.donor_username %}
+                    <span class="rqm-profile-sub">@{{ r.donor_username }}{% if r.donor_email %} &middot; {{ r.donor_email }}{% endif %}</span>
+                    {% endif %}
+                </div>
+                <div class="rqm-resched-status-wrap">
+                    <span class="rqm-label" style="display:block; font-size:11px; margin-bottom:4px; text-transform:uppercase;">Current Reschedule Status:</span>
+                    <span class="rq-reschedule-badge rq-reschedule-{{ r.reschedule_status }}">
+                        <span class="rq-badge-dot"></span>
+                        {{ r.reschedule_badge_label }}
+                    </span>
+                </div>
+            </div>
+
+            <!-- Schedule Comparison Grid -->
+            <div class="rqm-resched-compare-grid">
+                <!-- Original Confirmed Schedule -->
+                <div class="rqm-resched-box rqm-resched-box-orig">
+                    <span class="rqm-label">Original Confirmed Schedule:</span>
+                    <div class="rqm-resched-schedule-val">
+                        <span class="rqm-value is-bold">{{ r.original_date }}</span>
+                        <span class="rqm-value is-big">{{ r.original_time }}</span>
+                    </div>
+                </div>
+
+                <!-- Proposed Date & Time -->
+                <div class="rqm-resched-box rqm-resched-box-prop">
+                    <span class="rqm-label">Proposed Date &amp; Time:</span>
+                    <div class="rqm-resched-schedule-val">
+                        <span class="rqm-value is-bold is-pink">{{ r.reschedule_date }}</span>
+                        <span class="rqm-value is-big is-pink">{{ r.reschedule_time }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reason for Rescheduling -->
+            <div class="rqm-resched-reason-section">
+                <span class="rqm-label">Reason for Rescheduling:</span>
+                <div class="rqm-box rqm-resched-reason-box">
+                    <strong class="rqm-reschedule-label" style="display:none;">Reschedule Reason</strong>
+                    <span class="rqm-note-text">{{ r.reschedule_reason|default:"No reason provided." }}</span>
+                    {% if r.reschedule_note %}
+                    <div class="rqm-resched-note-divider">
+                        <strong class="rqm-reschedule-label">Additional Note</strong>
+                        <span class="rqm-note-text">{{ r.reschedule_note }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Hospital & Blood Type Reference Row -->
+            <div class="rqm-resched-meta-row">
+                <div class="rqm-resched-meta-item">
+                    <span class="rqm-label">Hospital:</span>
+                    <span class="rqm-value">{{ r.hospital }}</span>
+                </div>
+                <div class="rqm-resched-meta-item">
+                    <span class="rqm-label">Blood Type:</span>
+                    <span class="rqm-value is-red is-bold">{{ r.blood_type }}</span>
+                </div>
+                <div class="rqm-resched-meta-item">
+                    <span class="rqm-label">Urgency:</span>
+                    <span class="rqm-value">{{ r.urgency }}</span>
+                </div>
+            </div>
+
+            <!-- Modal Footer: Action Buttons -->
+            <div class="rqm-footer rqm-resched-modal-footer">
+                {% if r.reschedule_status == 'pending' %}
+                <form method="post" class="rqm-action-form rqm-resched-form-actions">
+                    {% csrf_token %}
+                    <input type="hidden" name="request_id" value="{{ r.id }}">
+                    <button type="button" class="rqm-btn rqm-btn-back" onclick="this.closest('dialog').close()">Close</button>
+                    <button type="submit" name="action" value="reject_reschedule" class="rqm-btn rqm-btn-reject">Reject</button>
+                    <button type="submit" name="action" value="accept_reschedule" class="rqm-btn rqm-btn-accept">Accept</button>
+                </form>
+                {% else %}
+                <div class="rqm-resched-resolved-note">
+                    {% if r.reschedule_status == 'accepted' %}
+                    <span class="rqm-resched-icon-done" style="color: #16a34a;">✔</span>
+                    <span>This reschedule request has been <strong>Accepted</strong>. The new confirmed donation schedule is <strong>{{ r.date }} at {{ r.at }}</strong>.</span>
+                    {% elif r.reschedule_status == 'rejected' %}
+                    <span class="rqm-resched-icon-done" style="color: #dc2626;">✖</span>
+                    <span>This reschedule request has been <strong>Rejected</strong>. The original confirmed schedule remains in effect (<strong>{{ r.original_date }} at {{ r.original_time }}</strong>).</span>
+                    {% endif %}
+                </div>
+                <button type="button" class="rqm-btn rqm-btn-back" onclick="this.closest('dialog').close()">Close</button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</dialog>

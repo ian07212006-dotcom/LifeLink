@@ -12,7 +12,7 @@
 
 .pf-container {
     display: flex;
-    align-items: flex-start;
+    align-items: stretch;
     justify-content: center;
     gap: clamp(20px, 3vw, 40px);
     max-width: 1200px;
@@ -23,43 +23,45 @@
    Left Identity Card
    -------------------------------------------------------------------------- */
 .pf-card {
-    flex: 0 0 clamp(280px, 24vw, 330px);
+    flex: 0 0 clamp(250px, 20vw, 275px);
     background: #ffffff;
     border-radius: 20px;
     box-shadow: 0 4px 18px rgba(0, 0, 0, 0.15);
-    padding: clamp(18px, 2vw, 24px) clamp(16px, 1.8vw, 22px) clamp(24px, 3vh, 36px);
+    padding: 0 0 20px 0;
     display: flex;
     flex-direction: column;
     align-items: center;
     box-sizing: border-box;
     border: 1px solid rgba(0, 0, 0, 0.06);
+    overflow: hidden;
 }
 
-/* Arched pink container framing the circular avatar */
+/* Arched pink container framing the circular avatar — flush against inner top/left/right edges */
 .pf-arch {
     width: 100%;
     background: #d14d72;
-    border-radius: 120px 120px 60px 60px;
-    padding: 24px 14px 20px;
+    border-radius: 19px 19px 135px 135px;
+    padding: 18px 12px 24px;
     display: flex;
     flex-direction: column;
     align-items: center;
     position: relative;
     box-sizing: border-box;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
 }
 
 .pf-avatar-circle {
-    width: clamp(120px, 11vw, 150px);
-    height: clamp(120px, 11vw, 150px);
+    width: 108px;
+    height: 108px;
     border-radius: 50%;
     background: #9bc3eb;
-    border: 3.5px solid #ffffff;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    border: 2px solid #ffffff;
+    box-shadow: 0 0 0 3px #d14d72, 0 4px 10px rgba(0, 0, 0, 0.22);
     overflow: hidden;
     display: flex;
     align-items: center;
     justify-content: center;
+    box-sizing: border-box;
 }
 
 .pf-avatar-circle img {
@@ -82,9 +84,9 @@
 
 /* Small camera / pencil button below avatar inside the arch */
 .pf-avatar-edit-icon {
-    margin-top: 10px;
-    width: 28px;
-    height: 28px;
+    margin-top: 6px;
+    width: 26px;
+    height: 26px;
     border-radius: 50%;
     background: rgba(255, 255, 255, 0.25);
     display: flex;
@@ -101,18 +103,30 @@
 
 /* Left card pills stack */
 .pf-meta-group {
+    flex: 1;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-evenly;
+    gap: 12px;
+    margin-top: 12px;
+    padding: 14px 14px 18px;
+    box-sizing: border-box;
+}
+
+.pf-meta-field {
     width: 100%;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 6px;
-    margin-top: clamp(16px, 2vh, 26px);
 }
 
 .pf-label {
-    margin: 8px 0 2px;
+    margin: 0;
     font-family: 'Kantumruy Pro', Arial, sans-serif;
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 600;
     color: #535353;
     text-align: center;
@@ -120,19 +134,19 @@
 
 .pf-pill {
     width: min(240px, 100%);
-    min-height: 40px;
-    padding: 6px 16px;
+    min-height: 36px;
+    padding: 4px 14px;
     background: #d14d72;
     border-radius: 12px;
     color: #ffffff;
     font-family: 'Kantumruy Pro', Arial, sans-serif;
     font-weight: 700;
-    font-size: 14px;
+    font-size: 13.5px;
     display: flex;
     align-items: center;
     justify-content: center;
     text-align: center;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.18);
     box-sizing: border-box;
 }
 
@@ -432,11 +446,179 @@
     color: #f5f5f5;
 }
 
+/* --------------------------------------------------------------------------
+   Settings Drawer Availability Card (Reference Design)
+   -------------------------------------------------------------------------- */
+
+/* Full-width rounded card with thin light-pink border */
+.avail-card {
+    width: 100%;
+    box-sizing: border-box;
+    background: #ffffff;
+    border: 1.5px solid #f5b8c8;
+    border-radius: 14px;
+    padding: 14px 16px 14px;
+    margin-top: 16px;
+    box-shadow: 0 2px 8px rgba(209, 77, 114, 0.08);
+}
+
+/* Title row */
+.avail-card-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 3px;
+}
+
+.avail-card-title {
+    font-family: 'Kantumruy Pro', Arial, sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: #2b2b2b;
+    letter-spacing: 0.01em;
+}
+
+/* Subtitle */
+.avail-card-subtitle {
+    font-family: 'Kantumruy Pro', Arial, sans-serif;
+    font-size: 12px;
+    font-weight: 400;
+    color: #777777;
+    margin: 0 0 12px 0;
+    line-height: 1.4;
+}
+
+/* Row holding status pill + iOS toggle */
+.avail-card-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+/* Status pill badge — enhanced visibility & high contrast */
+.avail-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 16px 7px 12px;
+    border-radius: 24px;
+    font-family: 'Kantumruy Pro', Arial, sans-serif;
+    font-size: 14.5px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.06);
+    transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.avail-status-pill.avail-online {
+    background: #dcfce7;
+    color: #14532d;
+    border: 1.5px solid #86efac;
+}
+
+.avail-status-pill.avail-offline {
+    background: #e2e8f0;
+    color: #1e293b;
+    border: 1.5px solid #cbd5e1;
+}
+
+/* Status indicator dot — geometric circular icon with illuminated glow ring */
+.avail-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+    font-size: 0;
+    line-height: 0;
+    transition: background-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.avail-status-pill.avail-online .avail-dot {
+    background-color: #16a34a;
+    box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.25);
+}
+
+.avail-status-pill.avail-offline .avail-dot {
+    background-color: #475569;
+    box-shadow: 0 0 0 3px rgba(71, 85, 105, 0.2);
+}
+
+.avail-error-msg {
+    margin: 10px 0 0;
+    font-family: 'Kantumruy Pro', Arial, sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    color: #c62828;
+    background: #ffebee;
+    border: 1px solid #ffcdd2;
+    border-radius: 8px;
+    padding: 6px 10px;
+    line-height: 1.35;
+}
+
+/* iOS-style toggle switch — proportional and accessible */
+.avail-ios-switch {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.avail-ios-switch input {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+}
+
+.avail-ios-track {
+    position: relative;
+    width: 60px;
+    height: 33px;
+    background-color: #94a3b8;
+    border-radius: 33px;
+    transition: background-color 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s ease;
+    display: block;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.avail-ios-thumb {
+    position: absolute;
+    top: 3.5px;
+    left: 4px;
+    width: 26px;
+    height: 26px;
+    background: #ffffff;
+    border-radius: 50%;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    display: block;
+}
+
+.avail-ios-switch input:checked + .avail-ios-track {
+    background-color: #d14d72;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.15), 0 0 10px rgba(209, 77, 114, 0.4);
+}
+
+.avail-ios-switch input:checked + .avail-ios-track .avail-ios-thumb {
+    transform: translateX(26px);
+}
+
+.avail-ios-switch input:disabled + .avail-ios-track {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+/* Logo — give it enough top margin so it's always visible */
 .settings-drawer-logo {
-    width: 70%;
-    max-width: 200px;
+    width: 65%;
+    max-width: 180px;
     height: auto;
-    margin-top: clamp(20px, 4vh, 40px);
+    margin-top: clamp(14px, 2.5vh, 28px);
+    margin-bottom: 2px;
     opacity: 0.28;
     user-select: none;
     pointer-events: none;
@@ -444,7 +626,7 @@
 
 .settings-logout {
     align-self: center;
-    margin-bottom: clamp(20px, 4vh, 36px);
+    margin-bottom: clamp(16px, 3vh, 30px);
     padding: 10px 36px;
     background: #fdeed4;
     border: 1px solid rgba(0, 0, 0, 0.2);
@@ -468,15 +650,37 @@
    Responsive Adaptations
    -------------------------------------------------------------------------- */
 @media (max-width: 900px) {
+    .pf-page {
+        padding: 16px 12px 40px;
+    }
+
     .pf-container {
         flex-direction: column;
         align-items: stretch;
+        gap: 20px;
     }
 
     .pf-card {
-        max-width: 440px;
+        flex: 0 0 auto;
+        max-width: 275px;
         margin: 0 auto;
         width: 100%;
+        padding: 0 0 20px 0;
+    }
+
+    .pf-meta-group {
+        flex: 0 0 auto;
+        justify-content: flex-start;
+        gap: 16px;
+    }
+
+    .pf-arch {
+        max-width: 100%;
+    }
+
+    .pf-panel {
+        width: 100%;
+        padding: 18px 14px 24px;
     }
 
     .pf-col-fname,

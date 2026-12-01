@@ -149,4 +149,15 @@
             deactivateModal.close();
         });
     }
+
+    // ==========================================================================
+    // Close password & deactivate modals when clicking backdrop
+    [pwdModal, deactivateModal].forEach(function (modal) {
+        if (!modal) return;
+        modal.addEventListener('click', function (e) {
+            if (e.target === modal) {
+                modal.close();
+            }
+        });
+    });
 })();

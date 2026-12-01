@@ -2,109 +2,202 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Home | LifeLink</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'home/style.css' %}?v=2">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Choose a dashboard | LifeLink</title>
+  <link rel="stylesheet" href="{% static 'landing/style.css' %}?v=4.1">
+  <style>
+    .choose-main {
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      min-height: calc(100vh - var(--nav-h));
+      align-content: center;
+      padding: 44px 24px 100px;
+      overflow: hidden;
+    }
+    .choose-skyline {
+      position: absolute;
+      z-index: -1;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      pointer-events: none;
+    }
+    .choose-panel {
+      width: min(940px, 100%);
+      margin: 0 auto;
+      padding: clamp(26px, 5vw, 48px);
+      border: 1px solid #f1e3e7;
+      border-radius: 28px;
+      background: rgba(255, 255, 255, 0.94);
+      box-shadow: 0 12px 32px rgba(75, 45, 55, 0.12);
+      text-align: center;
+    }
+    .choose-logo {
+      width: 112px;
+      margin-bottom: 12px;
+    }
+    .choose-panel h1 {
+      color: var(--ink);
+      font-size: clamp(28px, 4vw, 42px);
+      font-weight: 700;
+    }
+    .choose-intro {
+      margin: 8px auto 28px;
+      color: #777777;
+      font-size: 18px;
+    }
+    .choose-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+      text-align: left;
+    }
+    .choose-card {
+      display: flex;
+      min-height: 220px;
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 26px;
+      border: 1px solid #efd7dc;
+      border-radius: 20px;
+      background: #fff3dc;
+    }
+    .choose-card h2 {
+      margin: 4px 0 8px;
+      color: #444444;
+      font-size: 24px;
+    }
+    .choose-card p {
+      flex: 1;
+      margin-bottom: 20px;
+      color: #6e6e6e;
+    }
+    .choose-card .btn {
+      align-self: stretch;
+    }
+    .choose-card .btn:disabled {
+      width: 100%;
+    }
+    @media (max-width: 640px) {
+      .choose-main { padding: 24px 14px 70px; }
+      .choose-grid { grid-template-columns: 1fr; }
+      .choose-card { min-height: 190px; }
+      .nav-actions .nav-login { padding: 8px 10px; font-size: 14px; }
+    }
+  </style>
 </head>
 <body>
-    <header class="home-nav">
-        <h1 class="home-brand">LifeLink</h1>
-        <!-- Opens the settings drawer (script at the bottom of the page). -->
-        <button type="button" class="home-burger" id="drawer-open" aria-label="Open menu" aria-controls="home-drawer" aria-expanded="false">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+  <header class="nav" id="top">
+    <div class="nav-inner">
+      <a class="nav-brand" href="{% url 'register_as' %}">LifeLink</a>
+      <nav class="nav-links" id="nav-links" aria-label="Account navigation">
+        <button type="button" class="nav-pref" id="home-notif-btn"
+                data-enabled="{{ notifications_enabled|yesno:'true,false' }}">
+          Push notifications: {% if notifications_enabled %}On{% else %}Off{% endif %}
         </button>
-    </header>
+      </nav>
+      <div class="nav-actions">
+        <a class="nav-login" href="{% url 'profile_redirect' %}">Account</a>
+        <a class="nav-login" href="{% url 'logout' %}">Logout</a>
+        <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Open menu"
+                aria-expanded="false" aria-controls="nav-links">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
 
-    <main class="home-main">
-        <img class="home-logo" src="{% static 'home/img/LifeLink-Logo.png' %}" alt="LifeLink logo">
-
-        <div class="home-actions">
-            <a class="home-btn home-btn-request" href="{% url 'requester_dashboard' %}">Request Blood</a>
-            <a class="home-btn home-btn-donate" href="{% url 'donor_dashboard' %}">Donate Blood</a>
-        </div>
-
-        <section class="home-note">
-            <h2>Note:</h2>
-            <p>Please complete your profile information in the account settings.</p>
-        </section>
-    </main>
-
-    <!-- Dim layer behind the drawer; clicking it closes the drawer. -->
-    <div class="home-scrim" id="drawer-scrim"></div>
-
-    <!-- Settings drawer: account shortcut, notification status, and logout. -->
-    <aside class="home-drawer" id="home-drawer" aria-label="Settings">
-        <div class="home-drawer-bar">
-            <!-- Same burger icon as the navbar; closes the drawer. -->
-            <button type="button" class="home-burger" id="drawer-close" aria-label="Close menu">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
-            </button>
-        </div>
-
-        <div class="home-drawer-body">
-    <a class="home-drawer-btn" href="{% url 'profile_redirect' %}">Account Details</a>
-
-    <p class="home-drawer-label">Push Notification:</p>
-    {% if user.account_profile.push_notification_enabled %}
-    <button type="button" class="home-drawer-btn home-notif-btn is-enabled" id="home-notif-btn">Enabled</button>
-    {% else %}
-    <button type="button" class="home-drawer-btn home-notif-btn is-disabled" id="home-notif-btn">Disabled</button>
+  <div class="landing-alerts" id="lifelink-notifications" role="status" aria-live="polite">
+    {% if messages %}
+    {% for message in messages %}
+    <div class="landing-alert" data-autohide-notification>{{ message }}</div>
+    {% endfor %}
     {% endif %}
+  </div>
 
-    <img class="home-drawer-logo" src="{% static 'home/img/LifeLink-Logo.png' %}" alt="">
-</div>
+  <main class="choose-main">
+    <section class="choose-panel" aria-labelledby="choose-title">
+      <img class="choose-logo" src="{% static 'landing/img/LifeLink-Logo.png' %}" alt="">
+      <h1 id="choose-title">Choose a dashboard</h1>
+      <p class="choose-intro">Choose whether you want to request blood or donate.</p>
+      <div class="choose-grid">
+        <article class="choose-card">
+          <h2>Requester</h2>
+          <p>Find eligible donors and manage your blood requests.</p>
+          {% if can_request %}
+          <a class="btn btn-primary" href="{% if requester_registered %}{% url 'register_role' 'requester' %}{% else %}{% url 'register_requester' %}{% endif %}">{% if requester_registered %}Request Blood{% else %}Register as Requester{% endif %}</a>
+          {% else %}
+          <button class="btn btn-primary" type="button" disabled title="{{ request_lock_message }}">Request Blood — finish your active donor request first</button>
+          {% endif %}
+        </article>
+        <article class="choose-card">
+          <h2>Donor</h2>
+          <p>Review donation requests and manage your availability.</p>
+          {% if can_donate %}
+          <a class="btn btn-outline" href="{% if donor_registered %}{% url 'register_role' 'donor' %}{% else %}{% url 'register_donor' %}{% endif %}">{% if donor_registered %}Donate Blood{% else %}Register as Donor{% endif %}</a>
+          {% else %}
+          <button class="btn btn-outline" type="button" disabled title="{{ donate_lock_message }}">Donate Blood — finish your active blood request first</button>
+          {% endif %}
+        </article>
+      </div>
+    </section>
+    <img class="choose-skyline" src="{% static 'landing/img/QcBG.png' %}" alt="">
+  </main>
 
-        <!-- Ends the session and returns to the login page. -->
-        <a class="home-logout" href="{% url 'logout' %}">Logout</a>
-    </aside>
+  <form id="home-csrf-token" hidden>{% csrf_token %}</form>
+  <script src="{% static 'dashboards/flash-notifications.js' %}?v=1"></script>
+  <script>
+    (function () {
+      var nav = document.querySelector('.nav');
+      var links = document.getElementById('nav-links');
+      var toggle = document.getElementById('nav-toggle');
+      var notificationButton = document.getElementById('home-notif-btn');
 
-    <!-- Opens and closes the settings drawer. -->
-    <script src="{% static 'home/drawer.js' %}?v=2"></script>
-    <script>
-    (function() {
-        var notifBtn = document.getElementById('home-notif-btn');
-        if (!notifBtn) return;
-        function getCookie(name) {
-            var v = null;
-            if (document.cookie) {
-                var cs = document.cookie.split(';');
-                for (var i = 0; i < cs.length; i++) {
-                    var c = cs[i].trim();
-                    if (c.indexOf(name + '=') === 0) return decodeURIComponent(c.substring(name.length + 1));
-                }
-            }
-            return v;
+      toggle.addEventListener('click', function () {
+        var isOpen = links.classList.toggle('is-open');
+        toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        toggle.setAttribute('aria-label', isOpen ? 'Close menu' : 'Open menu');
+      });
+      document.addEventListener('click', function (event) {
+        if (!nav.contains(event.target)) {
+          links.classList.remove('is-open');
+          toggle.setAttribute('aria-expanded', 'false');
+          toggle.setAttribute('aria-label', 'Open menu');
         }
-        notifBtn.addEventListener('click', function() {
-            var csrfToken = getCookie('csrftoken');
-            notifBtn.disabled = true;
-            fetch('/profile/toggle-notification/', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRFToken': csrfToken,
-                    'X-Requested-With': 'XMLHttpRequest'
-                },
-                body: JSON.stringify({})
-            })
-            .then(function(r) { return r.json(); })
-            .then(function(data) {
-                notifBtn.disabled = false;
-                var enabled = Boolean(data.enabled);
-                notifBtn.textContent = enabled ? 'Enabled' : 'Disabled';
-                notifBtn.classList.toggle('is-enabled', enabled);
-                notifBtn.classList.toggle('is-disabled', !enabled);
-            })
-            .catch(function(err) {
-                notifBtn.disabled = false;
-            });
+      });
+
+      notificationButton.addEventListener('click', function () {
+        var csrf = (document.querySelector('#home-csrf-token [name="csrfmiddlewaretoken"]') || {}).value || '';
+        notificationButton.disabled = true;
+        fetch('/profile/toggle-notification/', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': csrf,
+            'X-Requested-With': 'XMLHttpRequest'
+          },
+          body: JSON.stringify({})
+        }).then(function (response) {
+          if (!response.ok) throw new Error('Request failed');
+          return response.json();
+        }).then(function (data) {
+          notificationButton.disabled = false;
+          notificationButton.dataset.enabled = String(Boolean(data.enabled));
+          notificationButton.textContent = 'Push notifications: ' + (data.enabled ? 'On' : 'Off');
+          if (window.LifeLinkNotify) {
+            window.LifeLinkNotify('Push notifications ' + (data.enabled ? 'enabled.' : 'disabled.'), 'success');
+          }
+        }).catch(function () {
+          notificationButton.disabled = false;
+          if (window.LifeLinkNotify) {
+            window.LifeLinkNotify('Could not update notification settings. Please try again.', 'error');
+          }
         });
+      });
     })();
-    </script>
-    <script src="{% static 'dashboards/logout-validation.js' %}?v=2"></script>
+  </script>
 </body>
 </html>

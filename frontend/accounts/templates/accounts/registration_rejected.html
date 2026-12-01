@@ -1,0 +1,61 @@
+{% extends 'accounts/base.html' %}
+{% load static %}
+
+{% block title %}Account Rejected | LifeLink{% endblock %}
+
+{% block card %}
+<link rel="stylesheet" href="{% static 'accounts/registration_status.css' %}?v=1">
+
+<section class="rs-card rs-card--rejected" aria-labelledby="rs-title">
+
+    <!-- Illustration: clipboard with red X -->
+    <div class="rs-illustration" aria-hidden="true">
+        <svg class="rs-svg" viewBox="0 0 220 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Clipboard body -->
+            <rect x="34" y="30" width="130" height="158" rx="14" fill="#c0392b" fill-opacity="0.10" stroke="#c0392b" stroke-width="7"/>
+            <!-- Clipboard clip -->
+            <rect x="74" y="20" width="50" height="22" rx="11" fill="#c0392b"/>
+            <rect x="86" y="14" width="26" height="16" rx="8" fill="#fff" stroke="#c0392b" stroke-width="4"/>
+            <!-- Person head -->
+            <circle cx="99" cy="80" r="18" fill="#c0392b"/>
+            <!-- Person body -->
+            <path d="M62 128c0-20.4 16.6-37 37-37h0c20.4 0 37 16.6 37 37" fill="#c0392b"/>
+            <!-- Lines on clipboard -->
+            <rect x="62" y="140" width="74" height="8" rx="4" fill="#c0392b" fill-opacity="0.4"/>
+            <rect x="62" y="156" width="52" height="8" rx="4" fill="#c0392b" fill-opacity="0.3"/>
+            <!-- Red X circle (bottom-right) -->
+            <circle cx="162" cy="166" r="34" fill="#fff" stroke="#c0392b" stroke-width="7"/>
+            <circle cx="162" cy="166" r="26" fill="#fff5f5"/>
+            <line x1="150" y1="154" x2="174" y2="178" stroke="#c0392b" stroke-width="6" stroke-linecap="round"/>
+            <line x1="174" y1="154" x2="150" y2="178" stroke="#c0392b" stroke-width="6" stroke-linecap="round"/>
+            <!-- Sparkle lines -->
+            <line x1="176" y1="42" x2="184" y2="34" stroke="#c0392b" stroke-width="4" stroke-linecap="round"/>
+            <line x1="180" y1="52" x2="192" y2="52" stroke="#c0392b" stroke-width="4" stroke-linecap="round"/>
+            <line x1="176" y1="62" x2="184" y2="70" stroke="#c0392b" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+    </div>
+
+    <div class="rs-body">
+        <h1 class="rs-title rs-title--rejected" id="rs-title">REJECTED</h1>
+
+        <p class="rs-subtitle">Your account verification was not approved.</p>
+
+        <p class="rs-text">
+            Unfortunately, your registration did not meet our verification requirements.
+            Please review the details and submit a new application.
+        </p>
+
+        {% if rejection_reason %}
+        <div class="rs-reason" role="note" aria-label="Rejection reason">
+            <span class="rs-reason-label">Reason:</span>
+            <span class="rs-reason-text">{{ rejection_reason }}</span>
+        </div>
+        {% endif %}
+
+        <a class="rs-btn rs-btn--rejected" href="{% url 'registration_rejected_logout' %}">
+            Return to Login
+        </a>
+    </div>
+
+</section>
+{% endblock %}

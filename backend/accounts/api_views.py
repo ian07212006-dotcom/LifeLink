@@ -9,9 +9,11 @@ from django.views.decorators.http import require_http_methods
 
 from .geocoding import geocode_hospital
 from .models import (
-    AccountProfile, BloodRequest, BloodType, DonorApplication, DonorProfile, RequesterProfile,
+    AccountProfile, AppNotification, BloodRequest, BloodType, DonorApplication, DonorProfile,
+    RequesterProfile,
 )
-from .notifications import email_requester_on_acceptance
+from .notifications import create_in_app_notification, email_requester_on_acceptance
+from .services import has_approved_role
 from .sms import SMSDeliveryError, send_sms
 
 # Red-cell compatibility mapping: which donor types can give to a needed type.
@@ -55,6 +57,15 @@ def match_donors(request):
     returned, and anyone who already has a pending request from this
     requester is filtered out so the same donor cannot be pinged twice.
     """
+    account = getattr(request.user, 'account_profile', None)
+    if (
+        not account
+        or account.account_status != AccountProfile.Status.ACTIVE
+        or not has_approved_role(request.user, AccountProfile.Role.REQUESTER)
+        or not RequesterProfile.objects.filter(user=request.user).exists()
+    ):
+        return JsonResponse({'error': 'An approved requester profile is required.'}, status=403)
+
     _expire_stale_requests()
 
     raw_code = request.GET.get('blood_type') or ''
@@ -70,7 +81,10 @@ def match_donors(request):
 
     already_requested = BloodRequest.objects.filter(
         requester=request.user,
-        status=BloodRequest.RequestStatus.PENDING,
+        status__in=[
+            BloodRequest.RequestStatus.PENDING,
+            BloodRequest.RequestStatus.ACCEPTED,
+        ],
     ).values_list('donor_id', flat=True)
 
     donors = (
@@ -78,6 +92,10 @@ def match_donors(request):
             blood_type__code__in=COMPATIBLE_DONOR_TYPES[blood_type_code],
             availability_status=DonorProfile.Availability.AVAILABLE,
             eligibility_status=DonorProfile.Eligibility.ELIGIBLE,
+            user__account_profile__role=AccountProfile.Role.DONOR,
+            user__account_profile__account_status=AccountProfile.Status.ACTIVE,
+            user__account_profile__registration_status=AccountProfile.RegistrationStatus.APPROVED,
+            user__donor_applications__application_role=AccountProfile.Role.DONOR,
             user__donor_applications__status=DonorApplication.ApplicationStatus.APPROVED,
         )
         .exclude(user=request.user)
@@ -89,7 +107,11 @@ def match_donors(request):
     matches = []
     for donor in donors:
         account = getattr(donor.user, 'account_profile', None)
-        if account is None or account.account_status == AccountProfile.Status.INACTIVE:
+        if (
+            account is None
+            or account.role != AccountProfile.Role.DONOR
+            or account.account_status != AccountProfile.Status.ACTIVE
+        ):
             continue
         matches.append({
             'id': donor.user_id,
@@ -177,8 +199,14 @@ def create_request(request):
     _expire_stale_requests()
 
     account = getattr(request.user, 'account_profile', None)
-    if account is None or account.role not in (AccountProfile.Role.REQUESTER, AccountProfile.Role.DONOR):
-        return JsonResponse({'error': 'Only requester and donor accounts can send donation requests.'}, status=403)
+    if (
+        account is None
+        or account.account_status != AccountProfile.Status.ACTIVE
+        or account.role not in (AccountProfile.Role.REQUESTER, AccountProfile.Role.DONOR)
+        or not has_approved_role(request.user, AccountProfile.Role.REQUESTER)
+        or not RequesterProfile.objects.filter(user=request.user).exists()
+    ):
+        return JsonResponse({'error': 'An active account with an approved requester profile is required.'}, status=403)
 
     try:
         data = json.loads(request.body)
@@ -258,25 +286,35 @@ def create_request(request):
     hospital_latitude = hospital_location[0] if hospital_location else None
     hospital_longitude = hospital_location[1] if hospital_location else None
 
+    skipped = []
     valid_donors = list(
         DonorProfile.objects.filter(user_id__in=donor_ids)
+        .filter(
+            availability_status=DonorProfile.Availability.AVAILABLE,
+            eligibility_status=DonorProfile.Eligibility.ELIGIBLE,
+            user__account_profile__role=AccountProfile.Role.DONOR,
+            user__account_profile__account_status=AccountProfile.Status.ACTIVE,
+            user__account_profile__registration_status=AccountProfile.RegistrationStatus.APPROVED,
+            user__donor_applications__application_role=AccountProfile.Role.DONOR,
+            user__donor_applications__status=DonorApplication.ApplicationStatus.APPROVED,
+        )
         .exclude(user=request.user)
         .select_related('user', 'user__account_profile')
+        .distinct()
     )
+    valid_donor_ids = {donor.user_id for donor in valid_donors}
+    for donor_id in set(donor_ids) - valid_donor_ids:
+        skipped.append({
+            'donor_id': donor_id,
+            'reason': 'Donor is no longer active, available, or eligible.',
+        })
     if not valid_donors:
-        return JsonResponse({'error': 'None of the selected accounts are available donors.'}, status=400)
-
-    # Ensure RequesterProfile exists for the sending user if they don't have one
-    RequesterProfile.objects.get_or_create(
-        user=request.user,
-        defaults={
-            'requester_type': RequesterProfile.RequesterType.PATIENT,
-            'relationship_to_patient': relationship,
-        }
-    )
+        return JsonResponse({
+            'error': 'None of the selected donors are currently active, available, and eligible.',
+            'skipped': skipped,
+        }, status=400)
 
     created_ids = []
-    skipped = []
     sms_sent = 0
     sms_errors = []
     for donor in valid_donors:
@@ -284,10 +322,13 @@ def create_request(request):
         duplicate = BloodRequest.objects.filter(
             requester=request.user,
             donor_id=donor_id,
-            status=BloodRequest.RequestStatus.PENDING,
+            status__in=[
+                BloodRequest.RequestStatus.PENDING,
+                BloodRequest.RequestStatus.ACCEPTED,
+            ],
         ).exists()
         if duplicate:
-            skipped.append({'donor_id': donor_id, 'reason': 'A pending request was already sent.'})
+            skipped.append({'donor_id': donor_id, 'reason': 'An active request was already sent.'})
             continue
         blood_request = BloodRequest.objects.create(
             requester=request.user,
@@ -306,6 +347,13 @@ def create_request(request):
             communication_channels=channels,
         )
         created_ids.append(blood_request.id)
+        requester_name = account.full_name if account else request.user.get_username()
+        create_in_app_notification(
+            donor.user,
+            AppNotification.Kind.REQUEST,
+            f'{requester_name} sent you a {blood_type.code} blood donation request for {hospital_name}.',
+            blood_request,
+        )
         donor_account = getattr(donor.user, 'account_profile', None)
         if donor_account and donor_account.phone_number:
             try:
@@ -319,7 +367,7 @@ def create_request(request):
 
     if not created_ids:
         return JsonResponse({
-            'error': 'Those donors already have a pending request from you.',
+            'error': 'Those donors already have an active request from you.',
             'skipped': skipped,
         }, status=409)
 
@@ -336,6 +384,15 @@ def create_request(request):
 @require_http_methods(['GET'])
 def get_received_requests(request):
     """Return request data for the signed-in donor's received-requests list."""
+    account = getattr(request.user, 'account_profile', None)
+    if (
+        not account
+        or account.account_status != AccountProfile.Status.ACTIVE
+        or not has_approved_role(request.user, AccountProfile.Role.DONOR)
+        or not DonorProfile.objects.filter(user=request.user).exists()
+    ):
+        return JsonResponse({'error': 'An approved donor profile is required.'}, status=403)
+
     _expire_stale_requests()
     requests = (
         BloodRequest.objects.filter(donor=request.user)
@@ -367,6 +424,15 @@ def get_received_requests(request):
 @require_http_methods(['POST'])
 def update_request_action(request, request_id):
     """Process API accept/decline actions for the request's assigned donor."""
+    account = getattr(request.user, 'account_profile', None)
+    if (
+        not account
+        or account.account_status != AccountProfile.Status.ACTIVE
+        or not has_approved_role(request.user, AccountProfile.Role.DONOR)
+        or not DonorProfile.objects.filter(user=request.user).exists()
+    ):
+        return JsonResponse({'error': 'An active account with an approved donor profile is required.'}, status=403)
+
     _expire_stale_requests()
 
     try:
@@ -396,6 +462,22 @@ def update_request_action(request, request_id):
         if action == 'accept' else BloodRequest.RequestStatus.DECLINED
     )
     blood_request.save(update_fields=['status', 'updated_at'])
+    donor_account = getattr(blood_request.donor, 'account_profile', None)
+    donor_name = donor_account.full_name if donor_account else blood_request.donor.get_username()
+    if action == 'accept':
+        create_in_app_notification(
+            blood_request.requester,
+            AppNotification.Kind.SUCCESS,
+            f'{donor_name} accepted your {blood_request.blood_type.code} blood request.',
+            blood_request,
+        )
+    else:
+        create_in_app_notification(
+            blood_request.requester,
+            AppNotification.Kind.DECLINED,
+            f'Your {blood_request.blood_type.code} blood request was declined by the donor.',
+            blood_request,
+        )
     email_sent = (
         email_requester_on_acceptance(blood_request)
         if action == 'accept' else None

@@ -1,5 +1,3 @@
-/* Login form validation: messages appear under the field, the card keeps its size,
-   and a refresh after a failed login does not resend the form. */
 (function () {
     'use strict';
 
@@ -8,64 +6,86 @@
 
     var username = form.elements.username;
     var password = form.elements.password;
-    var usernameMsg = document.getElementById('username-msg');
-    var passwordMsg = document.getElementById('password-msg');
+    var authMsg = document.getElementById('auth-msg');
+    var submitBtn = document.getElementById('btn-login');
 
-    function setError(input, messageEl, text) {
-        messageEl.textContent = text;
-        input.classList.add('is-invalid');
-        input.setAttribute('aria-invalid', 'true');
+    function setInvalid(input) {
+        if (input) {
+            input.classList.add('is-invalid');
+            input.setAttribute('aria-invalid', 'true');
+        }
     }
 
-    function clearError(input, messageEl) {
-        messageEl.textContent = '';
-        input.classList.remove('is-invalid');
-        input.removeAttribute('aria-invalid');
+    function clearInvalid(input) {
+        if (input) {
+            input.classList.remove('is-invalid');
+            input.removeAttribute('aria-invalid');
+        }
     }
 
-    function clearAll() {
-        clearError(username, usernameMsg);
-        clearError(password, passwordMsg);
+    function clearAuthMsg() {
+        if (authMsg) {
+            authMsg.classList.remove('is-visible');
+        }
     }
 
     form.addEventListener('submit', function (event) {
-        clearAll();
-
+        var hasEmpty = false;
         var firstInvalid = null;
+
+        // Reset previous empty highlights
+        clearInvalid(username);
+        clearInvalid(password);
+
+        // Required fields validation: highlight empty field with red border only
         if (!username.value.trim()) {
-            setError(username, usernameMsg, 'Enter your email or username');
+            setInvalid(username);
+            hasEmpty = true;
             firstInvalid = username;
         }
+
         if (!password.value) {
-            setError(password, passwordMsg, 'Enter your password');
+            setInvalid(password);
+            hasEmpty = true;
             firstInvalid = firstInvalid || password;
         }
 
-        if (firstInvalid) {
+        if (hasEmpty) {
             event.preventDefault();
-            firstInvalid.focus();
+            clearAuthMsg();
+            if (firstInvalid) {
+                firstInvalid.focus();
+            }
+            if (submitBtn) {
+                submitBtn.classList.remove('is-loading');
+                submitBtn.disabled = false;
+            }
+        } else {
+            if (submitBtn) {
+                submitBtn.classList.add('is-loading');
+            }
         }
     });
 
-    // Typing clears a field's message. A wrong-login message covers both fields,
-    // so it clears both at once.
-    [username, password].forEach(function (input) {
-        input.addEventListener('input', function () {
-            if (form.hasAttribute('data-server-error')) {
-                form.removeAttribute('data-server-error');
-                clearAll();
-            } else {
-                clearError(input, input === username ? usernameMsg : passwordMsg);
+    // As soon as the user starts typing or corrects the input, remove the red border immediately once the field becomes valid
+    if (username) {
+        username.addEventListener('input', function () {
+            if (username.value.trim()) {
+                clearInvalid(username);
             }
+            clearAuthMsg();
         });
-    });
-
-    if (form.hasAttribute('data-server-error')) {
-        password.focus();
     }
 
-    // A failed login is the result of a POST. Replacing the history entry means a
-    // refresh loads a clean login page instead of resending the form.
+    if (password) {
+        password.addEventListener('input', function () {
+            if (password.value) {
+                clearInvalid(password);
+            }
+            clearAuthMsg();
+        });
+    }
+
     if (window.history.replaceState) {
         window.history.replaceState(null, '', window.location.href);
     }

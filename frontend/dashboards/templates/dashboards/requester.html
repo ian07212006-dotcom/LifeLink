@@ -30,7 +30,11 @@
             {% endif %}
         </section>
 
-        <a class="rq-side-btn" href="#status-dashboard">Request Status</a>
+        {% if is_history_view %}
+        <a class="rq-side-btn" href="{% url 'requester_dashboard' %}">Blood Requests</a>
+        {% else %}
+        <a class="rq-side-btn" href="{% url 'requester_dashboard' %}?view=history">History of Records</a>
+        {% endif %}
         <button type="button" class="rq-side-btn" id="search-donors-btn"
                 onclick="document.getElementById('search-donor-modal').showModal();">Search Donors</button>
     </aside>
@@ -40,9 +44,25 @@
         <h2 class="rq-greeting" data-greeting>Good Morning, <span>{{ profile.name }}!</span></h2>
         <p class="rq-sub">What are you up to today?</p>
 
-        <!-- Status panel renders one request row and details modal per request. -->
+        {% if is_history_view %}
+        <div class="rq-panel" id="requester-history-panel">
+            <h3>History of Records</h3>
+
+            {% if not history_records %}
+            <div class="rq-empty">
+                <p class="rq-empty-title">No finalized request records yet.</p>
+                <p class="rq-empty-sub">Hospital-verified and expired transactions will appear here for future reference.</p>
+            </div>
+            {% endif %}
+
+            {% for r in history_records %}
+            {% include 'dashboards/history_record_row.html' with history_name=r.donor_name history_avatar_url=r.avatar_url history_date=r.record_date_time history_status=r.status history_class=r.history_class history_transaction_id=r.transaction_id %}
+            {% endfor %}
+        </div>
+        {% else %}
+        <!-- Status panel renders in-progress request rows and their detail dialogs. -->
         <div class="rq-panel" id="status-dashboard">
-            <h3>Status Dashboard</h3>
+            <h3>Blood Requests</h3>
 
             {% if not statuses %}
             <div class="rq-empty">
@@ -52,7 +72,6 @@
             {% endif %}
 
             {% for r in statuses %}
-            <!-- Request row values come from the requester() view context. -->
             <div class="rq-row">
                 {% if r.avatar_url %}
                 <img class="rq-row-avatar" src="{{ r.avatar_url }}" alt="{{ r.name }}">
@@ -62,14 +81,32 @@
                 <div class="rq-row-info">
                     <strong>{{ r.name }}</strong>
                     <small>{{ r.time }}</small>
+                    {% if r.has_reschedule %}
+                    <div class="rq-reschedule-badge-wrap">
+                        <span class="rq-reschedule-badge rq-reschedule-{{ r.reschedule_status }}">
+                            <span class="rq-badge-dot"></span>
+                            {{ r.reschedule_badge_label }}
+                        </span>
+                    </div>
+                    {% endif %}
                 </div>
                 <span class="rq-row-state is-{{ r.status_slug }}">{{ r.status }}</span>
-                <button type="button" class="rq-row-btn"
-                        onclick="document.getElementById('modal-{{ r.id }}').showModal()">See Details &rarr;</button>
+                <div class="rq-row-actions">
+                    {% if r.has_reschedule %}
+                    <button type="button" class="rq-row-btn rq-row-btn-resched-view"
+                            onclick="document.getElementById('resched-modal-{{ r.id }}').showModal()">View Request</button>
+                    {% endif %}
+                    <button type="button" class="rq-row-btn rq-row-btn-details"
+                            onclick="document.getElementById('modal-{{ r.id }}').showModal()">See Details &rarr;</button>
+                </div>
                 {% include 'dashboards/modal.html' %}
+                {% if r.has_reschedule %}
+                {% include 'dashboards/reschedule_modal.html' %}
+                {% endif %}
             </div>
             {% endfor %}
         </div>
+        {% endif %}
     </main>
 </div>
 
@@ -81,6 +118,6 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
         integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script src="{% static 'dashboards/hospital-map.js' %}?v=3.9"></script>
-<script src="{% static 'dashboards/detail-modal-map.js' %}?v=3.9"></script>
+<script src="{% static 'dashboards/detail-modal-map.js' %}?v=4.1"></script>
 <script src="{% static 'dashboards/logout-validation.js' %}?v=2"></script>
 {% endblock %}

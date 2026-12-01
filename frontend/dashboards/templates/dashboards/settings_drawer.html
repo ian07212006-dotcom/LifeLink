@@ -4,6 +4,7 @@
 
 <!-- Settings Sidebar Drawer sliding from the right -->
 <aside class="settings-drawer" id="settings-drawer" aria-label="Settings">
+    <div id="drawer-csrf-holder" style="display:none;">{% csrf_token %}</div>
     <div class="settings-drawer-bar">
         <!-- Close hamburger button -->
         <button type="button" class="settings-burger" id="settings-close" aria-label="Close menu">
@@ -38,6 +39,29 @@
         <button type="button" class="settings-drawer-btn settings-notif-btn {% if profile.push_notification_enabled|default_if_none:True %}is-enabled{% else %}is-disabled{% endif %}" id="push-notif-toggle" data-enabled="{{ profile.push_notification_enabled|default_if_none:True|yesno:'true,false' }}">
             {% if profile.push_notification_enabled|default_if_none:True %}Enabled{% else %}Disabled{% endif %}
         </button>
+
+        {% if can_manage_availability and current_dashboard == 'donor' %}
+        <!-- Availability Card for Donors -->
+        <div class="avail-card" id="avail-card">
+            <div class="avail-card-header">
+                <span class="avail-card-title">Availability</span>
+            </div>
+            <p class="avail-card-subtitle">Receive blood requests from people in need.</p>
+            <div class="avail-card-row">
+                <span class="avail-status-pill {% if profile.available|default_if_none:True %}avail-online{% else %}avail-offline{% endif %}" id="drawer-availability-status">
+                    <span class="avail-dot" id="avail-dot" aria-hidden="true"></span>
+                    <span id="avail-label">{% if profile.available|default_if_none:True %}Online{% else %}Offline{% endif %}</span>
+                </span>
+                <label class="avail-ios-switch" for="availability-toggle" aria-label="Toggle Availability">
+                    <input type="checkbox" id="availability-toggle" {% if profile.available|default_if_none:True %}checked{% endif %}>
+                    <span class="avail-ios-track">
+                        <span class="avail-ios-thumb"></span>
+                    </span>
+                </label>
+            </div>
+            <p class="avail-error-msg" id="avail-error-msg" role="alert" hidden>Unable to update availability. Please try again.</p>
+        </div>
+        {% endif %}
 
         <!-- Watermark LifeLink Emblem Logo -->
         <img class="settings-drawer-logo" src="{% static 'dashboards/img/LifeLink-Logo.png' %}" alt="LifeLink Emblem">
